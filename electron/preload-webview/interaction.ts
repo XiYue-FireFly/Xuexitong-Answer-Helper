@@ -1,4 +1,4 @@
-export function dispatchUserClick(element: HTMLElement) {
+export function dispatchUserClick(element: HTMLElement, beforeDispatch?: () => void) {
   const pageAny = window as any;
   pageAny.__studyPilotApplyingAnswerUntil = Math.max(
     Number(pageAny.__studyPilotApplyingAnswerUntil || 0),
@@ -10,18 +10,19 @@ export function dispatchUserClick(element: HTMLElement) {
     const clientY = Math.max(0, rect.top + rect.height / 2);
     const base = { bubbles: true, cancelable: true, view: window, clientX, clientY };
     const pointerBase = { ...base, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+    const dispatch = (event: Event) => { beforeDispatch?.(); element.dispatchEvent(event); };
     if (typeof PointerEvent !== 'undefined') {
-      element.dispatchEvent(new PointerEvent('pointerover', pointerBase));
-      element.dispatchEvent(new PointerEvent('pointerenter', pointerBase));
+      dispatch(new PointerEvent('pointerover', pointerBase));
+      dispatch(new PointerEvent('pointerenter', pointerBase));
     }
-    element.dispatchEvent(new MouseEvent('mouseover', base));
-    element.dispatchEvent(new MouseEvent('mouseenter', base));
-    if (typeof PointerEvent !== 'undefined') element.dispatchEvent(new PointerEvent('pointerdown', pointerBase));
-    element.dispatchEvent(new MouseEvent('mousedown', base));
-    if (typeof PointerEvent !== 'undefined') element.dispatchEvent(new PointerEvent('pointerup', pointerBase));
-    element.dispatchEvent(new MouseEvent('mouseup', base));
-    element.dispatchEvent(new MouseEvent('click', base));
-    element.dispatchEvent(new Event('change', { bubbles: true }));
+    dispatch(new MouseEvent('mouseover', base));
+    dispatch(new MouseEvent('mouseenter', base));
+    if (typeof PointerEvent !== 'undefined') dispatch(new PointerEvent('pointerdown', pointerBase));
+    dispatch(new MouseEvent('mousedown', base));
+    if (typeof PointerEvent !== 'undefined') dispatch(new PointerEvent('pointerup', pointerBase));
+    dispatch(new MouseEvent('mouseup', base));
+    dispatch(new MouseEvent('click', base));
+    dispatch(new Event('change', { bubbles: true }));
   } finally {
     pageAny.__studyPilotApplyingAnswerUntil = Math.max(
       Number(pageAny.__studyPilotApplyingAnswerUntil || 0),

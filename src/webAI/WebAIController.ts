@@ -437,6 +437,9 @@ export class WebAIController {
     this.phase('idle', '已提取答案，请核对预览后确认入库。');
   });
   private importItems(items: AnswerItem[]) {
+    if (items.some(item => !item.answer || typeof item.answer.answer !== 'string' || item.question.type === 'judgement' && !/^(true|false)$/.test(item.answer.answer))) {
+      throw new Error('存在不符合答案契约的项目，已阻止导入。');
+    }
     items.forEach(item => { this.env.store.upsertQuestionBank(item.question, item.answer); this.env.store.setAnswerForQuestion(item.question, item.answer); });
     this.update({ completedItems: [...this.state.completedItems.filter(old => !items.some(item => item.question.hash === old.question.hash)), ...items], imported: true });
   }

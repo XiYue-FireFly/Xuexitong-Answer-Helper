@@ -186,8 +186,10 @@ export function labelFor(element: HTMLElement) {
   ).slice(0, 120);
 }
 
-export function dispatchInput(element: HTMLElement) {
+export function dispatchInput(element: HTMLElement, beforeDispatch?: () => void) {
+  beforeDispatch?.();
   element.dispatchEvent(new Event('input', { bubbles: true }));
+  beforeDispatch?.();
   element.dispatchEvent(new Event('change', { bubbles: true }));
 }
 

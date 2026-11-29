@@ -28,6 +28,9 @@ export type PreparedWebBatch = {
 };
 export const WEB_AI_PROMPT_LIMIT = 300000;
 const PROMPT_JSON_SUFFIX = '\n  ]\n}';
+function ownEntry<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
 
 export function prepareWebBatch(questions: QuestionItem[], provider: WebProvider, references?: Record<string, WebPromptReference>): PreparedWebBatch {
   if (!questions.length) throw new Error('请先抓题并选择题目。');
@@ -42,7 +45,7 @@ export function prepareWebBatch(questions: QuestionItem[], provider: WebProvider
     const question = questions[cursor];
     // Serialize each candidate once as q1, so the standalone budget also
     // includes the real context, options, JSON escaping and UTF-16 length.
-    const singleRowLength = prettyPromptQuestion(question, 1, references?.[question.hash]).length;
+    const singleRowLength = prettyPromptQuestion(question, 1, ownEntry(references, question.hash)).length;
     const standaloneLength = overhead + singleRowLength;
     if (standaloneLength > WEB_AI_PROMPT_LIMIT) {
       skipped.push({ questionHash: question.hash, questionIndex: question.index ?? cursor + 1,
@@ -63,7 +66,7 @@ export function prepareWebBatch(questions: QuestionItem[], provider: WebProvider
   }
   if (!accepted.length) return { batch: null, prompt: '', remaining: [], skipped };
   const batch: WebBatch = { requestId, questions: structuredClone(accepted), provider,
-    ...(references ? { references: Object.fromEntries(accepted.filter(q => references[q.hash]).map(q => [q.hash, references[q.hash]])) } : {}) };
+    ...(references ? { references: Object.fromEntries(accepted.filter(q => ownEntry(references, q.hash)).map(q => [q.hash, ownEntry(references, q.hash)!])) } : {}) };
   const prompt = buildWebPrompt(batch);
   validateWebPrompt(prompt, batch);
   return { batch, prompt, remaining: structuredClone(questions.slice(cursor)), skipped };
@@ -121,7 +124,7 @@ function prettyPromptQuestion(question: QuestionItem, number: number, reference?
     essay: ['问答题', '按题目要求返回完整答案。'],
     unknown: ['未知题型', '题型不明确时在 warnings 中说明，不猜测。']
   };
-  const [typeName, answerRule] = rules[question.type] || rules.unknown;
+  const [typeName, answerRule] = ownEntry(rules, question.type) || rules.unknown;
   return JSON.stringify({
     id: `q${number}`, type: question.type, typeName, answerRule, question: question.question,
     context: reference ? '' : question.context || '', options: optionPairs(question),
@@ -131,7 +134,7 @@ function prettyPromptQuestion(question: QuestionItem, number: number, reference?
 }
 
 export function buildWebPrompt(batch: WebBatch) {
-  const rows = batch.questions.map((question, index) => prettyPromptQuestion(question, index + 1, batch.references?.[question.hash]));
+  const rows = batch.questions.map((question, index) => prettyPromptQuestion(question, index + 1, ownEntry(batch.references, question.hash)));
   const json = rows.length
     ? promptJSONPrefix(batch.requestId) + rows.join(',\n') + PROMPT_JSON_SUFFIX
     : JSON.stringify({ requestId: batch.requestId, questions: [] }, null, 2);
@@ -287,9 +290,9 @@ export function parseWebAnswer(text: string, batch: WebBatch, provider: string, 
           if (texts.length && (texts.length !== labels.length || new Set(texts).size !== texts.length || texts.some(body => !labels.includes(uniqueTextOption(body).label)))) throw new Error('答案字母与选项正文不一致');
           answer = matched.join('；');
         } else if (question.type === 'judgement') {
-          const tokens: Record<string, string> = { true: 'true', t: 'true', 正确: 'true', 对: 'true', '√': 'true', correct: 'true', right: 'true', false: 'false', f: 'false', 错误: 'false', 错: 'false', '×': 'false', incorrect: 'false', wrong: 'false' };
-          const mapped = tokens[answer.normalize('NFKC').trim().toLowerCase()];
-          if (!mapped) throw new Error('判断题必须返回完整 true 或 false 等价 token');
+          const tokens = new Map<string, 'true' | 'false'>([['true','true'],['t','true'],['正确','true'],['对','true'],['√','true'],['correct','true'],['right','true'],['false','false'],['f','false'],['错误','false'],['错','false'],['×','false'],['incorrect','false'],['wrong','false']]);
+          const mapped = tokens.get(answer.normalize('NFKC').trim().toLowerCase());
+          if (mapped !== 'true' && mapped !== 'false') throw new Error('判断题必须返回完整 true 或 false 等价 token');
           answer = mapped;
         } else if (!['completion', 'essay'].includes(question.type)) throw new Error('未知题型，请确认题型后重新抓题');
         items.push({ question, answer: { questionHash: question.hash, provider, model: 'web', answer, choiceLabels: labels, matchedOptions: matched, confidence,

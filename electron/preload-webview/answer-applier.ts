@@ -28,6 +28,53 @@ function questionRootForPayload(payload: AnswerApplyPayload) {
   throw new Error('本题定位已失效，请重新抓取题目。');
 }
 
+class UnsafeAnswerInteractionError extends Error {}
+
+function dangerousControl(element: Element) {
+  const tag = element.tagName.toLowerCase();
+  // DOM .type reflects HTML's missing/invalid-value default. A form= owner
+  // can be outside this question, so ancestry alone cannot identify the owner.
+  if (tag === 'button') return String((element as HTMLButtonElement).type || element.getAttribute('type') || '').toLowerCase() !== 'button';
+  if (tag === 'input') return ['submit', 'reset', 'image'].includes(String((element as HTMLInputElement).type || element.getAttribute('type') || '').toLowerCase());
+  return false;
+}
+
+export function isSafeAnswerActivation(element: Element, root: HTMLElement): boolean {
+  if (!root || root.isConnected === false || !root.contains(element) || element.tagName.toLowerCase() === 'form') return false;
+  const seen = new Set<Element>();
+  const inspect = (node: Element): boolean => {
+    for (let current: Element | null = node; current; current = current.parentElement) {
+      if (seen.has(current)) continue;
+      seen.add(current);
+      if (dangerousControl(current)) return false;
+      if (current.tagName.toLowerCase() === 'label') {
+        const id = current.getAttribute('for');
+        const doc = current.ownerDocument || document;
+        const control = (current as HTMLLabelElement).control || (id
+          ? doc.getElementById?.(id)
+          : current.querySelector('button, input:not([type="hidden"]), select, textarea'));
+        if (control && (!root.contains(control) || !inspect(control))) return false;
+      }
+    }
+    return true;
+  };
+  // An ancestor form itself does not activate on an ordinary option click.
+  return inspect(element);
+}
+
+function assertAnswerActivation(element: Element, root: HTMLElement) {
+  if (!isSafeAnswerActivation(element, root)) throw new UnsafeAnswerInteractionError('本题目标可能触发表单提交/重置或已失效，已拒绝操作。');
+}
+
+function clickAnswerElement(element: HTMLElement, root: HTMLElement) {
+  assertAnswerActivation(element, root);
+  dispatchUserClick(element, () => assertAnswerActivation(element, root));
+}
+
+function dispatchAnswerInput(element: HTMLElement, root: HTMLElement) {
+  dispatchInput(element, () => assertAnswerActivation(element, root));
+}
+
 function qidForPayload(payload: AnswerApplyPayload) {
   const root = questionRootForPayload(payload);
   const normalizeQid = (value: string | null | undefined) => {
@@ -572,7 +619,7 @@ function applyCompletionAnswer(payload: AnswerApplyPayload) {
     const hiddenAnswer = root.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
     if (hiddenAnswer) {
       hiddenAnswer.value = values.join('|');
-      dispatchInput(hiddenAnswer);
+      dispatchAnswerInput(hiddenAnswer, root);
     }
   }
 
@@ -622,6 +669,8 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
 
   const root = questionRootForPayload(payload);
   const isJudgement = Boolean(judgementValue) || root.getAttribute('qtype') === '3' || Boolean(root.querySelector('[qtype="3"]'));
+  for (const target of targets) for (const element of targetElementsFor(target)) assertAnswerActivation(element, root);
+  for (const element of Array.from(root.querySelectorAll('.answerBg, .num_option, .num_option_dx, [role="radio"], [role="checkbox"]'))) assertAnswerActivation(element, root);
   // 判断题答案无法解析时不得用选项 labels（如 ['A','B']）兜底，
   // 否则隐藏答案字段会被写入“AB”并被持久化强制覆写页面值
   if (isJudgement && !judgementValue) {
@@ -641,7 +690,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
   const hiddenAnswer = root.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
   if (hiddenAnswer) {
     hiddenAnswer.value = answer;
-    dispatchInput(hiddenAnswer);
+    dispatchAnswerInput(hiddenAnswer, root);
   }
 
   rememberAppliedAnswer(qid, answer, labels);
@@ -697,7 +746,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
 
         if (selected && clickSelected) {
           answerBg.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
-          dispatchUserClick(answerBg);
+          clickAnswerElement(answerBg, root);
         }
       }
 
@@ -726,7 +775,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
       input.checked = selected;
       if (selected) input.setAttribute('checked', 'checked');
       else input.removeAttribute('checked');
-      if (changed && (!isRadioGroup || selected)) dispatchInput(input);
+      if (changed && (!isRadioGroup || selected)) dispatchAnswerInput(input, root);
     }
     option.setAttribute('aria-checked', selected ? 'true' : 'false');
     option.setAttribute('aria-pressed', selected ? 'true' : 'false');
@@ -737,7 +786,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
     // These site classes style the letter circle, never the entire option row.
     if (singleMarker !== option) option.classList.toggle('check_answer', false);
     if (multiMarker !== option) option.classList.toggle('check_answer_dx', false);
-    if (selected && clickSelected) dispatchUserClick(option);
+    if (selected && clickSelected) clickAnswerElement(option, root);
   }
 
   // 页面数据模型同步钩子经页面桥调用（隔离世界直接访问恒为 undefined）
@@ -769,7 +818,7 @@ function ensureAppliedAnswerValue(payload: AnswerApplyPayload, targets: Question
   if (hiddenAnswer.value !== expected) {
     const previous = hiddenAnswer.value;
     hiddenAnswer.value = expected;
-    dispatchInput(hiddenAnswer);
+    dispatchAnswerInput(hiddenAnswer, root);
     rememberAppliedAnswer(qid, expected, labels);
     reportWebviewError('webview:apply-answer-correct-hidden-value', {
       level: 'warn',
@@ -945,28 +994,34 @@ function resolveAnswerClickCandidates(target: QuestionOptionTarget) {
 }
 
 async function clickAnswerTarget(target: QuestionOptionTarget, root?: HTMLElement) {
+  if (!root) throw new UnsafeAnswerInteractionError('缺少本题根，已拒绝点击。');
+  for (const element of targetElementsFor(target)) assertAnswerActivation(element, root);
   const candidates = resolveAnswerClickCandidates(target).filter(element => (!root || root.contains(element)) &&
-    !element.matches('form, button[type="submit"], button:not([type]), input[type="submit"]'));
+    isSafeAnswerActivation(element, root));
   if (candidates.length === 0) throw new Error(`Option not found: ${target.text}`);
 
   const pageAny = window as any;
   for (const element of candidates) {
+    assertAnswerActivation(element, root);
     if (isElementSelected(element, target)) return;
     const before = answerStateSignature(element);
     element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
     await new Promise((resolve) => setTimeout(resolve, 220));
+    assertAnswerActivation(element, root);
     const qtype = element.getAttribute('qtype') || element.closest('[qtype]')?.getAttribute('qtype') || '';
     const actionElement = answerOptionContainer(element);
     element.focus();
-    dispatchUserClick(element);
+    clickAnswerElement(element, root);
     if (element instanceof HTMLInputElement) {
       element.checked = true;
-      dispatchInput(element);
+      dispatchAnswerInput(element, root);
     }
     const afterClick = answerStateSignature(element);
     if (typeof pageAny.addMultipleChoice === 'function' && (qtype === '1' || qtype === '21') && afterClick === before) {
+      assertAnswerActivation(actionElement, root);
       pageAny.addMultipleChoice(actionElement);
     } else if (typeof pageAny.addChoice === 'function' && (qtype === '0' || qtype === '3') && afterClick === before) {
+      assertAnswerActivation(actionElement, root);
       pageAny.addChoice(actionElement);
     }
     await new Promise((resolve) => setTimeout(resolve, 260));
@@ -1033,6 +1088,7 @@ async function applyScopedAnswer(payload: AnswerApplyPayload) {
     };
   } catch (error: any) {
     const root = questionRootForPayload(payload);
+    if (error instanceof UnsafeAnswerInteractionError) return { success: false, error: error.message };
     if (root !== originalRoot) return { success: false, error: '本题在写入时已变化。' };
     const uniqueTargets = targets.every(target => {
       const elements = targetElementsFor(target).filter(element => root.contains(element));
@@ -1055,6 +1111,10 @@ export async function applyAnswerV2(payload: AnswerApplyPayload) {
     if (!isMultipleChoicePayload(payload) && !isFillQuestion(payload) && !isJudgementPayload(payload) && labelsFromPayload(payload).length > 1) throw new Error('单选题答案不唯一。');
     for (const target of payload.question?.optionTargets || []) {
       if (targetElementsFor(target).some(element => !root.contains(element))) throw new Error('选项定位不属于本题。');
+    }
+    if (!isFillQuestion(payload)) {
+      for (const marker of Array.from(root.querySelectorAll('.num_option, .num_option_dx, [role="radio"], [role="checkbox"]'))) assertAnswerActivation(marker, root);
+      for (const target of pickAnswerTargets(payload)) for (const element of targetElementsFor(target)) assertAnswerActivation(element, root);
     }
     const result = await applyScopedAnswer(payload);
     if (result.success && !isFillQuestion(payload) && !isJudgementPayload(payload)) {
