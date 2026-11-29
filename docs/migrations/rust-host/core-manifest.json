@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
+  "baselineCommit": "e41a0c28a82600ab668626e78e695565e679c06a",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -110,6 +110,7 @@
     "tests/answer-activation-policy.test.ts",
     "tests/answer-activity.test.ts",
     "tests/answer-applier.test.ts",
+    "tests/answer-dynamic-activation.test.ts",
     "tests/answer-form-safety.test.ts",
     "tests/answer-matcher.test.ts",
     "tests/answer-safety.test.ts",
@@ -128,6 +129,7 @@
     "tests/dock-contrast.test.ts",
     "tests/dom-utils.test.ts",
     "tests/helpers/answer-dom.ts",
+    "tests/helpers/answer-dynamic-fixture.ts",
     "tests/installer-migration.Tests.ps1",
     "tests/kfxz7-browser.test.ts",
     "tests/kfxz7-dock-browser.test.ts",
@@ -273,10 +275,10 @@
     },
     {
       "path": "electron/preload-webview/interaction.ts",
-      "bytes": 1546,
-      "gitBlob": "2302ee670fd05be725167e96b78c8bb69a582e98",
-      "sha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
-      "canonicalSha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
+      "bytes": 4987,
+      "gitBlob": "0efc1b5c39883b66ffdbcece510abcda3f07ce96",
+      "sha256": "893f13b0f685238ed57158ab7b26b7fcde9bb776e0896048a4ef7d4ad1d15b1b",
+      "canonicalSha256": "893f13b0f685238ed57158ab7b26b7fcde9bb776e0896048a4ef7d4ad1d15b1b",
       "role": "frozen-source"
     },
     {
@@ -410,8 +412,8 @@
     {
       "path": "scripts/freeze-core.mjs",
       "bytes": 41111,
-      "gitBlob": "6f35c94d79bfc3caf58965464fe1e03e61574d38",
-      "sha256": "9aabdf0402f774eb71d5205aee2e3f81fe5c4058167c9f760594abaf3ce408c6",
+      "gitBlob": "bc81908105f570dee5314f16ad398c2e88731d0a",
+      "sha256": "690adb2ed3e7f63b1d3570aa403d5eb2a8b6535a9722f3990b1568f77235ad06",
       "canonicalSha256": "76344aebe112874174257cdef984e30746be931f072ac2ed9157c2be88c519ed",
       "role": "frozen-source"
     },
@@ -1096,6 +1098,14 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/answer-dynamic-activation.test.ts",
+      "bytes": 9229,
+      "gitBlob": "5f7a8a548e7a8160b262ae96df450811d59d31a7",
+      "sha256": "0888e19489a09f2f6bb8543521ce6e14b343b7a935149db1dc6afc9bfef92b99",
+      "canonicalSha256": "0888e19489a09f2f6bb8543521ce6e14b343b7a935149db1dc6afc9bfef92b99",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/answer-form-safety.test.ts",
       "bytes": 8486,
       "gitBlob": "b894ec73280877e087d33018a63fa60bca3a9745",
@@ -1237,6 +1247,14 @@
       "gitBlob": "0a294305446cf7938bb5783aca7e88895297acb0",
       "sha256": "524d9ce890766db25d18c010c31b9a6fa96a7aee65d71fc40c097577b3a23391",
       "canonicalSha256": "524d9ce890766db25d18c010c31b9a6fa96a7aee65d71fc40c097577b3a23391",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/helpers/answer-dynamic-fixture.ts",
+      "bytes": 5471,
+      "gitBlob": "568f7510bff778b84f4e6db3269e01bdce9cb913",
+      "sha256": "d49dd7325226ead891bcf6b5b2982b0a8669d7dd57908f6df5f300876289310f",
+      "canonicalSha256": "d49dd7325226ead891bcf6b5b2982b0a8669d7dd57908f6df5f300876289310f",
       "role": "existing-regression"
     },
     {

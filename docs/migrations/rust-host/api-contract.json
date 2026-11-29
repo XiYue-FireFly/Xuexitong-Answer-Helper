@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
+  "baselineCommit": "e41a0c28a82600ab668626e78e695565e679c06a",
   "counts": {
     "preloadMethods": 34,
     "requestHandlers": 25,
@@ -4646,19 +4646,43 @@
           "astSha256": "49b7c0b9a2a4c665201038313770230ea35ec1823e3299b03d373b282fa9dfe9"
         },
         {
-          "id": "electron/preload-webview/interaction.ts:0:1545",
+          "id": "electron/preload-webview/interaction.ts:108:3358",
           "file": "electron/preload-webview/interaction.ts",
-          "name": "dispatchUserClick",
-          "line": 1,
-          "endLine": 32,
-          "astSha256": "4e643b7253d774d467829a98b7727c8f71b0bde071b4b3a976f3304ed1fde48a"
+          "name": "dispatchAnswerClick",
+          "line": 8,
+          "endLine": 53,
+          "astSha256": "d6cddac1ee0f537656dcc6719ddaef4781713877f0db30b0225a49905525e007"
         },
         {
-          "id": "electron/preload-webview/interaction.ts:634:706",
+          "id": "electron/preload-webview/interaction.ts:1531:1611",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "setChecked",
+          "line": 19,
+          "endLine": 19,
+          "astSha256": "2ef1e4b3e7d888877fbe8770d313ca3e64b3fe2eea492c44108c97519af259f1"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:1630:1873",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "restore",
+          "line": 20,
+          "endLine": 24,
+          "astSha256": "867af589d672502c188043123aaf43215aa4db4416becf70e71fc7b0e01aeb1f"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:3358:4986",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "dispatchUserClick",
+          "line": 55,
+          "endLine": 87,
+          "astSha256": "4ea2c80ebcb5f662084f59a0405056fd1b7a6cfac4ac25769ec88d2293ff65cd"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:3994:4066",
           "file": "electron/preload-webview/interaction.ts",
           "name": "dispatch",
-          "line": 13,
-          "endLine": 13,
+          "line": 67,
+          "endLine": 67,
           "astSha256": "be11d87f6bb5dd2f9c6958df9c1d458a3e8622f1d115b679d869b6a3190ecc66"
         },
         {
@@ -4903,19 +4927,43 @@
           "astSha256": "d3ab6ee51c425bcf40764d80a1b7c809a30e19ac7efaf5a470ae93bbbe238b63"
         },
         {
-          "id": "electron/preload-webview/interaction.ts:0:1545",
+          "id": "electron/preload-webview/interaction.ts:108:3358",
           "file": "electron/preload-webview/interaction.ts",
-          "name": "dispatchUserClick",
-          "line": 1,
-          "endLine": 32,
-          "astSha256": "4e643b7253d774d467829a98b7727c8f71b0bde071b4b3a976f3304ed1fde48a"
+          "name": "dispatchAnswerClick",
+          "line": 8,
+          "endLine": 53,
+          "astSha256": "d6cddac1ee0f537656dcc6719ddaef4781713877f0db30b0225a49905525e007"
         },
         {
-          "id": "electron/preload-webview/interaction.ts:634:706",
+          "id": "electron/preload-webview/interaction.ts:1531:1611",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "setChecked",
+          "line": 19,
+          "endLine": 19,
+          "astSha256": "2ef1e4b3e7d888877fbe8770d313ca3e64b3fe2eea492c44108c97519af259f1"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:1630:1873",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "restore",
+          "line": 20,
+          "endLine": 24,
+          "astSha256": "867af589d672502c188043123aaf43215aa4db4416becf70e71fc7b0e01aeb1f"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:3358:4986",
+          "file": "electron/preload-webview/interaction.ts",
+          "name": "dispatchUserClick",
+          "line": 55,
+          "endLine": 87,
+          "astSha256": "4ea2c80ebcb5f662084f59a0405056fd1b7a6cfac4ac25769ec88d2293ff65cd"
+        },
+        {
+          "id": "electron/preload-webview/interaction.ts:3994:4066",
           "file": "electron/preload-webview/interaction.ts",
           "name": "dispatch",
-          "line": 13,
-          "endLine": 13,
+          "line": 67,
+          "endLine": 67,
           "astSha256": "be11d87f6bb5dd2f9c6958df9c1d458a3e8622f1d115b679d869b6a3190ecc66"
         }
       ]

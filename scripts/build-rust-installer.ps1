@@ -133,7 +133,7 @@ try {
     @{ path=$taskFile; sha256=(Get-FileHash -LiteralPath $taskFile -Algorithm SHA256).Hash.ToLowerInvariant() }
   }
   foreach ($taskArtifact in $taskArtifacts) {
-    @{ schemaVersion=1; status='built-not-installed-or-published'; identifier=$taskConfig.identifier; version=$taskVersion; target=$taskTarget; tauriCli=$taskCli; commit=(& git rev-parse HEAD); baselineCommit='3b23da91dd429b7cbaf444b39faed8b5decfc340'; builtAt=[DateTime]::UtcNow.ToString('o'); installer=$taskArtifact; inputs=@($taskInputs); hostSources=@($taskSources); validation=@{ freshInstall='pending'; upgrade='pending'; missingRuntime='pending'; offlineMachine='pending'; uninstallDataRetention='pending'; rollback='pending'; releaseAuthorized=$false } } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $taskOut ($taskArtifact.file + '.manifest.json')) -Encoding utf8
+    @{ schemaVersion=1; status='built-not-installed-or-published'; identifier=$taskConfig.identifier; version=$taskVersion; target=$taskTarget; tauriCli=$taskCli; commit=(& git rev-parse HEAD); baselineCommit='e41a0c28a82600ab668626e78e695565e679c06a'; builtAt=[DateTime]::UtcNow.ToString('o'); installer=$taskArtifact; inputs=@($taskInputs); hostSources=@($taskSources); validation=@{ freshInstall='pending'; upgrade='pending'; missingRuntime='pending'; offlineMachine='pending'; uninstallDataRetention='pending'; rollback='pending'; releaseAuthorized=$false } } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $taskOut ($taskArtifact.file + '.manifest.json')) -Encoding utf8
   }
   # This index lists only this successful invocation. Every installer also has
   # its own provenance, so an existing offline package is never relabeled online.

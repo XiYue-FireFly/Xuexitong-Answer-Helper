@@ -1,57 +1,27 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
-  "baselineParent": "e8064e2ae27106fea4c8aff8c1a4d4ce886bc91c",
+  "baselineCommit": "e41a0c28a82600ab668626e78e695565e679c06a",
+  "baselineParent": "cdd6be3e3e16b6990f8f4ff0369b8bb564143f0a",
   "applicationVersion": "1.5.1",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 3b23da91dd429b7cbaf444b39faed8b5decfc340. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit e41a0c28a82600ab668626e78e695565e679c06a. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
-      "path": "electron/preload-webview/answer-applier.ts",
-      "sha256": "bf5c7ec3f18e5a7b8a02d5e8c26986c525c3a9ede78d63408895ac184cd39995",
-      "bytes": 55828
-    },
-    {
-      "status": "M",
-      "path": "electron/preload-webview/dom-utils.ts",
-      "sha256": "5fc5211e2cd68e388c5135dd9e97562c840807eeeb620fd997c016e3ac3780f5",
-      "bytes": 8583
-    },
-    {
-      "status": "M",
       "path": "electron/preload-webview/interaction.ts",
-      "sha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
-      "bytes": 1546
-    },
-    {
-      "status": "M",
-      "path": "src/webAI/WebAIController.ts",
-      "sha256": "6cf198f8df775f0c279f1abc4a1ba65f8e1a837dde1998dd12a94acae159ddc0",
-      "bytes": 42999
-    },
-    {
-      "status": "M",
-      "path": "src/webAI/protocol.ts",
-      "sha256": "df1b27acc48037b8f2104dedac1ee4113faa9e5bf7d56c0d10194ab5898db44e",
-      "bytes": 21548
+      "sha256": "893f13b0f685238ed57158ab7b26b7fcde9bb776e0896048a4ef7d4ad1d15b1b",
+      "bytes": 4987
     },
     {
       "status": "A",
-      "path": "tests/answer-activation-policy.test.ts",
-      "sha256": "3ef4703f1b4ba8787dd06433d58723f5617dd0cd89086e66cea817ea4913ac44",
-      "bytes": 2574
+      "path": "tests/answer-dynamic-activation.test.ts",
+      "sha256": "0888e19489a09f2f6bb8543521ce6e14b343b7a935149db1dc6afc9bfef92b99",
+      "bytes": 9229
     },
     {
       "status": "A",
-      "path": "tests/answer-form-safety.test.ts",
-      "sha256": "9ba4da6b766dbcc5b4cd7a13819b8771cb610e74460f31ea3904c0fb0b7ccd52",
-      "bytes": 8486
-    },
-    {
-      "status": "A",
-      "path": "tests/answer-safety.test.ts",
-      "sha256": "c990087b7434e19254d15201e47b9f9098b060d925bddbb5192afc0dcae68758",
-      "bytes": 3478
+      "path": "tests/helpers/answer-dynamic-fixture.ts",
+      "sha256": "d49dd7325226ead891bcf6b5b2982b0a8669d7dd57908f6df5f300876289310f",
+      "bytes": 5471
     }
   ],
   "buildInputs": [
@@ -144,8 +114,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "f56266b42e2a08b8459e1422b5088efd9e3a69c9127179a77b9d71b372ddf0d4",
-    "symbolBoundary": "d50c6c33cf24de57eb3de3b04803a9307dcaebc300700523354a07c5671bc1f6",
-    "apiContract": "841c90a3c17b66df2653fc8c1139e3a4c7329bbcc3925b62426b153534a4d91a"
+    "coreManifest": "ab0bb2aaa2d44e42f7412edc6609a02d544b9e1ebc83a7704d13972d6dba65b6",
+    "symbolBoundary": "87e5fc16ac0fc31d0f64ee6a3c2e442f7d13d4391612a68892c706e229512ea0",
+    "apiContract": "277f0eef3ca7a51f7d32806fc7ab2c810086d5328988029f0707b649753c51b4"
   }
 }

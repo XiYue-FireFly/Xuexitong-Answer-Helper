@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
+  "baselineCommit": "e41a0c28a82600ab668626e78e695565e679c06a",
   "defaultClassification": "core",
   "policy": "All original mixed-file bytes also remain frozen. Classification authorizes new host adapters, never editing/copy-rewriting core. AST extraction must retain source hashes. Unlisted symbols are core.",
   "allowedBuildTransforms": [
