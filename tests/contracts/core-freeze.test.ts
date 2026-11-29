@@ -97,6 +97,8 @@ describe('reviewed Rust host core freeze', () => {
     expect(chat.deliveries).toContain('resolve(result)');
     expect(api.compatibilityDecisions['LEGACY-AI-UTF8-001']).toMatchObject({ kind: 'known-defect', status: 'explicit-decision-required-before-R5-and-G4' });
     expect(manifest.dependencyEdges).toContainEqual({ from: 'src/answerActivity/AnswerActivityLayer.tsx', specifier: './assets/crying-pixel-cat.png', to: 'src/answerActivity/assets/crying-pixel-cat.png' });
+    expect(manifest.generatedDependencies).toEqual([{ from: 'src/desktop-rust/hostPolicies.ts', specifier: '../../dist-rust-policies/policies', output: 'dist-rust-policies/policies.ts', generator: 'scripts/build-rust-host-policies-net.mjs', input: 'electron/main.ts', inputSha256: manifest.files.find((entry: any) => entry.path === 'electron/main.ts').canonicalSha256 }]);
+    expect(manifest.unresolvedRelativeImports).toEqual([]);
   }, 60000);
 
   it('binds source S, generated navigation and installer provenance without a self-reference', async () => {

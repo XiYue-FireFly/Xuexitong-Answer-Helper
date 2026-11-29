@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export const BASELINE_COMMIT = '402dd25553185f39df56ca0014a1916a58c57a8e';
+export const BASELINE_COMMIT = '2187782f61a2313da86c89d417df88a477dbc480';
 export const DOCUMENT_DIRECTORY = 'docs/migrations/rust-host';
 export const MIXED_FILES = ['electron/main.ts', 'electron/web-ai-task-resources.ts'];
 export const STRICT_DIRECTORIES = ['src/webAI/', 'src/utils/', 'electron/preload-webview/'];
@@ -317,12 +317,20 @@ export function createSnapshot(root = process.cwd()) {
   const read = file => { if (!cache.has(file)) cache.set(file, git(root, ['show', `${BASELINE_COMMIT}:${file}`])); return cache.get(file); };
   const roots = tracked.filter(file => /^(src|electron|tests)\//.test(file));
   const allGraph = dependencyGraph(tracked.filter(file => /\.(?:[cm]?[jt]sx?|css)$/.test(file)), read, tracked);
+  // This generated Rust adapter did not exist at the old 402dd25 anchor.
+  // Record its exact producer/input instead of freezing ignored build output
+  // or tolerating arbitrary unresolved imports.
+  const generatedDependencies = [{ from: 'src/desktop-rust/hostPolicies.ts', specifier: '../../dist-rust-policies/policies',
+    output: 'dist-rust-policies/policies.ts', generator: 'scripts/build-rust-host-policies-net.mjs',
+    input: 'electron/main.ts', inputSha256: sha256(canonicalBytes(read('electron/main.ts'))) }];
   const included = new Set(roots);
   let grew = true;
   while (grew) { grew = false; for (const edge of allGraph.entries) if (included.has(edge.from) && !included.has(edge.to)) { included.add(edge.to); grew = true; } }
   const files = [...included].sort().map(file => ({ path: file, bytes: read(file).length, gitBlob: git(root, ['rev-parse', `${BASELINE_COMMIT}:${file}`]).toString().trim(), sha256: sha256(read(file)), canonicalSha256: sha256(canonicalFrozenBytes(file, read(file))), role: MIXED_FILES.includes(file) ? 'mixed-reference' : file.startsWith('tests/') ? 'existing-regression' : 'frozen-source' }));
   const uiChanges = git(root, ['diff-tree', '--no-commit-id', '--name-status', '-r', BASELINE_COMMIT]).toString('utf8').trim().split(/\r?\n/).filter(Boolean).map(line => { const [status, file] = line.split('\t'); return { status, path: file, sha256: sha256(read(file)), bytes: read(file).length }; });
   const manifest = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, hashPolicy: 'SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.', roots, strictDirectories: STRICT_DIRECTORIES, files, dependencyEdges: allGraph.entries.filter(edge => included.has(edge.from)), externalImports: allGraph.external, unresolvedRelativeImports: allGraph.unresolved.filter(edge => included.has(edge.from)) };
+  manifest.generatedDependencies = generatedDependencies.filter(item => included.has(item.from));
+  manifest.unresolvedRelativeImports = manifest.unresolvedRelativeImports.filter(item => !manifest.generatedDependencies.some(generated => generated.from === item.from && generated.specifier === item.specifier));
   if (manifest.unresolvedRelativeImports.length) throw new Error(`Unresolved frozen dependency: ${JSON.stringify(manifest.unresolvedRelativeImports)}`);
   const boundary = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, defaultClassification: 'core', policy: 'All original mixed-file bytes also remain frozen. Classification authorizes new host adapters, never editing/copy-rewriting core. AST extraction must retain source hashes. Unlisted symbols are core.', allowedBuildTransforms: buildTransforms(read), files: MIXED_FILES.map(file => ({ path: file, sourceSha256: sha256(read(file)), canonicalSha256: sha256(canonicalBytes(read(file))), symbols: symbolsFor(file, read(file).toString('utf8')) })) };
   const behaviors = [
