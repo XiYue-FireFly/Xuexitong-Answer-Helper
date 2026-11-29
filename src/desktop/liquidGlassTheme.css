@@ -612,8 +612,8 @@
   border-radius: 999px;
   background: linear-gradient(
     152deg,
-    rgba(130, 194, 255, calc(0.28 + var(--lg-refraction-opacity) * 0.20)),
-    rgba(72, 142, 248, calc(0.14 + var(--lg-prism-opacity) * 0.12))
+    rgba(36, 60, 90, calc(0.28 + var(--lg-refraction-opacity) * 0.20)),
+    rgba(25, 48, 80, calc(0.14 + var(--lg-prism-opacity) * 0.12))
   );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, calc(0.40 + var(--lg-specular-opacity) * 0.35)),
@@ -633,7 +633,29 @@
     0 4px 12px rgba(28, 72, 148, 0.14);
 }
 
-/* Fix dark-theme + bright-page white-on-white lens contrast on both desktop and mobile */
+/* Readable before a GPU capture and in CSS/compatible mode. Adaptive overrides
+   below follow the rendered material tone, never the raw webpage tone. */
+:root[data-lg-ready='true'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock {
+  --dock-contrast-ink: #f0f6ff;
+  --dock-contrast-active: #c5e3ff;
+  /* Optical fallback selectors have higher specificity; the boundary keeps a
+     solid contrast stroke while the surface and highlights stay translucent. */
+  border-color: var(--dock-contrast-ink) !important;
+  outline: 1px solid #0d1d36;
+  outline-offset: 1px;
+}
+:root[data-lg-ready='true'] :is(.desktop-shell[data-theme='light'], .mobile-shell[data-theme='light']) .mobile-tabs.adaptive-dock {
+  --dock-contrast-ink: #162e4e;
+  --dock-contrast-active: #093c8f;
+  outline-color: #f0f6ff;
+}
+:root[data-lg-ready='true'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock :is(.mobile-tab, .dock-answer) {
+  color: var(--dock-contrast-ink);
+}
+:root[data-lg-ready='true'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock :is(.mobile-tab.is-active, .mobile-tab__lens) {
+  color: var(--dock-contrast-active);
+}
+/* Adaptive ink is chosen against the final, contrast-bounded surface. */
 :root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-backdrop-tone='light'] :is(.mobile-tab, .dock-answer) {
   color: #162e4e;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
@@ -649,16 +671,16 @@
 }
 
 :root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-backdrop-tone='dark'] .mobile-tab.is-active {
-  color: #a6d7ff;
+  color: #c5e3ff;
 }
 
-/* Crucially wins over desktop.css's `.desktop-shell .mobile-tabs[data-backdrop-tone='dark'] .mobile-tab__lens { color: #fff }` */
-:root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-scene-tone='light'] .mobile-tab__lens {
-  color: #075fc9;
+/* The raised lens uses the same final material polarity as the base surface. */
+:root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-backdrop-tone='light'] .mobile-tab__lens {
+  color: #093c8f;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 
-:root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-scene-tone='dark'] .mobile-tab__lens {
+:root[data-lg-ready='true'][data-lg-readability='adaptive'] :is(.desktop-shell, .mobile-shell) .mobile-tabs.adaptive-dock[data-backdrop-tone='dark'] .mobile-tab__lens {
   color: #f0f7ff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 }
@@ -670,7 +692,7 @@
 }
 
 :root[data-lg-ready='true'][data-lg-readability='stable'] :is(.desktop-shell[data-theme='dark'], .mobile-shell[data-theme='dark']) .mobile-tabs.adaptive-dock :is(.mobile-tab.is-active, .mobile-tab__lens) {
-  color: #a6d7ff;
+  color: #c5e3ff;
   text-shadow: 0 1px 4px rgba(4, 10, 22, 0.85);
 }
 

@@ -1,6 +1,7 @@
 import { DOCK_OPTICAL_BLEED, fitDockLens } from './dockPhysics';
 import type { BrowserBounds } from '../platform/nativeWebViewPlugin';
 import { LIQUID_GLASS_THEME_TINT, type DockOpticsProfile } from '../desktop/liquidGlassStore';
+import { DOCK_CONTRAST_GLSL } from './dockContrast';
 
 /** Small WebGL 1 optical layer. CSS remains available when GPU rendering is lost. */
 export type DockOptics = {
@@ -77,6 +78,7 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
     varying vec2 uv; uniform sampler2D scene; uniform vec2 size; uniform float barHeight; uniform vec4 sceneFrame;
     uniform vec4 lens; uniform float lift; uniform float dark; uniform float light; uniform float vertical; uniform float ultra;
     uniform float uBlurStrength; uniform float uReadability; uniform float uChromatic; uniform float uRefraction; uniform float uSaturation; uniform vec3 uTint;
+    ${DOCK_CONTRAST_GLSL}
     float capsule(vec2 p,vec4 r){float radius=min(r.z,r.w)*0.5;vec2 q=abs(p-r.xy)-r.zw*0.5+radius;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;}
     vec3 sampleScene(vec2 p){vec2 t=clamp(sceneFrame.xy+mix(p,p.yx,vertical)*sceneFrame.zw,vec2(0.002),vec2(0.998));return texture2D(scene,t).rgb;}
     vec3 blurredScene(vec2 p,float radius){
@@ -123,6 +125,7 @@ export function createGlassRenderer(canvas: HTMLCanvasElement) {
       vec3 top=mix(rest,pane(p,lens,1.0),clamp(lift,0.0,1.0));
       float alpha=max(ab,al);vec3 color=mix(base,top,al);
       float rim=(1.0-smoothstep(0.0,1.0,abs(dl)))*mix(0.15,0.58,lift)*mix(1.0,lift,ultra);color+=vec3(rim);
+      color=guardDockComposite(color);
       gl_FragColor=vec4(color*alpha,alpha);
     }`;
   const compile = (type: number, source: string) => {

@@ -261,8 +261,8 @@ describe('Liquid Glass runtime, modal semantics and settings UI in browser', () 
       expect(rootState.enabled).toBe('true');
       expect(rootState.readability).toBe('adaptive');
       expect(rootState.blurPx).toMatch(/^\d+px$/);
-      // Must be Android #075fc9 (rgb(7, 95, 201)), NOT desktop.css white rgb(255, 255, 255)
-      expect(rootState.lensColor).toBe('rgb(7, 95, 201)');
+      // Both shells use ink selected for the final material, including the lens.
+      expect(rootState.lensColor).toBe('rgb(240, 247, 255)');
       expect(rootState.dockMaxWidth).toBe('none');
 
       // 2. Verify startup notice modal auto-receives role="dialog", aria-modal, data-native-modal

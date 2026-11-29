@@ -5,6 +5,7 @@ import { createGlassRenderer } from './glassRenderer';
 import { NativeWebView } from '../platform/nativeWebViewPlugin';
 import { TaskStatus } from '../platform/taskStatusPlugin';
 import { lensDisplacement } from './lensDisplacement';
+import { dockRelativeLuminance, guardDockComposite } from './dockContrast';
 import {
   liquidGlassStore,
   resolveDockGlassOpticsProfile,
@@ -31,7 +32,8 @@ export function computeDockBackdropTones(
     const tintLuma = profile.tintRgb[0] * 0.2126 + profile.tintRgb[1] * 0.7152 + profile.tintRgb[2] * 0.0722;
     tone = tone * (1 - veil) + tintLuma * veil;
   }
-  return { sceneTone, backdropTone: tone > 155 ? 'light' : 'dark' };
+  const composite = guardDockComposite([tone / 255, tone / 255, tone / 255], dark);
+  return { sceneTone, backdropTone: dockRelativeLuminance(composite) > 0.179 ? 'light' : 'dark' };
 }
 
 export function resolveDockGlassCaptureCadence(reduced: boolean, active: boolean): number {

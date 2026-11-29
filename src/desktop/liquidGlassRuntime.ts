@@ -32,8 +32,8 @@ export function computeLiquidGlassCssVars(settings: LiquidGlassSettings): Record
   const cardAlphaLight = (0.74 + advanced.contentReadability * 0.22).toFixed(3);
   const chromeAlphaDark = (0.78 + advanced.contentReadability * 0.18).toFixed(3);
   const chromeAlphaLight = (0.76 + advanced.contentReadability * 0.20).toFixed(3);
-  const dockAlphaDark = (0.76 + advanced.contentReadability * 0.18).toFixed(3);
-  const dockAlphaLight = (0.74 + advanced.contentReadability * 0.20).toFixed(3);
+  const dockAlphaDark = (0.82 + advanced.contentReadability * 0.12).toFixed(3);
+  const dockAlphaLight = (0.80 + advanced.contentReadability * 0.14).toFixed(3);
 
   const prismOpacity = enabled ? (advanced.chromaticAberration * 0.85).toFixed(3) : '0';
   const refractionOpacity = enabled ? (advanced.refractionIntensity * 0.92).toFixed(3) : '0';
