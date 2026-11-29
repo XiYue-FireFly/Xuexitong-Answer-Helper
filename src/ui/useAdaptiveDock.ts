@@ -1,4 +1,4 @@
-﻿import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { NativeWebView } from '../platform/nativeWebViewPlugin';
 import { dockReducer, initialDockState } from './dockState';
 import { consumeDockScrollSnapshot, dockScrollSnapshotScript } from './dockScrollBridge';
