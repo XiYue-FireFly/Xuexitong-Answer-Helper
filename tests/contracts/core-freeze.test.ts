@@ -138,6 +138,7 @@ describe('reviewed Rust host core freeze', () => {
     const ambiguous = createFunctionResolver(() => Buffer.from('function finish() { return 1; } function finish() { return 2; } finish();'), ['ambiguous.ts']);
     const call = ambiguous.ast('ambiguous.ts').statements.at(-1) as ts.ExpressionStatement;
     expect(() => ambiguous.resolve((call.expression as ts.CallExpression).expression)).toThrow(/Ambiguous function implementation/);
+    expect(() => createFunctionResolver(() => Buffer.from("import {missing} from './unknown'; missing();"), ['entry.ts'])).toThrow(/Ambiguous or missing local module/);
   });
 
   it('allows only the generator anchor literal to differ from S and rejects generator body changes', async () => {

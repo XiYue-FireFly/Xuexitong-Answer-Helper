@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export const BASELINE_COMMIT = '2187782f61a2313da86c89d417df88a477dbc480';
+export const BASELINE_COMMIT = 'dbb8242f328a86207698a2f6284cb59190e81a6d';
 export const DOCUMENT_DIRECTORY = 'docs/migrations/rust-host';
 export const MIXED_FILES = ['electron/main.ts', 'electron/web-ai-task-resources.ts'];
 export const STRICT_DIRECTORIES = ['src/webAI/', 'src/utils/', 'electron/preload-webview/'];
@@ -196,6 +196,10 @@ export function createFunctionResolver(read, files) {
   const relative = file => absolute(file).replace(prefix, '');
   const resolveImport = (specifier, containingFile) => {
     if (!specifier.startsWith('.')) return undefined;
+    // Provenance for this one generated adapter is recorded separately by
+    // createSnapshot. It is not a source-level IPC function implementation;
+    // fromSymbol still rejects it if a frozen handler tries to resolve it.
+    if (relative(containingFile) === 'src/desktop-rust/hostPolicies.ts' && specifier === '../../dist-rust-policies/policies') return undefined;
     const base = path.posix.normalize(path.posix.join(path.posix.dirname(absolute(containingFile)), specifier));
     if (available.has(base) && !/\.[cm]?[jt]sx?$/.test(base)) return undefined;
     const candidates = [base, ...['.ts', '.tsx', '.js', '.jsx', '.mjs'].map(extension => base + extension), ...['.ts', '.tsx', '.js', '.jsx'].map(extension => `${base}/index${extension}`)];
