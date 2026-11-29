@@ -4,14 +4,14 @@ WISP 是 Windows 与 Android 学习辅助应用。WISP RS 使用 Rust、Tauri �
 
 ## 下载
 
-当前 [WISP RS 0.1.0 预览发布](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.1.0) 提供：
+本轮发布版本为 WISP RS 0.2.1、Windows Electron 1.5.2 与 Android 1.4.2。各轨道的安装包与校验值见对应发布页：
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows Rust | `WISP-RS-0.1.0-windows-x64-setup.exe` | 推荐常规包；复用系统 WebView2，缺少时联网安装 |
-| Windows Rust 离线 | `WISP-RS-0.1.0-windows-x64-offline-setup.exe` | 内置完整 WebView2 运行时 |
-| Windows Electron | `WISP-Windows-Preview-setup.exe` | WISP 名称、柳叶图标与浮动工具栏 |
-| Android | `WISP-Android-Preview.apk` | WISP 名称、柳叶图标，当前使用 debug 测试签名 |
+| [Windows Rust 0.2.1](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.1) | `WISP-RS-0.2.1-windows-x64-setup.exe` | 常规预览包；复用系统 WebView2，缺少时联网安装 |
+| [Windows Rust 0.2.1 离线](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.1) | `WISP-RS-0.2.1-windows-x64-offline-setup.exe` | 内置完整 WebView2 运行时；以发布页实际附件为准 |
+| [Windows Electron 1.5.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/v1.5.2) | `Xuexitong-Answer-Helper-v1.5.2-win-x64-setup.exe` | WISP，液态玻璃、Dock 自定义位置与网页 AI 优化 |
+| [Android 1.4.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/android-v1.4.2) | `Xuexitong-Answer-Helper-android-v1.4.2.apk` | WISP，versionCode 7，debug 测试签名 |
 
 所有下载文件均附 SHA-256 校验值。Rust 版是独立预览，保留原 Electron 安装与数据；正式稳定版仍可在 [Releases](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases) 选择。Rust 版需要 Windows x64 与 WebView2 140.0.3485.0 或更新版本，预览的正式更新通道尚未启用。
 
@@ -52,7 +52,7 @@ npm test -- --maxWorkers=2
 ./scripts/build-rust-installer.ps1 -RuntimeMode Both
 ```
 
-输出位于 `release/rust/windows-preview/0.1.0/`。核心校验与 API 契约 JSON 是构建输入，不能删除；计划、进度、截图验收和临时诊断不随源码提交。
+输出位于 `release/rust/windows-preview/0.2.1/`。核心校验与 API 契约 JSON 是构建输入，不能删除；计划、进度、截图验收和临时诊断不随源码提交。
 
 ### Windows Electron
 
