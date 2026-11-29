@@ -1,39 +1,93 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "e41a0c28a82600ab668626e78e695565e679c06a",
-  "baselineParent": "cdd6be3e3e16b6990f8f4ff0369b8bb564143f0a",
-  "applicationVersion": "1.5.1",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit e41a0c28a82600ab668626e78e695565e679c06a. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "baselineCommit": "c8629795b3bf5032ccf08d7d4704d79a05f0f29f",
+  "baselineParent": "ae223766dc07b09265d2151cf9915fe8722f3443",
+  "applicationVersion": "1.5.2",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit c8629795b3bf5032ccf08d7d4704d79a05f0f29f. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
-      "path": "electron/preload-webview/interaction.ts",
-      "sha256": "893f13b0f685238ed57158ab7b26b7fcde9bb776e0896048a4ef7d4ad1d15b1b",
-      "bytes": 4987
+      "path": ".github/workflows/release.yml",
+      "sha256": "a2e5c0114f28a1cf8a11ad711eddfc3b25f9dea8bd3ff958e0d9561d7a0399c0",
+      "bytes": 1553
+    },
+    {
+      "status": "M",
+      "path": "README.md",
+      "sha256": "3c037365e319ef3c235d2aa65c412acc22615cd8f4096cb73368e39a3e7de88b",
+      "bytes": 4325
+    },
+    {
+      "status": "M",
+      "path": "android/app/build.gradle",
+      "sha256": "2dc5776f068a274b4cedf726791e54fbf3b91d418d7981f050640b6a76ef2324",
+      "bytes": 2564
     },
     {
       "status": "A",
-      "path": "tests/answer-dynamic-activation.test.ts",
-      "sha256": "0888e19489a09f2f6bb8543521ce6e14b343b7a935149db1dc6afc9bfef92b99",
-      "bytes": 9229
+      "path": "docs/releases/android-v1.4.2.md",
+      "sha256": "4306f5399372e4072320a54e5fb1bb310e740233d7f4f9e7962ed46f06818f30",
+      "bytes": 2075
     },
     {
       "status": "A",
-      "path": "tests/helpers/answer-dynamic-fixture.ts",
-      "sha256": "d49dd7325226ead891bcf6b5b2982b0a8669d7dd57908f6df5f300876289310f",
-      "bytes": 5471
+      "path": "docs/releases/v1.5.2.md",
+      "sha256": "60a2fd7ccaa176081353db11413dc6cf85e4056a676d68952d8d6645dd93c194",
+      "bytes": 2196
+    },
+    {
+      "status": "A",
+      "path": "docs/releases/wisp-rs-v0.2.1.md",
+      "sha256": "1bb886b655f37d3982d8103ff32a66fb510b219eec564b847d959e6192464e9b",
+      "bytes": 2024
+    },
+    {
+      "status": "M",
+      "path": "package-lock.json",
+      "sha256": "010df1f0d1426c6241ec4987927cce34a0948ea5545cb8a7e686d7ec16b57664",
+      "bytes": 274110
+    },
+    {
+      "status": "M",
+      "path": "package.json",
+      "sha256": "c06aaf8001531f72340921bf0361505c5e3ff7ba1f89881b5939bc1e09d82ede",
+      "bytes": 3670
+    },
+    {
+      "status": "M",
+      "path": "src-tauri/Cargo.lock",
+      "sha256": "b987bccfe57e89a1489cad493eed7807fc521a3725779ab2b51d8bc40159f393",
+      "bytes": 147350
+    },
+    {
+      "status": "M",
+      "path": "src-tauri/Cargo.toml",
+      "sha256": "06a8850df15b6a48a645c6c2aa13205d192bef0bf5d4f9fe2227744bbbfa4ed6",
+      "bytes": 1168
+    },
+    {
+      "status": "M",
+      "path": "src-tauri/tauri.conf.json",
+      "sha256": "74b7ca7b66ed4e2764f89d65fa21df05c17feee09e24d87398862df8c6ce1548",
+      "bytes": 631
+    },
+    {
+      "status": "M",
+      "path": "src-tauri/tauri.preview.conf.json",
+      "sha256": "85707319df875b891552ffa36baa81b58ac31c9728880b0e09cf88e8199407f5",
+      "bytes": 887
     }
   ],
   "buildInputs": [
     {
       "path": "package.json",
-      "sha256": "8b7656dd85c21b21cb32878e570f5f95b57ef4290c4bb45a18f63890451f039e",
-      "canonicalSha256": "8b7656dd85c21b21cb32878e570f5f95b57ef4290c4bb45a18f63890451f039e"
+      "sha256": "c06aaf8001531f72340921bf0361505c5e3ff7ba1f89881b5939bc1e09d82ede",
+      "canonicalSha256": "c06aaf8001531f72340921bf0361505c5e3ff7ba1f89881b5939bc1e09d82ede"
     },
     {
       "path": "package-lock.json",
-      "sha256": "c9ebcec45967dafbe5b0f0fe3fd91930c57f911b8f09b52e7ed7ac02b9402475",
-      "canonicalSha256": "c9ebcec45967dafbe5b0f0fe3fd91930c57f911b8f09b52e7ed7ac02b9402475"
+      "sha256": "010df1f0d1426c6241ec4987927cce34a0948ea5545cb8a7e686d7ec16b57664",
+      "canonicalSha256": "010df1f0d1426c6241ec4987927cce34a0948ea5545cb8a7e686d7ec16b57664"
     },
     {
       "path": "tsconfig.json",
@@ -114,8 +168,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "ab0bb2aaa2d44e42f7412edc6609a02d544b9e1ebc83a7704d13972d6dba65b6",
-    "symbolBoundary": "87e5fc16ac0fc31d0f64ee6a3c2e442f7d13d4391612a68892c706e229512ea0",
-    "apiContract": "277f0eef3ca7a51f7d32806fc7ab2c810086d5328988029f0707b649753c51b4"
+    "coreManifest": "ee003f9b3fb64bcf2c5104af4531781c39fe74d647480dedd826550a2f49574b",
+    "symbolBoundary": "d6fb55003257a2cc42874a09d0f74beb60f528a321c00082881418567b5583c1",
+    "apiContract": "3e36567730d573b7bf7df70777bada4e6f30bb705a20e48d3177b3b2f92377e7"
   }
 }
