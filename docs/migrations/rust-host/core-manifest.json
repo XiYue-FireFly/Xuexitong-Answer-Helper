@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "402dd25553185f39df56ca0014a1916a58c57a8e",
-  "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
+  "baselineCommit": "49193583812927c0ef41984589f06a8580cc09f4",
+  "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
     "electron/glass-region.ts",
@@ -49,8 +49,22 @@
     "src/components/dockAdaptive.css",
     "src/components/knowledgeAnswer.ts",
     "src/components/tutorial.css",
+    "src/desktop-rust/CompatGuestView.tsx",
+    "src/desktop-rust/bootstrap.ts",
+    "src/desktop-rust/guestTransport.ts",
+    "src/desktop-rust/hostClient.ts",
+    "src/desktop-rust/hostPolicies.ts",
+    "src/desktop-rust/legacyApi.ts",
+    "src/desktop-rust/mediaPolicy.ts",
+    "src/desktop-rust/migrationUI.ts",
+    "src/desktop/branding.css",
+    "src/desktop/branding.ts",
     "src/desktop/desktop.css",
     "src/desktop/glassSource.ts",
+    "src/desktop/liquidGlassRuntime.ts",
+    "src/desktop/liquidGlassSettingsUI.ts",
+    "src/desktop/liquidGlassStore.ts",
+    "src/desktop/liquidGlassTheme.css",
     "src/desktop/usePanelBackdrop.ts",
     "src/index.css",
     "src/main.tsx",
@@ -96,11 +110,25 @@
     "tests/answer-applier.test.ts",
     "tests/answer-matcher.test.ts",
     "tests/appstore.test.ts",
+    "tests/contracts/core-freeze.test.ts",
+    "tests/contracts/guest-bridge.test.ts",
+    "tests/contracts/host-policies.test.ts",
+    "tests/contracts/legacy-api.test.ts",
+    "tests/contracts/media-policy.test.ts",
+    "tests/contracts/migration.test.ts",
+    "tests/contracts/native-ui-layout.test.ts",
+    "tests/contracts/navigation-policy.test.ts",
+    "tests/contracts/rust-build-boundary.test.ts",
     "tests/desktop-glass.test.ts",
     "tests/dom-utils.test.ts",
     "tests/helpers/answer-dom.ts",
     "tests/installer-migration.Tests.ps1",
+    "tests/kfxz7-browser.test.ts",
+    "tests/kfxz7-dock-browser.test.ts",
+    "tests/kfxz7-dock.test.ts",
+    "tests/kfxz7-protocol.test.ts",
     "tests/knowledge-answer.test.ts",
+    "tests/liquid-glass-theme.test.ts",
     "tests/mobile-dock-physics.test.ts",
     "tests/mobile-glass-refresh.test.ts",
     "tests/mobile-task-status.test.ts",
@@ -125,6 +153,14 @@
     "electron/preload-webview/"
   ],
   "files": [
+    {
+      "path": "build/rust-host-compat-plugin.ts",
+      "bytes": 7493,
+      "gitBlob": "a46a7604ff92d3549afc86d2dfd6b24c107e6113",
+      "sha256": "d4d0485e12bf42fabdee8302063689ce38e60ab07ca5731e0947a3281d0665b1",
+      "canonicalSha256": "d4d0485e12bf42fabdee8302063689ce38e60ab07ca5731e0947a3281d0665b1",
+      "role": "frozen-source"
+    },
     {
       "path": "electron/error-logger.ts",
       "bytes": 3349,
@@ -167,18 +203,18 @@
     },
     {
       "path": "electron/preload-webview/answer-applier.ts",
-      "bytes": 49871,
-      "gitBlob": "1ea503f35d5d329f6b0d62ca5186f11e306d96a7",
-      "sha256": "1cdebfbc4fab69fd131c0bed47daca06ad8f35ea484b4363050858db9dfbcd19",
-      "canonicalSha256": "1cdebfbc4fab69fd131c0bed47daca06ad8f35ea484b4363050858db9dfbcd19",
+      "bytes": 52392,
+      "gitBlob": "bc80f4017021beaab05294304781a6b104549ce6",
+      "sha256": "1d81855df3f9fb158afaeee987fbba5d98d79c448abc5c684e45411c1ee19b9a",
+      "canonicalSha256": "1d81855df3f9fb158afaeee987fbba5d98d79c448abc5c684e45411c1ee19b9a",
       "role": "frozen-source"
     },
     {
       "path": "electron/preload-webview/answer-matcher.ts",
-      "bytes": 5953,
-      "gitBlob": "a212d1591035c1c79d0d4ee00fa1132d8aa38cc5",
-      "sha256": "b412b0d14d0ca87a5a84eb028e57cf13b73899e7b75f45fe3d22d48c6928689f",
-      "canonicalSha256": "b412b0d14d0ca87a5a84eb028e57cf13b73899e7b75f45fe3d22d48c6928689f",
+      "bytes": 5952,
+      "gitBlob": "0ab071ff19bf4aa43d08306b7b0d8bbe6706e006",
+      "sha256": "93e4ef5806f0ba58fe5649d35b79e04de0631c1a5af6faa21d472b41ca0b7e39",
+      "canonicalSha256": "93e4ef5806f0ba58fe5649d35b79e04de0631c1a5af6faa21d472b41ca0b7e39",
       "role": "frozen-source"
     },
     {
@@ -208,9 +244,9 @@
     {
       "path": "electron/preload-webview/dom-utils.ts",
       "bytes": 8510,
-      "gitBlob": "a3a378bff8bc85951151aa9bb43fd86ebd5b4725",
-      "sha256": "4acfdb5ea56a76ef6fca28adf2d558974ecdcb0250cee73b4c5fd643a496f176",
-      "canonicalSha256": "4acfdb5ea56a76ef6fca28adf2d558974ecdcb0250cee73b4c5fd643a496f176",
+      "gitBlob": "54b297807cac2cb753f4e828934e9bb32e25ec7e",
+      "sha256": "79417ebe6bdf3620d7f199285fa5a0b32953a53ab2c6d7d274e73f8f908a57d9",
+      "canonicalSha256": "79417ebe6bdf3620d7f199285fa5a0b32953a53ab2c6d7d274e73f8f908a57d9",
       "role": "frozen-source"
     },
     {
@@ -255,10 +291,10 @@
     },
     {
       "path": "electron/preload-webview/question-extractor.ts",
-      "bytes": 45720,
-      "gitBlob": "e3ca7d83c31ba1a5ac8096d4b7a20f941f30eafa",
-      "sha256": "904f80a137fdf28189fa4a132af582744397812d36c115018882a86a02bc745e",
-      "canonicalSha256": "904f80a137fdf28189fa4a132af582744397812d36c115018882a86a02bc745e",
+      "bytes": 45738,
+      "gitBlob": "22ac95c6b2f1ccbd1462adc2dd80b26e00c6efcd",
+      "sha256": "38f7ce5fe6fdcce9703a4d4455286a21d64036aca1a7fbde7b3cce5561cfc1b8",
+      "canonicalSha256": "38f7ce5fe6fdcce9703a4d4455286a21d64036aca1a7fbde7b3cce5561cfc1b8",
       "role": "frozen-source"
     },
     {
@@ -280,9 +316,9 @@
     {
       "path": "electron/preload-webview/submit-sync.ts",
       "bytes": 10457,
-      "gitBlob": "3cb2ae287072ec65903d187ebd29322f6387225f",
-      "sha256": "5c9b1ebff786bc645fe775c8903232fc5d7a55d4c3535c03d6229b47ad5fbdf7",
-      "canonicalSha256": "5c9b1ebff786bc645fe775c8903232fc5d7a55d4c3535c03d6229b47ad5fbdf7",
+      "gitBlob": "2a1269704cd2734f6861e124dad83dfe378f1eef",
+      "sha256": "7cd423e05867cf8b58c696549654e04f0c4c8d676ece8b002eb297e30e82426e",
+      "canonicalSha256": "7cd423e05867cf8b58c696549654e04f0c4c8d676ece8b002eb297e30e82426e",
       "role": "frozen-source"
     },
     {
@@ -310,6 +346,70 @@
       "role": "mixed-reference"
     },
     {
+      "path": "public/wisp-icon.svg",
+      "bytes": 833,
+      "gitBlob": "cabb3d4e0f81a80a6f165b94f47b90559ebfee0c",
+      "sha256": "b2194b9acae4c6654c36c141ae08e27ca9850bc4a04fb9286dd52c36a97c084f",
+      "canonicalSha256": "b2194b9acae4c6654c36c141ae08e27ca9850bc4a04fb9286dd52c36a97c084f",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/build-rust-host-policies-net.mjs",
+      "bytes": 4887,
+      "gitBlob": "95ccd89f149c80c2e3362d1924fa8e17391df217",
+      "sha256": "3b97e518fc3200e239b64f352aa6d0e9d7000a7323d91fc4539d86bd492c117b",
+      "canonicalSha256": "3b97e518fc3200e239b64f352aa6d0e9d7000a7323d91fc4539d86bd492c117b",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/build-rust-media-policy.mjs",
+      "bytes": 4007,
+      "gitBlob": "272a1ef0afb96e08c6b4cf53e3328e25ca2ad5f3",
+      "sha256": "832665c18010d112cf425bdf0e10a2cf172ef52faad18f457c0d77e4fecea2f3",
+      "canonicalSha256": "832665c18010d112cf425bdf0e10a2cf172ef52faad18f457c0d77e4fecea2f3",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/build-rust-navigation-policy.mjs",
+      "bytes": 6211,
+      "gitBlob": "fd038f58d4267d45377cbf08c1c936f4a206fe8b",
+      "sha256": "7e9ae31c11d9aed9cf48641635beac2c495593717b9aa708425c5d5e0de9c1cd",
+      "canonicalSha256": "7e9ae31c11d9aed9cf48641635beac2c495593717b9aa708425c5d5e0de9c1cd",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/build-rust-page-bridge.mjs",
+      "bytes": 8882,
+      "gitBlob": "6ba41a913f44f76479c16fec43cfff411abce473",
+      "sha256": "1ddfd042ddd13c36ffe44b9fa7085a1d0a778d98fa4743e006315c80a1aa3b8e",
+      "canonicalSha256": "1ddfd042ddd13c36ffe44b9fa7085a1d0a778d98fa4743e006315c80a1aa3b8e",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/export-electron-profile.mjs",
+      "bytes": 8262,
+      "gitBlob": "38cb7a9e669745c37e2e40c7131de9e4e038acc2",
+      "sha256": "8efde70ed92bc0ec4f499a48eb55e54e71ed850fa76dca7218c6fe219a0a5441",
+      "canonicalSha256": "8efde70ed92bc0ec4f499a48eb55e54e71ed850fa76dca7218c6fe219a0a5441",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/freeze-core.mjs",
+      "bytes": 39561,
+      "gitBlob": "b47ab18606a12cb3d3ae6ed9b230d0be42257f08",
+      "sha256": "01193ecb40bcc3f2481e0178bca1b370562206f0cc9fd7f6c574b1f02c670ff3",
+      "canonicalSha256": "44900bfbbbb9c4d5235ec3cba45c6f4b4a2b4ceed57d521404a5cfcf22c99add",
+      "role": "frozen-source"
+    },
+    {
+      "path": "scripts/verify-core-freeze.mjs",
+      "bytes": 4482,
+      "gitBlob": "12beb62c4fe53cd4b75e9f3b83ec8ff8d5ebafe3",
+      "sha256": "8fe2097aece9d300d40273954832cd8e677cb4e4dfc3f18e9670c86a58d997d0",
+      "canonicalSha256": "8fe2097aece9d300d40273954832cd8e677cb4e4dfc3f18e9670c86a58d997d0",
+      "role": "frozen-source"
+    },
+    {
       "path": "src/App.tsx",
       "bytes": 20486,
       "gitBlob": "3c6731fc30a5b81d620e3c4cdfa8baf232c65184",
@@ -319,10 +419,10 @@
     },
     {
       "path": "src/MobileApp.tsx",
-      "bytes": 20403,
-      "gitBlob": "3f6144fca5f0c69dab1b2b000b9fc87413d9fd69",
-      "sha256": "5fb17f9ebf3b1b8cd5df4b8d40168da2f6fc7865e379610ea3a2ca90e9b6a91d",
-      "canonicalSha256": "5fb17f9ebf3b1b8cd5df4b8d40168da2f6fc7865e379610ea3a2ca90e9b6a91d",
+      "bytes": 21005,
+      "gitBlob": "c25160e973b6a12e919226685b72487bee351dd9",
+      "sha256": "c89afd79826d4a7cedcc66ca04329f1a4b174b21b62817b5aba05cf14341ec92",
+      "canonicalSha256": "c89afd79826d4a7cedcc66ca04329f1a4b174b21b62817b5aba05cf14341ec92",
       "role": "frozen-source"
     },
     {
@@ -344,9 +444,9 @@
     {
       "path": "src/answerActivity/activityStore.ts",
       "bytes": 9082,
-      "gitBlob": "d0ca6c3d191a4049a8562f093126c933dbffd70b",
-      "sha256": "2b057978f9c59f5198c1ab3b1168fd1eb07240c773073227fc208e9a17f099dd",
-      "canonicalSha256": "2b057978f9c59f5198c1ab3b1168fd1eb07240c773073227fc208e9a17f099dd",
+      "gitBlob": "ec371609a07c74d6c8b2f007768db7184c5393d1",
+      "sha256": "5ce2e68866fa52cf4a888155740b51363f7d956440b1d44d4ee5f1867d9ad94e",
+      "canonicalSha256": "5ce2e68866fa52cf4a888155740b51363f7d956440b1d44d4ee5f1867d9ad94e",
       "role": "frozen-source"
     },
     {
@@ -375,10 +475,10 @@
     },
     {
       "path": "src/components/AIPanel.tsx",
-      "bytes": 52801,
-      "gitBlob": "9aba68f2d3e302da978c7089770fbaca70ad85ce",
-      "sha256": "d0bd063d1202c29474363fc567768452987b6577d87b1ea44f21c9663dba7907",
-      "canonicalSha256": "d0bd063d1202c29474363fc567768452987b6577d87b1ea44f21c9663dba7907",
+      "bytes": 52802,
+      "gitBlob": "f5aade113e57d3b8bd738dc27f0a0f6df3f5b1ac",
+      "sha256": "21e88f1e6349c8a558761d1f534ced65eef87707b4a7ea7cc781792ec8b7f7b3",
+      "canonicalSha256": "21e88f1e6349c8a558761d1f534ced65eef87707b4a7ea7cc781792ec8b7f7b3",
       "role": "frozen-source"
     },
     {
@@ -400,9 +500,9 @@
     {
       "path": "src/components/BrowserPanel.tsx",
       "bytes": 66940,
-      "gitBlob": "da952473dcec6628071b3f4ff4a32d39ab8513d5",
-      "sha256": "74323b00e47413f48a66016333802eb000d276b7aac5331ced14a33c25667517",
-      "canonicalSha256": "74323b00e47413f48a66016333802eb000d276b7aac5331ced14a33c25667517",
+      "gitBlob": "5e09cf69e2e56455dda494047c17d2512bd67538",
+      "sha256": "49dc460d3281846d33300bb52d5489b386f4155988378010631865d97a61c840",
+      "canonicalSha256": "49dc460d3281846d33300bb52d5489b386f4155988378010631865d97a61c840",
       "role": "frozen-source"
     },
     {
@@ -415,10 +515,10 @@
     },
     {
       "path": "src/components/DockSettings.tsx",
-      "bytes": 2497,
-      "gitBlob": "925ccd7ca2b42dc3f425dfccbe3b2dc0e83dcdec",
-      "sha256": "aa9c17b2d489fcce94c1e5d5cf8f18e2bdfcd7ace447d0b2b951403e0c2b9172",
-      "canonicalSha256": "aa9c17b2d489fcce94c1e5d5cf8f18e2bdfcd7ace447d0b2b951403e0c2b9172",
+      "bytes": 6546,
+      "gitBlob": "66308c630adb2c85ef03132debb6220edc966859",
+      "sha256": "8aa29cb7766ac7ed6748c905c03c01d24393c08cdc639a58052253d3f09790c6",
+      "canonicalSha256": "8aa29cb7766ac7ed6748c905c03c01d24393c08cdc639a58052253d3f09790c6",
       "role": "frozen-source"
     },
     {
@@ -432,17 +532,17 @@
     {
       "path": "src/components/KnowledgeBase.tsx",
       "bytes": 17981,
-      "gitBlob": "431f9d9fe15c4fde9520962bc459172e202a9faa",
-      "sha256": "5465fec3b0bd5f88703957cf90d4c5d631eff90b2aa90412a81e7735fdcc6b64",
-      "canonicalSha256": "5465fec3b0bd5f88703957cf90d4c5d631eff90b2aa90412a81e7735fdcc6b64",
+      "gitBlob": "74d03af82f3b7b7b19557a3b5a3db2f6222e5272",
+      "sha256": "6e37e9851bbe5227018461107533278971050d60c2af0fb316c655a08f6c86ec",
+      "canonicalSha256": "6e37e9851bbe5227018461107533278971050d60c2af0fb316c655a08f6c86ec",
       "role": "frozen-source"
     },
     {
       "path": "src/components/MobileToolDock.tsx",
-      "bytes": 15930,
-      "gitBlob": "c0200061d12ad9c63bbe917a8b4af19c28f605fe",
-      "sha256": "2b42dda60d8b800df3b16f78ffe35789f27fa65315f27338757c8cbb16127962",
-      "canonicalSha256": "2b42dda60d8b800df3b16f78ffe35789f27fa65315f27338757c8cbb16127962",
+      "bytes": 21843,
+      "gitBlob": "9927eee72335bd78c7f4032234a59c6ecdfc06f5",
+      "sha256": "3eaabe27e4f28e7b96c9fc4689172ec6250b11b8e06a0011528e376337a2d706",
+      "canonicalSha256": "3eaabe27e4f28e7b96c9fc4689172ec6250b11b8e06a0011528e376337a2d706",
       "role": "frozen-source"
     },
     {
@@ -471,18 +571,18 @@
     },
     {
       "path": "src/components/dockAdaptive.css",
-      "bytes": 6759,
-      "gitBlob": "f4a560b3d17dc7c83127e5afb59951d664ec2055",
-      "sha256": "58bc53b92d369a9c73aa99d338dbe2a2ecd8d3bb32af790c5b10ed42206fcdf8",
-      "canonicalSha256": "58bc53b92d369a9c73aa99d338dbe2a2ecd8d3bb32af790c5b10ed42206fcdf8",
+      "bytes": 8643,
+      "gitBlob": "2ea016ec80b03190e72aa9f81a7eb72d6299b14c",
+      "sha256": "b7b307ea87a787c0cdec11a6346c8777ee6b4b104bc2d267a494832fa2f2d4d2",
+      "canonicalSha256": "b7b307ea87a787c0cdec11a6346c8777ee6b4b104bc2d267a494832fa2f2d4d2",
       "role": "frozen-source"
     },
     {
       "path": "src/components/knowledgeAnswer.ts",
       "bytes": 3596,
-      "gitBlob": "ce852fbe459c82f9df926e8864b6827369ac08bc",
-      "sha256": "c1090576d1a1257a9bbd14ebcdbb75c76a067f41e6e197a0dbdf2a02872acea9",
-      "canonicalSha256": "c1090576d1a1257a9bbd14ebcdbb75c76a067f41e6e197a0dbdf2a02872acea9",
+      "gitBlob": "2c1ea3b66721bc02fec2f56c221d1b78a28299f4",
+      "sha256": "59fe316961f649690bfd04ee7185aff2d687280988f23c0c27001a8eb4e1fcf3",
+      "canonicalSha256": "59fe316961f649690bfd04ee7185aff2d687280988f23c0c27001a8eb4e1fcf3",
       "role": "frozen-source"
     },
     {
@@ -491,6 +591,86 @@
       "gitBlob": "6f78d06c6ae21ca9913346fa94d32fe6ad80ed67",
       "sha256": "0e61c037211246663167bfa4cce19f0e26a244f61f700f7fd1eed1de8d8c795d",
       "canonicalSha256": "0e61c037211246663167bfa4cce19f0e26a244f61f700f7fd1eed1de8d8c795d",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/CompatGuestView.tsx",
+      "bytes": 12996,
+      "gitBlob": "17b50e4955641207173cdd588e43023fd38e12db",
+      "sha256": "504e730c53007b842618a56dcd7dbbf10ede7f4f18b3fc47aafae4ee3ed42762",
+      "canonicalSha256": "504e730c53007b842618a56dcd7dbbf10ede7f4f18b3fc47aafae4ee3ed42762",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/bootstrap.ts",
+      "bytes": 1206,
+      "gitBlob": "34fc215fe3a1ecb7624316606fe8a7bebb44981b",
+      "sha256": "1fb67a40641251975fc3cfd0e6c9087d3f7787be8c5f24ec725371a5dd960aa7",
+      "canonicalSha256": "1fb67a40641251975fc3cfd0e6c9087d3f7787be8c5f24ec725371a5dd960aa7",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/guestTransport.ts",
+      "bytes": 10892,
+      "gitBlob": "99bef839cd5ece8827b4f4ceaef23c0d7ee1e8ae",
+      "sha256": "7574c6557dd306596e727ec47c5583a0020ed84e9016cb9922f3da78b42ec9f1",
+      "canonicalSha256": "7574c6557dd306596e727ec47c5583a0020ed84e9016cb9922f3da78b42ec9f1",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/hostClient.ts",
+      "bytes": 2503,
+      "gitBlob": "de7178cc8c804964feb13e6617d9561d650e5d50",
+      "sha256": "ccb53c88fdbe55918624ec5ffbf639523fccf744e6601bb270193a73577da266",
+      "canonicalSha256": "ccb53c88fdbe55918624ec5ffbf639523fccf744e6601bb270193a73577da266",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/hostPolicies.ts",
+      "bytes": 6864,
+      "gitBlob": "768dd9368cc519b65867e32d3685ebeb6326840e",
+      "sha256": "3d23a5fd0fa80bac5c41333a8ac6b1a89d9c7c679109debc4d884e4d01d8e619",
+      "canonicalSha256": "3d23a5fd0fa80bac5c41333a8ac6b1a89d9c7c679109debc4d884e4d01d8e619",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/legacyApi.ts",
+      "bytes": 6981,
+      "gitBlob": "e6057fa678ed0c1e8a811350cf9ecf164641e31b",
+      "sha256": "e9567c0f0c8dfebb9a7983e0f5fe5915772d18ecda4ce05156f8e31fab7b26fe",
+      "canonicalSha256": "e9567c0f0c8dfebb9a7983e0f5fe5915772d18ecda4ce05156f8e31fab7b26fe",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/mediaPolicy.ts",
+      "bytes": 1362,
+      "gitBlob": "a8bbbdbb3be79c0a95f5921e1d6b1b8e6e045d9e",
+      "sha256": "9231c10208301c1a8dfda284e1901a407b915abbdbb641d969293309609f7111",
+      "canonicalSha256": "9231c10208301c1a8dfda284e1901a407b915abbdbb641d969293309609f7111",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop-rust/migrationUI.ts",
+      "bytes": 8210,
+      "gitBlob": "4ddeec43208ddcb5b3d68d3ba759e83535c0c1ee",
+      "sha256": "7bbd8dd7e6d5818dec0e6ff61272510de7f6065a82dad89ab1060314d10a0bc7",
+      "canonicalSha256": "7bbd8dd7e6d5818dec0e6ff61272510de7f6065a82dad89ab1060314d10a0bc7",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/branding.css",
+      "bytes": 1841,
+      "gitBlob": "7a3a3534c72229386fff7b177287cc088377dd77",
+      "sha256": "3f863f5952047d6f969ed9ec756b816023fe0ea309c6ed0f103128fb9e04a055",
+      "canonicalSha256": "3f863f5952047d6f969ed9ec756b816023fe0ea309c6ed0f103128fb9e04a055",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/branding.ts",
+      "bytes": 2781,
+      "gitBlob": "4a7eadcae9cbd549ef02e98f28ca7a00d8f8e2fe",
+      "sha256": "f1ad21675b0701e033a29f4a2819f4ff229649e3a5de7152f3c523d2ddad3395",
+      "canonicalSha256": "f1ad21675b0701e033a29f4a2819f4ff229649e3a5de7152f3c523d2ddad3395",
       "role": "frozen-source"
     },
     {
@@ -507,6 +687,38 @@
       "gitBlob": "34a9c2cd46dd5ddebcc72218022c11d41445114c",
       "sha256": "5867386d50ea5f697c2faf46fb3f04cfd8ce9e223113f3dd35d07d7d85569d3c",
       "canonicalSha256": "5867386d50ea5f697c2faf46fb3f04cfd8ce9e223113f3dd35d07d7d85569d3c",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/liquidGlassRuntime.ts",
+      "bytes": 14321,
+      "gitBlob": "3120a11e79a6589cb820d1f4609b68347eac5ab3",
+      "sha256": "5cff6f243f9f020920bfad563ff24375e9cfa243e8ad5e3e01e5d45e66200d7a",
+      "canonicalSha256": "5cff6f243f9f020920bfad563ff24375e9cfa243e8ad5e3e01e5d45e66200d7a",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/liquidGlassSettingsUI.ts",
+      "bytes": 27346,
+      "gitBlob": "ec12907c0896dd03a558ab1c3025a9345a501d39",
+      "sha256": "5283d71afda7719f980aa747000f6c23514bc861e53b7012820b33349c6994f0",
+      "canonicalSha256": "5283d71afda7719f980aa747000f6c23514bc861e53b7012820b33349c6994f0",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/liquidGlassStore.ts",
+      "bytes": 28001,
+      "gitBlob": "5dfb842fcb196f1274954ea54524c30f70ee62b4",
+      "sha256": "40c1aa2485cb2a77754c8b3e0eba68acd5a6c2bc900fa27c0a82aef5a309f091",
+      "canonicalSha256": "40c1aa2485cb2a77754c8b3e0eba68acd5a6c2bc900fa27c0a82aef5a309f091",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/desktop/liquidGlassTheme.css",
+      "bytes": 66470,
+      "gitBlob": "e3b011989aff7a472b5fe950c314d5b43525d3cd",
+      "sha256": "b2dc56fcb2500f0947f5993b1eabeb67e3e3c5b59b60bd2aaa838de6a689bde9",
+      "canonicalSha256": "b2dc56fcb2500f0947f5993b1eabeb67e3e3c5b59b60bd2aaa838de6a689bde9",
       "role": "frozen-source"
     },
     {
@@ -535,10 +747,10 @@
     },
     {
       "path": "src/mobile.css",
-      "bytes": 18080,
-      "gitBlob": "4147c9464f3c5b1c07ee246b69cafd0e28e0d864",
-      "sha256": "0edf1a0d524bdbdd323a61f625146e67af2aa866acd7f6d1e81146d8986f6caf",
-      "canonicalSha256": "0edf1a0d524bdbdd323a61f625146e67af2aa866acd7f6d1e81146d8986f6caf",
+      "bytes": 18081,
+      "gitBlob": "917e54c602be475cd5ab3a64db3e6809c5a4df52",
+      "sha256": "b0d91470b3312658b5e42217c8155511c5709adfd60eccd427507efe1475eb2e",
+      "canonicalSha256": "b0d91470b3312658b5e42217c8155511c5709adfd60eccd427507efe1475eb2e",
       "role": "frozen-source"
     },
     {
@@ -559,10 +771,10 @@
     },
     {
       "path": "src/mobile/dock.css",
-      "bytes": 4939,
-      "gitBlob": "4536aeedb2d5e91a1f2c07fbb72ee812583d5b14",
-      "sha256": "a825e421680492da3f148134ebe93a69729290a52d197af384a8cb17c947498b",
-      "canonicalSha256": "a825e421680492da3f148134ebe93a69729290a52d197af384a8cb17c947498b",
+      "bytes": 4935,
+      "gitBlob": "f65f07805946f25b4b2782f23ad235827c82d724",
+      "sha256": "58bea7186aeb074e5a4c5bf269132cde4e4cf8863558e618be993b184ac28cb0",
+      "canonicalSha256": "58bea7186aeb074e5a4c5bf269132cde4e4cf8863558e618be993b184ac28cb0",
       "role": "frozen-source"
     },
     {
@@ -575,10 +787,10 @@
     },
     {
       "path": "src/mobile/glassRenderer.ts",
-      "bytes": 7949,
-      "gitBlob": "5b17e5d091e5fe29ba544ec300160182ae9fbffa",
-      "sha256": "56581eec236ada2ff8e58debd6f1db1f2f944ba904fbbc5f5a25446a0cf58ac6",
-      "canonicalSha256": "56581eec236ada2ff8e58debd6f1db1f2f944ba904fbbc5f5a25446a0cf58ac6",
+      "bytes": 12028,
+      "gitBlob": "9597324be9ad453d92612e3a6226b84a78705182",
+      "sha256": "7acc62c232170235cb5ef3cd39ea7013ac43a1530eb4b9714308f4c0531ea5d2",
+      "canonicalSha256": "7acc62c232170235cb5ef3cd39ea7013ac43a1530eb4b9714308f4c0531ea5d2",
       "role": "frozen-source"
     },
     {
@@ -607,10 +819,10 @@
     },
     {
       "path": "src/mobile/useDockGlass.ts",
-      "bytes": 14028,
-      "gitBlob": "35195bbc22eb62633dfe05bce53b80e08d13f026",
-      "sha256": "873b400afdfc63de86202c29dae510120ca308570198e14279003123c6eb2485",
-      "canonicalSha256": "873b400afdfc63de86202c29dae510120ca308570198e14279003123c6eb2485",
+      "bytes": 18537,
+      "gitBlob": "0be1fd8bd871fe616d842fdb50fbde6ba96c6701",
+      "sha256": "d35597bfe6158cccc7062c7299a82a93a6fe8529a4d3cee2116bcadcbc9c2558",
+      "canonicalSha256": "d35597bfe6158cccc7062c7299a82a93a6fe8529a4d3cee2116bcadcbc9c2558",
       "role": "frozen-source"
     },
     {
@@ -623,10 +835,10 @@
     },
     {
       "path": "src/platform/androidBrowser.ts",
-      "bytes": 6116,
-      "gitBlob": "abdc2f45346135353232db0174013bf9b2e3219a",
-      "sha256": "e0c6c508e501efd650ba613e50c3578675eb25cf043fd7d950a15cc69df8935e",
-      "canonicalSha256": "e0c6c508e501efd650ba613e50c3578675eb25cf043fd7d950a15cc69df8935e",
+      "bytes": 6157,
+      "gitBlob": "614c657974dfbc45c83b8dccb8509d96ff7b3bd5",
+      "sha256": "0a1a4a45736cd8cdd5031770b26ec108230e3bd94d1f52ece10ea9b9213ff8f1",
+      "canonicalSha256": "0a1a4a45736cd8cdd5031770b26ec108230e3bd94d1f52ece10ea9b9213ff8f1",
       "role": "frozen-source"
     },
     {
@@ -655,10 +867,10 @@
     },
     {
       "path": "src/platform/nativeWebViewPlugin.ts",
-      "bytes": 5715,
-      "gitBlob": "d266a5fdab8b4b691e9453274e95b744a8985448",
-      "sha256": "f01f1f076d793a24fb760a12a8b6a536005259ff3f260f2728e50b969b6c7608",
-      "canonicalSha256": "f01f1f076d793a24fb760a12a8b6a536005259ff3f260f2728e50b969b6c7608",
+      "bytes": 5731,
+      "gitBlob": "f171fb34d018af1ab6c2f93e5f7a160f9d589856",
+      "sha256": "da9a99b273cff12dc60a2aa561bb359c4b19b45b6132f36712ec287bb0e0a071",
+      "canonicalSha256": "da9a99b273cff12dc60a2aa561bb359c4b19b45b6132f36712ec287bb0e0a071",
       "role": "frozen-source"
     },
     {
@@ -679,26 +891,26 @@
     },
     {
       "path": "src/store/appStore.ts",
-      "bytes": 63699,
-      "gitBlob": "466c173adfb126933af0a9b5211d06683910698a",
-      "sha256": "585ad2c17787ae1523c9df1515c6b6264327a68bc716ba734dda264c12f49a04",
-      "canonicalSha256": "585ad2c17787ae1523c9df1515c6b6264327a68bc716ba734dda264c12f49a04",
+      "bytes": 63700,
+      "gitBlob": "210a515b88f2b34785900954ccbb46f1f57999a3",
+      "sha256": "8303cac7be5df963c965c960cf08cc7876cefc5707bcfe7305d08d46408048da",
+      "canonicalSha256": "8303cac7be5df963c965c960cf08cc7876cefc5707bcfe7305d08d46408048da",
       "role": "frozen-source"
     },
     {
       "path": "src/ui/dockPreferences.ts",
-      "bytes": 1354,
-      "gitBlob": "717c78aa50d0ad0a20d45ce471b6cfeb34d15fae",
-      "sha256": "a3526baa7636fd6d48bc9d05a52cb4a78da0cba66548cc04b3a333f82730bd01",
-      "canonicalSha256": "a3526baa7636fd6d48bc9d05a52cb4a78da0cba66548cc04b3a333f82730bd01",
+      "bytes": 5862,
+      "gitBlob": "96c1dca8260ab15fbc2ccd75c844624295546caf",
+      "sha256": "df0984e3e62c41ca3a699eab53b0a89d942505f6d81a1c65deee50925cef56cf",
+      "canonicalSha256": "df0984e3e62c41ca3a699eab53b0a89d942505f6d81a1c65deee50925cef56cf",
       "role": "frozen-source"
     },
     {
       "path": "src/ui/dockState.ts",
-      "bytes": 1946,
-      "gitBlob": "a420be53e46d1c7d1bb47ad0ccc9630d49335f50",
-      "sha256": "0424683eebefce14cc10fbe6a3bbb52d46697a2489c703fed39abf2290633f21",
-      "canonicalSha256": "0424683eebefce14cc10fbe6a3bbb52d46697a2489c703fed39abf2290633f21",
+      "bytes": 6111,
+      "gitBlob": "0b21e4fd6a1db4a42e0d750edafb82f60e4d251e",
+      "sha256": "14807be5bea81a1f2f84938ab7aca388967703bb9c7ec5c3b60b655a3955ead4",
+      "canonicalSha256": "14807be5bea81a1f2f84938ab7aca388967703bb9c7ec5c3b60b655a3955ead4",
       "role": "frozen-source"
     },
     {
@@ -719,10 +931,10 @@
     },
     {
       "path": "src/webAI/WebAIController.ts",
-      "bytes": 43244,
-      "gitBlob": "7f3325e11606b1d82b53834fb49a4ded8293e4d7",
-      "sha256": "64cacc4128fa6ac541ac6c4076afe2c8708efc9c82b94965586e2f7e18a44ddd",
-      "canonicalSha256": "64cacc4128fa6ac541ac6c4076afe2c8708efc9c82b94965586e2f7e18a44ddd",
+      "bytes": 42739,
+      "gitBlob": "1d8fdf788d40deb1609c77dbf5bc457a0d0ebfc3",
+      "sha256": "da25ffd0dd3dadcf789a08cb70701cf315ef7af9d890446a802198a8b20ee1aa",
+      "canonicalSha256": "da25ffd0dd3dadcf789a08cb70701cf315ef7af9d890446a802198a8b20ee1aa",
       "role": "frozen-source"
     },
     {
@@ -735,18 +947,18 @@
     },
     {
       "path": "src/webAI/WebAIWorkflow.tsx",
-      "bytes": 22079,
-      "gitBlob": "2eb34181937c6fc397a086120abc4a052d2db0ad",
-      "sha256": "6099883985a91a129b743e8b2097578f85d0e5ba695c6934444ad96ed42f0778",
-      "canonicalSha256": "6099883985a91a129b743e8b2097578f85d0e5ba695c6934444ad96ed42f0778",
+      "bytes": 22130,
+      "gitBlob": "e53c665950e7fbe444491694de0d255b5038b5c6",
+      "sha256": "20f5442f16ecc00b2eb3865dc3a1345d20c622bb4f41ae98bbdec37292a2b73b",
+      "canonicalSha256": "20f5442f16ecc00b2eb3865dc3a1345d20c622bb4f41ae98bbdec37292a2b73b",
       "role": "frozen-source"
     },
     {
       "path": "src/webAI/browserBridge.ts",
-      "bytes": 22827,
-      "gitBlob": "71c0c65cd7053d6c8a312605767d2dd90b797d1e",
-      "sha256": "654d17ab5f3488abec73e32e92e0a9831a23ab9f5ba15d80d1e50972375b8660",
-      "canonicalSha256": "654d17ab5f3488abec73e32e92e0a9831a23ab9f5ba15d80d1e50972375b8660",
+      "bytes": 25851,
+      "gitBlob": "6acb20f683ab4006035ca9c2e9ff7ba2c090b0d9",
+      "sha256": "92b2a947faa5e56d63d6fe060873bd284c2a29e7cfa6180cab94f5b1cd11f695",
+      "canonicalSha256": "92b2a947faa5e56d63d6fe060873bd284c2a29e7cfa6180cab94f5b1cd11f695",
       "role": "frozen-source"
     },
     {
@@ -775,10 +987,10 @@
     },
     {
       "path": "src/webAI/protocol.ts",
-      "bytes": 16181,
-      "gitBlob": "b4e7fb82c9cd838212463076dde92e6187a5403a",
-      "sha256": "55132e038ad1c279888be2bbcb1ea12f9c14e65715577ec6ccbf8bb7cfeae33c",
-      "canonicalSha256": "55132e038ad1c279888be2bbcb1ea12f9c14e65715577ec6ccbf8bb7cfeae33c",
+      "bytes": 21243,
+      "gitBlob": "ce5f497ba3b9322e6a73d1b3509e99989a56d3cc",
+      "sha256": "0de0cb863c131f98a028bb6c4c99a46f8f498e38d9366f324194a27d722c495a",
+      "canonicalSha256": "0de0cb863c131f98a028bb6c4c99a46f8f498e38d9366f324194a27d722c495a",
       "role": "frozen-source"
     },
     {
@@ -799,18 +1011,18 @@
     },
     {
       "path": "src/webAI/sendPrompt.ts",
-      "bytes": 2509,
-      "gitBlob": "e81ac64683308126f67e014cb3c855ca1702983c",
-      "sha256": "ab593ecc4da8522bb9218c828a31b7f875e4b01368bf3d285ccf90180f93f387",
-      "canonicalSha256": "ab593ecc4da8522bb9218c828a31b7f875e4b01368bf3d285ccf90180f93f387",
+      "bytes": 4189,
+      "gitBlob": "8478980cf152d09629c6d75eab1d63a6109a3aee",
+      "sha256": "e1fc0cb93227638049b3df38443f9b3d445017f263b69b0a5f48852925658b30",
+      "canonicalSha256": "e1fc0cb93227638049b3df38443f9b3d445017f263b69b0a5f48852925658b30",
       "role": "frozen-source"
     },
     {
       "path": "src/webAI/useBrowserBridge.ts",
-      "bytes": 4275,
-      "gitBlob": "b7bf92ee9123e33baecbca424e589d6381d4bca6",
-      "sha256": "8417375b8aa7e88fa38f12d2fbd2b563377400b14089ad9e86a6f4fa5a969ac0",
-      "canonicalSha256": "8417375b8aa7e88fa38f12d2fbd2b563377400b14089ad9e86a6f4fa5a969ac0",
+      "bytes": 4317,
+      "gitBlob": "ea9ddb07252997a748fe4da33e2e384de4b4454b",
+      "sha256": "6fd74a056f8a4dbf8b0c1d73af577047d6567b123cee81ad07bfc5606d361da4",
+      "canonicalSha256": "6fd74a056f8a4dbf8b0c1d73af577047d6567b123cee81ad07bfc5606d361da4",
       "role": "frozen-source"
     },
     {
@@ -870,6 +1082,78 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/contracts/core-freeze.test.ts",
+      "bytes": 18771,
+      "gitBlob": "8248a0dcf787a6dc8122592be1a7d4b2bcfce263",
+      "sha256": "b8a7bdb5fb36be22216edb7cde1035630264f6896038be820580593c0231085f",
+      "canonicalSha256": "b8a7bdb5fb36be22216edb7cde1035630264f6896038be820580593c0231085f",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/guest-bridge.test.ts",
+      "bytes": 13756,
+      "gitBlob": "63ab27139282a4e3f52e2a5e90ed159310217a9a",
+      "sha256": "69033e51c9ef5a408a78c3224cf0726be884ad9f3ef48d178c1829f6be106721",
+      "canonicalSha256": "69033e51c9ef5a408a78c3224cf0726be884ad9f3ef48d178c1829f6be106721",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/host-policies.test.ts",
+      "bytes": 7868,
+      "gitBlob": "c2e0da562dfe2d075b5518091efc3cd233fc650b",
+      "sha256": "a112649d2a778971260e8245fa6141c1e1096553c601b57961af97a4a1102a89",
+      "canonicalSha256": "a112649d2a778971260e8245fa6141c1e1096553c601b57961af97a4a1102a89",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/legacy-api.test.ts",
+      "bytes": 6084,
+      "gitBlob": "e05831d031f474ecdfb5bfa38b07a87b588a1fce",
+      "sha256": "0855b02abd1bab2b46ff3c7ce7e35cbd6b91de13c326894f9ac85aca6069c028",
+      "canonicalSha256": "0855b02abd1bab2b46ff3c7ce7e35cbd6b91de13c326894f9ac85aca6069c028",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/media-policy.test.ts",
+      "bytes": 4646,
+      "gitBlob": "6c3ad66be31a79d4ad0928e3d83bac1a0913d8ac",
+      "sha256": "dd2d5d181b5e9118950075bd21cd09ab9eba120ac4455cbf2c03ad6f3ad163c1",
+      "canonicalSha256": "dd2d5d181b5e9118950075bd21cd09ab9eba120ac4455cbf2c03ad6f3ad163c1",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/migration.test.ts",
+      "bytes": 11969,
+      "gitBlob": "002ffc6da72624cab486affb88d4e9cfb7aaf08e",
+      "sha256": "0a60bdb913ce62f512f2ea862beace82c73e25088e948ac841a6efd90d4a6f0e",
+      "canonicalSha256": "0a60bdb913ce62f512f2ea862beace82c73e25088e948ac841a6efd90d4a6f0e",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/native-ui-layout.test.ts",
+      "bytes": 17955,
+      "gitBlob": "534b92b85f33b66d0c698d5f7c32aab927de1780",
+      "sha256": "a98880be7706cd165de2cf35f28ccf2d1f3f81fde34ab562adeb06a5abc8e5be",
+      "canonicalSha256": "a98880be7706cd165de2cf35f28ccf2d1f3f81fde34ab562adeb06a5abc8e5be",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/navigation-policy.test.ts",
+      "bytes": 3259,
+      "gitBlob": "07e0d2b7ebe109e58fb34811b8d398ff4654735c",
+      "sha256": "b28641e9d03d870786ec35a5a69547ef343ac006010da1971be5da6656a8784b",
+      "canonicalSha256": "b28641e9d03d870786ec35a5a69547ef343ac006010da1971be5da6656a8784b",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/contracts/rust-build-boundary.test.ts",
+      "bytes": 15817,
+      "gitBlob": "98c772b57c93f185c098e088dc160cabcd1c6235",
+      "sha256": "d48de140b472c94df7bcd8b9a6164a80fe5fe9ec376a6449322f576b8508a233",
+      "canonicalSha256": "d48de140b472c94df7bcd8b9a6164a80fe5fe9ec376a6449322f576b8508a233",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/desktop-glass.test.ts",
       "bytes": 1629,
       "gitBlob": "b7b6eaf55d41db11c6a623646a2969c2c8dd9c12",
@@ -902,11 +1186,51 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/kfxz7-browser.test.ts",
+      "bytes": 5816,
+      "gitBlob": "c27855667b85c15b796f5ca2c356c31e7f6752f1",
+      "sha256": "649c9adefbbc92904eff896972de0102673c8c8d461918841d2b6962801a0351",
+      "canonicalSha256": "649c9adefbbc92904eff896972de0102673c8c8d461918841d2b6962801a0351",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/kfxz7-dock-browser.test.ts",
+      "bytes": 5242,
+      "gitBlob": "b4acc8887a4749657b20abb8d3a904548a072594",
+      "sha256": "e2d5704bfe49a89e22e843eeca5d38aa9588e9d86c50cf6cc7cfdd2f367a3696",
+      "canonicalSha256": "e2d5704bfe49a89e22e843eeca5d38aa9588e9d86c50cf6cc7cfdd2f367a3696",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/kfxz7-dock.test.ts",
+      "bytes": 4933,
+      "gitBlob": "6ae89ea2c6ebc74ca25bf8db44bed214805f43ce",
+      "sha256": "5ec7f7f52c8157dd6218803a3657e892e0aa15df1302ac9b3ec8a6c29e8eb8de",
+      "canonicalSha256": "5ec7f7f52c8157dd6218803a3657e892e0aa15df1302ac9b3ec8a6c29e8eb8de",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/kfxz7-protocol.test.ts",
+      "bytes": 5801,
+      "gitBlob": "a9adea32a28d9baffae6c113aed2e5b941a9de35",
+      "sha256": "d2ae136d63a027d6c7f7cc0ef5948158927d9079b03ddc2c7371217697bb595e",
+      "canonicalSha256": "d2ae136d63a027d6c7f7cc0ef5948158927d9079b03ddc2c7371217697bb595e",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/knowledge-answer.test.ts",
       "bytes": 4505,
       "gitBlob": "352aa235192fdc371e0df32c5aa319098b27f36f",
       "sha256": "163a5c47241ed907fba34e63345074a9d037442c0d7c00f45d4919ea6288b7cc",
       "canonicalSha256": "163a5c47241ed907fba34e63345074a9d037442c0d7c00f45d4919ea6288b7cc",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/liquid-glass-theme.test.ts",
+      "bytes": 30115,
+      "gitBlob": "51596b8264a3637c8654440b46d71e71d12417e2",
+      "sha256": "60662d1fe73714ca356f874a113e40907caf1bb02b0c0d57ae121bc95d2f5f19",
+      "canonicalSha256": "60662d1fe73714ca356f874a113e40907caf1bb02b0c0d57ae121bc95d2f5f19",
       "role": "existing-regression"
     },
     {
@@ -967,18 +1291,18 @@
     },
     {
       "path": "tests/web-ai-controller.test.ts",
-      "bytes": 44610,
-      "gitBlob": "6ac4cb06fc9c4480dc03dc11546b98eec27d88c2",
-      "sha256": "0f555265afdaae2f8cf2f8946e8f6e764867ccbc0b55773c5ede09f18ff2ac3e",
-      "canonicalSha256": "0f555265afdaae2f8cf2f8946e8f6e764867ccbc0b55773c5ede09f18ff2ac3e",
+      "bytes": 46265,
+      "gitBlob": "e2f024121cf194ad1608c2c47678188ae25708d3",
+      "sha256": "f0985a8d0c8f8e372900acf6d3d64727185c395458194b1b44f40ffdfdd4299c",
+      "canonicalSha256": "f0985a8d0c8f8e372900acf6d3d64727185c395458194b1b44f40ffdfdd4299c",
       "role": "existing-regression"
     },
     {
       "path": "tests/web-ai-login.test.ts",
-      "bytes": 37438,
-      "gitBlob": "b89721a0c0f0dc56f40b6f86e6334362afa54fd1",
-      "sha256": "193ba6bb760ce2aeaf98c3be39717219da42d9faad3d0b86ffb44751cf3250bb",
-      "canonicalSha256": "193ba6bb760ce2aeaf98c3be39717219da42d9faad3d0b86ffb44751cf3250bb",
+      "bytes": 37573,
+      "gitBlob": "13f232493f0b61d485c05fc122bc433af364e953",
+      "sha256": "f58cb9f9691af0907156c27eccfd018fed7b099541e0c4a915f1c86c711e87c3",
+      "canonicalSha256": "f58cb9f9691af0907156c27eccfd018fed7b099541e0c4a915f1c86c711e87c3",
       "role": "existing-regression"
     },
     {
@@ -1015,10 +1339,10 @@
     },
     {
       "path": "tests/web-ai-send.test.ts",
-      "bytes": 6575,
-      "gitBlob": "08a561b149b4e6f759460f2d6063b5b397a2a25c",
-      "sha256": "3329c9e193dadc2e81abab6960482bdf0e919df821af8cab7ef8bbb0596ae0b9",
-      "canonicalSha256": "3329c9e193dadc2e81abab6960482bdf0e919df821af8cab7ef8bbb0596ae0b9",
+      "bytes": 8911,
+      "gitBlob": "c6752ea0af34add2410e1654d6b31ce3b2fc74f5",
+      "sha256": "c2eaa730a33ff58006b3ad9dd0bba06720d81c027bf3c2808687462db193f795",
+      "canonicalSha256": "c2eaa730a33ff58006b3ad9dd0bba06720d81c027bf3c2808687462db193f795",
       "role": "existing-regression"
     },
     {
@@ -1047,6 +1371,11 @@
     }
   ],
   "dependencyEdges": [
+    {
+      "from": "build/rust-host-compat-plugin.ts",
+      "specifier": "../scripts/freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
     {
       "from": "electron/main.ts",
       "specifier": "./error-logger",
@@ -1266,6 +1595,51 @@
       "from": "electron/preload.ts",
       "specifier": "./web-ai-task-resources",
       "to": "electron/web-ai-task-resources.ts"
+    },
+    {
+      "from": "scripts/build-rust-host-policies-net.mjs",
+      "specifier": "./freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "scripts/build-rust-host-policies-net.mjs",
+      "specifier": "./verify-core-freeze.mjs",
+      "to": "scripts/verify-core-freeze.mjs"
+    },
+    {
+      "from": "scripts/build-rust-media-policy.mjs",
+      "specifier": "./freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "scripts/build-rust-media-policy.mjs",
+      "specifier": "./verify-core-freeze.mjs",
+      "to": "scripts/verify-core-freeze.mjs"
+    },
+    {
+      "from": "scripts/build-rust-navigation-policy.mjs",
+      "specifier": "./freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "scripts/build-rust-navigation-policy.mjs",
+      "specifier": "./verify-core-freeze.mjs",
+      "to": "scripts/verify-core-freeze.mjs"
+    },
+    {
+      "from": "scripts/build-rust-page-bridge.mjs",
+      "specifier": "./freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "scripts/build-rust-page-bridge.mjs",
+      "specifier": "./verify-core-freeze.mjs",
+      "to": "scripts/verify-core-freeze.mjs"
+    },
+    {
+      "from": "scripts/verify-core-freeze.mjs",
+      "specifier": "./freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
     },
     {
       "from": "src/App.tsx",
@@ -1578,6 +1952,11 @@
       "to": "src/ui/dockPreferences.ts"
     },
     {
+      "from": "src/components/DockSettings.tsx",
+      "specifier": "../ui/dockState",
+      "to": "src/ui/dockState.ts"
+    },
+    {
       "from": "src/components/HistoryPanel.tsx",
       "specifier": "../store/appStore",
       "to": "src/store/appStore.ts"
@@ -1673,9 +2052,114 @@
       "to": "src/store/appStore.ts"
     },
     {
+      "from": "src/desktop-rust/CompatGuestView.tsx",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "../main",
+      "to": "src/main.tsx"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "./hostPolicies",
+      "to": "src/desktop-rust/hostPolicies.ts"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "./legacyApi",
+      "to": "src/desktop-rust/legacyApi.ts"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "./mediaPolicy",
+      "to": "src/desktop-rust/mediaPolicy.ts"
+    },
+    {
+      "from": "src/desktop-rust/bootstrap.ts",
+      "specifier": "./migrationUI",
+      "to": "src/desktop-rust/migrationUI.ts"
+    },
+    {
+      "from": "src/desktop-rust/hostPolicies.ts",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop-rust/legacyApi.ts",
+      "specifier": "../../electron/web-ai-task-resources",
+      "to": "electron/web-ai-task-resources.ts"
+    },
+    {
+      "from": "src/desktop-rust/legacyApi.ts",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop-rust/mediaPolicy.ts",
+      "specifier": "../../electron/web-ai-task-resources",
+      "to": "electron/web-ai-task-resources.ts"
+    },
+    {
+      "from": "src/desktop-rust/mediaPolicy.ts",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop-rust/migrationUI.ts",
+      "specifier": "./hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "src/desktop/branding.ts",
+      "specifier": "../../public/wisp-icon.svg",
+      "to": "public/wisp-icon.svg"
+    },
+    {
+      "from": "src/desktop/branding.ts",
+      "specifier": "./branding.css",
+      "to": "src/desktop/branding.css"
+    },
+    {
       "from": "src/desktop/glassSource.ts",
       "specifier": "../mobile/useDockGlass",
       "to": "src/mobile/useDockGlass.ts"
+    },
+    {
+      "from": "src/desktop/liquidGlassRuntime.ts",
+      "specifier": "../ui/dockPreferences",
+      "to": "src/ui/dockPreferences.ts"
+    },
+    {
+      "from": "src/desktop/liquidGlassRuntime.ts",
+      "specifier": "./liquidGlassSettingsUI",
+      "to": "src/desktop/liquidGlassSettingsUI.ts"
+    },
+    {
+      "from": "src/desktop/liquidGlassRuntime.ts",
+      "specifier": "./liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
+    },
+    {
+      "from": "src/desktop/liquidGlassRuntime.ts",
+      "specifier": "./liquidGlassTheme.css",
+      "to": "src/desktop/liquidGlassTheme.css"
+    },
+    {
+      "from": "src/desktop/liquidGlassSettingsUI.ts",
+      "specifier": "../store/appStore",
+      "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "src/desktop/liquidGlassSettingsUI.ts",
+      "specifier": "./liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
     },
     {
       "from": "src/desktop/usePanelBackdrop.ts",
@@ -1706,6 +2190,11 @@
       "from": "src/main.tsx",
       "specifier": "./mobile.css",
       "to": "src/mobile.css"
+    },
+    {
+      "from": "src/mobile/glassRenderer.ts",
+      "specifier": "../desktop/liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
     },
     {
       "from": "src/mobile/glassRenderer.ts",
@@ -1746,6 +2235,11 @@
       "from": "src/mobile/useBackgroundTask.ts",
       "specifier": "./taskStatus",
       "to": "src/mobile/taskStatus.ts"
+    },
+    {
+      "from": "src/mobile/useDockGlass.ts",
+      "specifier": "../desktop/liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
     },
     {
       "from": "src/mobile/useDockGlass.ts",
@@ -1851,6 +2345,11 @@
       "from": "src/store/appStore.ts",
       "specifier": "../../electron/preload-webview/types",
       "to": "electron/preload-webview/types.ts"
+    },
+    {
+      "from": "src/ui/dockState.ts",
+      "specifier": "./dockPreferences",
+      "to": "src/ui/dockPreferences.ts"
     },
     {
       "from": "src/ui/useAdaptiveDock.ts",
@@ -2108,6 +2607,91 @@
       "to": "src/store/appStore.ts"
     },
     {
+      "from": "tests/contracts/core-freeze.test.ts",
+      "specifier": "../../scripts/freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "tests/contracts/core-freeze.test.ts",
+      "specifier": "../../scripts/verify-core-freeze.mjs",
+      "to": "scripts/verify-core-freeze.mjs"
+    },
+    {
+      "from": "tests/contracts/guest-bridge.test.ts",
+      "specifier": "../../scripts/build-rust-page-bridge.mjs",
+      "to": "scripts/build-rust-page-bridge.mjs"
+    },
+    {
+      "from": "tests/contracts/guest-bridge.test.ts",
+      "specifier": "../../src/desktop-rust/guestTransport",
+      "to": "src/desktop-rust/guestTransport.ts"
+    },
+    {
+      "from": "tests/contracts/host-policies.test.ts",
+      "specifier": "../../scripts/build-rust-host-policies-net.mjs",
+      "to": "scripts/build-rust-host-policies-net.mjs"
+    },
+    {
+      "from": "tests/contracts/host-policies.test.ts",
+      "specifier": "../../src/desktop-rust/hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
+      "from": "tests/contracts/host-policies.test.ts",
+      "specifier": "../../src/desktop-rust/hostPolicies",
+      "to": "src/desktop-rust/hostPolicies.ts"
+    },
+    {
+      "from": "tests/contracts/legacy-api.test.ts",
+      "specifier": "../../src/desktop-rust/legacyApi",
+      "to": "src/desktop-rust/legacyApi.ts"
+    },
+    {
+      "from": "tests/contracts/media-policy.test.ts",
+      "specifier": "../../scripts/build-rust-media-policy.mjs",
+      "to": "scripts/build-rust-media-policy.mjs"
+    },
+    {
+      "from": "tests/contracts/media-policy.test.ts",
+      "specifier": "../../scripts/freeze-core.mjs",
+      "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "tests/contracts/media-policy.test.ts",
+      "specifier": "../../src/desktop-rust/mediaPolicy",
+      "to": "src/desktop-rust/mediaPolicy.ts"
+    },
+    {
+      "from": "tests/contracts/migration.test.ts",
+      "specifier": "../../scripts/export-electron-profile.mjs",
+      "to": "scripts/export-electron-profile.mjs"
+    },
+    {
+      "from": "tests/contracts/migration.test.ts",
+      "specifier": "../../src/desktop-rust/migrationUI",
+      "to": "src/desktop-rust/migrationUI.ts"
+    },
+    {
+      "from": "tests/contracts/navigation-policy.test.ts",
+      "specifier": "../../scripts/build-rust-navigation-policy.mjs",
+      "to": "scripts/build-rust-navigation-policy.mjs"
+    },
+    {
+      "from": "tests/contracts/rust-build-boundary.test.ts",
+      "specifier": "../../build/rust-host-compat-plugin",
+      "to": "build/rust-host-compat-plugin.ts"
+    },
+    {
+      "from": "tests/contracts/rust-build-boundary.test.ts",
+      "specifier": "../../src/desktop-rust/CompatGuestView",
+      "to": "src/desktop-rust/CompatGuestView.tsx"
+    },
+    {
+      "from": "tests/contracts/rust-build-boundary.test.ts",
+      "specifier": "../../src/desktop-rust/hostClient",
+      "to": "src/desktop-rust/hostClient.ts"
+    },
+    {
       "from": "tests/desktop-glass.test.ts",
       "specifier": "../electron/glass-region",
       "to": "electron/glass-region.ts"
@@ -2118,6 +2702,41 @@
       "to": "electron/preload-webview/dom-utils.ts"
     },
     {
+      "from": "tests/kfxz7-dock.test.ts",
+      "specifier": "../src/desktop/liquidGlassRuntime",
+      "to": "src/desktop/liquidGlassRuntime.ts"
+    },
+    {
+      "from": "tests/kfxz7-dock.test.ts",
+      "specifier": "../src/desktop/liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
+    },
+    {
+      "from": "tests/kfxz7-dock.test.ts",
+      "specifier": "../src/mobile/glassRenderer",
+      "to": "src/mobile/glassRenderer.ts"
+    },
+    {
+      "from": "tests/kfxz7-dock.test.ts",
+      "specifier": "../src/ui/dockPreferences",
+      "to": "src/ui/dockPreferences.ts"
+    },
+    {
+      "from": "tests/kfxz7-dock.test.ts",
+      "specifier": "../src/ui/dockState",
+      "to": "src/ui/dockState.ts"
+    },
+    {
+      "from": "tests/kfxz7-protocol.test.ts",
+      "specifier": "../src/store/appStore",
+      "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "tests/kfxz7-protocol.test.ts",
+      "specifier": "../src/webAI/protocol",
+      "to": "src/webAI/protocol.ts"
+    },
+    {
       "from": "tests/knowledge-answer.test.ts",
       "specifier": "../src/components/knowledgeAnswer",
       "to": "src/components/knowledgeAnswer.ts"
@@ -2126,6 +2745,16 @@
       "from": "tests/knowledge-answer.test.ts",
       "specifier": "../src/store/appStore",
       "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "tests/liquid-glass-theme.test.ts",
+      "specifier": "../src/desktop/liquidGlassRuntime",
+      "to": "src/desktop/liquidGlassRuntime.ts"
+    },
+    {
+      "from": "tests/liquid-glass-theme.test.ts",
+      "specifier": "../src/desktop/liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
     },
     {
       "from": "tests/mobile-dock-physics.test.ts",
@@ -2349,6 +2978,7 @@
     "https",
     "lucide-react",
     "node:assert/strict",
+    "node:buffer",
     "node:child_process",
     "node:crypto",
     "node:events",
@@ -2358,16 +2988,30 @@
     "node:module",
     "node:os",
     "node:path",
+    "node:test",
     "node:url",
+    "node:util",
     "node:vm",
     "path",
+    "playwright-core",
     "react",
     "react-dom",
     "react-dom/client",
+    "typescript",
     "url",
     "vite",
     "vitest",
     "vitest/config"
   ],
-  "unresolvedRelativeImports": []
+  "unresolvedRelativeImports": [],
+  "generatedDependencies": [
+    {
+      "from": "src/desktop-rust/hostPolicies.ts",
+      "specifier": "../../dist-rust-policies/policies",
+      "output": "dist-rust-policies/policies.ts",
+      "generator": "scripts/build-rust-host-policies-net.mjs",
+      "input": "electron/main.ts",
+      "inputSha256": "c70f3faf00ed715435771fcf133148d596b81e7595d809da2be281ecbd7adea7"
+    }
+  ]
 }

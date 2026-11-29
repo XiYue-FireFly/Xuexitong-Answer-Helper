@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-export const BASELINE_COMMIT = 'dbb8242f328a86207698a2f6284cb59190e81a6d';
+export const BASELINE_COMMIT = '49193583812927c0ef41984589f06a8580cc09f4';
 export const DOCUMENT_DIRECTORY = 'docs/migrations/rust-host';
 export const MIXED_FILES = ['electron/main.ts', 'electron/web-ai-task-resources.ts'];
 export const STRICT_DIRECTORIES = ['src/webAI/', 'src/utils/', 'electron/preload-webview/'];
