@@ -39,6 +39,33 @@ export function workspacePath(root, relativePath) {
 const text = node => node.getText(node.getSourceFile());
 const sorted = values => [...new Set(values)].sort();
 const git = (root, args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 32 * 1024 * 1024, windowsHide: true });
+// One immutable tree listing and one binary-safe batch read replace hundreds
+// of Windows process launches. Trust still comes only from Git blob objects.
+export function readImmutableTree(root, commit) {
+  const entries = git(root, ['ls-tree', '-r', '--long', '-z', commit]).toString('utf8').split('\0').filter(Boolean).map(row => {
+    const match = row.match(/^\d+ blob ([0-9a-f]{40})\s+(\d+)\t([\s\S]*)$/);
+    if (!match) throw new Error(`Unsupported immutable tree entry: ${row}`);
+    return { blob: match[1], size: Number(match[2]), file: match[3] };
+  });
+  const byFile = new Map(entries.map(entry => [entry.file, entry]));
+  const objects = [...new Map(entries.map(entry => [entry.blob, entry])).values()];
+  const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], {
+    input: objects.map(entry => entry.blob).join('\n') + '\n', maxBuffer: 128 * 1024 * 1024, windowsHide: true,
+  });
+  const blobs = new Map();
+  let cursor = 0;
+  for (const entry of objects) {
+    const end = output.indexOf(10, cursor);
+    if (end < 0 || output.subarray(cursor, end).toString() !== `${entry.blob} blob ${entry.size}`) throw new Error('Immutable Git batch header mismatch');
+    const start = end + 1;
+    if (output[start + entry.size] !== 10) throw new Error('Immutable Git batch payload mismatch');
+    blobs.set(entry.blob, output.subarray(start, start + entry.size));
+    cursor = start + entry.size + 1;
+  }
+  if (cursor !== output.length) throw new Error('Unexpected immutable Git batch output');
+  const entry = file => { const value = byFile.get(file); if (!value) throw new Error(`Source absent from immutable Git tree: ${file}`); return value; };
+  return { files: entries.map(item => item.file), read: file => blobs.get(entry(file).blob), blob: file => entry(file).blob };
+}
 const parse = (file, source) => ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 const walk = (node, visit) => { visit(node); ts.forEachChild(node, child => walk(child, visit)); };
 const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
@@ -316,9 +343,8 @@ export function createApiContract(read, dependencyFiles = []) {
 }
 
 export function createSnapshot(root = process.cwd()) {
-  const tracked = git(root, ['ls-tree', '-r', '--name-only', '-z', BASELINE_COMMIT]).toString('utf8').split('\0').filter(Boolean);
-  const cache = new Map();
-  const read = file => { if (!cache.has(file)) cache.set(file, git(root, ['show', `${BASELINE_COMMIT}:${file}`])); return cache.get(file); };
+  const tree = readImmutableTree(root, BASELINE_COMMIT);
+  const tracked = tree.files, read = tree.read;
   const roots = tracked.filter(file => /^(src|electron|tests)\//.test(file));
   const allGraph = dependencyGraph(tracked.filter(file => /\.(?:[cm]?[jt]sx?|css)$/.test(file)), read, tracked);
   // This generated Rust adapter did not exist at the old 402dd25 anchor.
@@ -330,7 +356,7 @@ export function createSnapshot(root = process.cwd()) {
   const included = new Set(roots);
   let grew = true;
   while (grew) { grew = false; for (const edge of allGraph.entries) if (included.has(edge.from) && !included.has(edge.to)) { included.add(edge.to); grew = true; } }
-  const files = [...included].sort().map(file => ({ path: file, bytes: read(file).length, gitBlob: git(root, ['rev-parse', `${BASELINE_COMMIT}:${file}`]).toString().trim(), sha256: sha256(read(file)), canonicalSha256: sha256(canonicalFrozenBytes(file, read(file))), role: MIXED_FILES.includes(file) ? 'mixed-reference' : file.startsWith('tests/') ? 'existing-regression' : 'frozen-source' }));
+  const files = [...included].sort().map(file => ({ path: file, bytes: read(file).length, gitBlob: tree.blob(file), sha256: sha256(read(file)), canonicalSha256: sha256(canonicalFrozenBytes(file, read(file))), role: MIXED_FILES.includes(file) ? 'mixed-reference' : file.startsWith('tests/') ? 'existing-regression' : 'frozen-source' }));
   const uiChanges = git(root, ['diff-tree', '--no-commit-id', '--name-status', '-r', BASELINE_COMMIT]).toString('utf8').trim().split(/\r?\n/).filter(Boolean).map(line => { const [status, file] = line.split('\t'); return { status, path: file, sha256: sha256(read(file)), bytes: read(file).length }; });
   const manifest = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, hashPolicy: 'SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.', roots, strictDirectories: STRICT_DIRECTORIES, files, dependencyEdges: allGraph.entries.filter(edge => included.has(edge.from)), externalImports: allGraph.external, unresolvedRelativeImports: allGraph.unresolved.filter(edge => included.has(edge.from)) };
   manifest.generatedDependencies = generatedDependencies.filter(item => included.has(item.from));

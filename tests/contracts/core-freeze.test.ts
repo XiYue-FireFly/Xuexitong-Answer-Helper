@@ -150,6 +150,16 @@ describe('reviewed Rust host core freeze', () => {
     expect(sha256(canonicalFrozenBytes('src/unrelated.ts', anchorOnly))).not.toBe(sha256(canonicalFrozenBytes('src/unrelated.ts', source)));
   });
 
+  it('reads exact immutable Git blobs in a binary-safe batch', async () => {
+    const { BASELINE_COMMIT, readImmutableTree } = await import('../../scripts/freeze-core.mjs');
+    const tree = readImmutableTree(root, BASELINE_COMMIT);
+    for (const file of ['src/webAI/protocol.ts', 'src/answerActivity/assets/crying-pixel-cat.png', 'package-lock.json']) {
+      expect(tree.read(file).equals(execFileSync('git', ['show', `${BASELINE_COMMIT}:${file}`]))).toBe(true);
+      expect(tree.blob(file)).toBe(execFileSync('git', ['rev-parse', `${BASELINE_COMMIT}:${file}`], { encoding: 'utf8' }).trim());
+    }
+    expect(() => tree.read('../not-in-git')).toThrow(/Source absent from immutable Git tree/);
+  });
+
   it('rejects a changed answer-matching rule in a temporary copy and preserves the original', async () => {
     const { verifyCoreFreeze } = await loadVerifier();
     const directory = await temporaryBaseline();
@@ -168,7 +178,7 @@ describe('reviewed Rust host core freeze', () => {
       mkdirSync(output, { recursive: true });
       writeFileSync(path.join(output, 'mutation-result.json'), JSON.stringify({ mutation: 'First equality/comparison operator in original answer-matcher replaced in a temporary copy only', file: entry.path, rejectedCopy, originalWorkspace }, null, 2) + '\n');
     } finally { rmSync(directory, { recursive: true, force: true }); }
-  }, 15000); // Copies 115 files and verifies both AST dependency graphs on disk.
+  }, 30000); // Copies the complete current source closure and verifies both AST graphs.
 
   it('accepts checkout CRLF conversion while rejecting deletion and new unreviewed business code', async () => {
     const { verifyCoreFreeze } = await loadVerifier();
@@ -192,7 +202,7 @@ describe('reviewed Rust host core freeze', () => {
       expect(result.errors).toContain(`Frozen source changed: ${asset}`);
       expect(result.errors).toContain('Unreviewed file inside frozen business directory: src/webAI/unreviewed-policy.ts');
     } finally { rmSync(directory, { recursive: true, force: true }); }
-  });
+  }, 30000);
 
   it('rejects coordinated source, manifest and self-reported digest tampering against immutable Git', async () => {
     const { verifyCoreFreeze } = await loadVerifier();
@@ -213,7 +223,7 @@ describe('reviewed Rust host core freeze', () => {
       expect(result).toMatchObject({ ok: false, errors: expect.arrayContaining(['Immutable Git baseline mismatch: core-manifest.json', 'Immutable Git baseline mismatch: baseline.json']) });
       writeFileSync(path.join(root, '.playwright-mcp/rust-baseline/coordinated-tamper-result.json'), JSON.stringify(result, null, 2) + '\n');
     } finally { rmSync(directory, { recursive: true, force: true }); }
-  });
+  }, 30000);
 
   it('rejects traversal, absolute paths and escaping junctions before manifest reads or fixture copies', async () => {
     const { verifyCoreFreeze } = await loadVerifier();
@@ -228,5 +238,5 @@ describe('reviewed Rust host core freeze', () => {
       writeFileSync(manifestFile, JSON.stringify(forged));
       expect(verifyCoreFreeze(directory)).toMatchObject({ ok: false, errors: ['Immutable Git baseline mismatch: core-manifest.json'] });
     } finally { rmSync(directory, { recursive: true, force: true }); rmSync(outside, { recursive: true, force: true }); }
-  });
+  }, 30000);
 });
