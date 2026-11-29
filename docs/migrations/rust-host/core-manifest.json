@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "487425662807d3d95c4558fab023be8ba056a478",
+  "baselineCommit": "175b6f27b7500fa512a8876cdcd6a1227b63fed4",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -72,6 +72,7 @@
     "src/mobile/continuousCapture.ts",
     "src/mobile/dissolve.ts",
     "src/mobile/dock.css",
+    "src/mobile/dockContrast.ts",
     "src/mobile/dockPhysics.ts",
     "src/mobile/glassRenderer.ts",
     "src/mobile/lensDisplacement.ts",
@@ -120,6 +121,8 @@
     "tests/contracts/navigation-policy.test.ts",
     "tests/contracts/rust-build-boundary.test.ts",
     "tests/desktop-glass.test.ts",
+    "tests/dock-contrast-pixels.test.ts",
+    "tests/dock-contrast.test.ts",
     "tests/dom-utils.test.ts",
     "tests/helpers/answer-dom.ts",
     "tests/installer-migration.Tests.ps1",
@@ -386,6 +389,14 @@
       "role": "frozen-source"
     },
     {
+      "path": "scripts/check-dock-contrast.mjs",
+      "bytes": 15478,
+      "gitBlob": "cf3fb8b0774a80f94150ab3c7ed0c0c28793ea8e",
+      "sha256": "831277b151dd75345bbfd8d5014886bf1eb67719265e745276c924b73573aa50",
+      "canonicalSha256": "831277b151dd75345bbfd8d5014886bf1eb67719265e745276c924b73573aa50",
+      "role": "frozen-source"
+    },
+    {
       "path": "scripts/export-electron-profile.mjs",
       "bytes": 8262,
       "gitBlob": "38cb7a9e669745c37e2e40c7131de9e4e038acc2",
@@ -396,8 +407,8 @@
     {
       "path": "scripts/freeze-core.mjs",
       "bytes": 41111,
-      "gitBlob": "782cd07a286611614dbbb638a987ad33ba998cfe",
-      "sha256": "a037d3364eed046d032167c9aad1e1a77786c5bac22cf6a7f8c7e817c7b97368",
+      "gitBlob": "f29d697782f6209fa9c72691aa88fde243a2e9f5",
+      "sha256": "5887be624b8c1c92cc37bd7003fe05ef543380a82fbd347d0d1c3e5e3bfcb28b",
       "canonicalSha256": "76344aebe112874174257cdef984e30746be931f072ac2ed9157c2be88c519ed",
       "role": "frozen-source"
     },
@@ -692,9 +703,9 @@
     {
       "path": "src/desktop/liquidGlassRuntime.ts",
       "bytes": 14321,
-      "gitBlob": "3120a11e79a6589cb820d1f4609b68347eac5ab3",
-      "sha256": "5cff6f243f9f020920bfad563ff24375e9cfa243e8ad5e3e01e5d45e66200d7a",
-      "canonicalSha256": "5cff6f243f9f020920bfad563ff24375e9cfa243e8ad5e3e01e5d45e66200d7a",
+      "gitBlob": "4edf793e1190f0751700f21d1fd2b3af33deb39f",
+      "sha256": "210c33824f129c3058c5d6e44521d65c249dd2bbf58d0542b2196c7d3411a4d0",
+      "canonicalSha256": "210c33824f129c3058c5d6e44521d65c249dd2bbf58d0542b2196c7d3411a4d0",
       "role": "frozen-source"
     },
     {
@@ -715,10 +726,10 @@
     },
     {
       "path": "src/desktop/liquidGlassTheme.css",
-      "bytes": 66470,
-      "gitBlob": "e3b011989aff7a472b5fe950c314d5b43525d3cd",
-      "sha256": "b2dc56fcb2500f0947f5993b1eabeb67e3e3c5b59b60bd2aaa838de6a689bde9",
-      "canonicalSha256": "b2dc56fcb2500f0947f5993b1eabeb67e3e3c5b59b60bd2aaa838de6a689bde9",
+      "bytes": 67550,
+      "gitBlob": "21f259bd7c291b360d278ba25f59f7448e6f2964",
+      "sha256": "3fa13da3122ba73c19efebcc6d1822bece2b8861b9ee5e52640f29a4cd7c3ecc",
+      "canonicalSha256": "3fa13da3122ba73c19efebcc6d1822bece2b8861b9ee5e52640f29a4cd7c3ecc",
       "role": "frozen-source"
     },
     {
@@ -778,6 +789,14 @@
       "role": "frozen-source"
     },
     {
+      "path": "src/mobile/dockContrast.ts",
+      "bytes": 2684,
+      "gitBlob": "14f912c022a8d438e466566b8bcc7556b47c2427",
+      "sha256": "50ccb3610ed8e8c8adf3b3c703a370d7e9bf9a58508e9bd705e4ba7bc9e8ae1d",
+      "canonicalSha256": "50ccb3610ed8e8c8adf3b3c703a370d7e9bf9a58508e9bd705e4ba7bc9e8ae1d",
+      "role": "frozen-source"
+    },
+    {
       "path": "src/mobile/dockPhysics.ts",
       "bytes": 2003,
       "gitBlob": "0ff49801612b4d5d071fd0eabbc8a0a3ec90dd1e",
@@ -787,10 +806,10 @@
     },
     {
       "path": "src/mobile/glassRenderer.ts",
-      "bytes": 12028,
-      "gitBlob": "9597324be9ad453d92612e3a6226b84a78705182",
-      "sha256": "7acc62c232170235cb5ef3cd39ea7013ac43a1530eb4b9714308f4c0531ea5d2",
-      "canonicalSha256": "7acc62c232170235cb5ef3cd39ea7013ac43a1530eb4b9714308f4c0531ea5d2",
+      "bytes": 12146,
+      "gitBlob": "2adaf33e89eb0927f0e1ef035555befe17617184",
+      "sha256": "71f54a1732beda1b4ff958b5990e8114d52f64b109082223d17dd3856503db2b",
+      "canonicalSha256": "71f54a1732beda1b4ff958b5990e8114d52f64b109082223d17dd3856503db2b",
       "role": "frozen-source"
     },
     {
@@ -819,10 +838,10 @@
     },
     {
       "path": "src/mobile/useDockGlass.ts",
-      "bytes": 18537,
-      "gitBlob": "0be1fd8bd871fe616d842fdb50fbde6ba96c6701",
-      "sha256": "d35597bfe6158cccc7062c7299a82a93a6fe8529a4d3cee2116bcadcbc9c2558",
-      "canonicalSha256": "d35597bfe6158cccc7062c7299a82a93a6fe8529a4d3cee2116bcadcbc9c2558",
+      "bytes": 18727,
+      "gitBlob": "23b4d3c9d5e87127a2f2d3ce40e5e94156873db6",
+      "sha256": "4d6cae9ecf3ce6a83a5d3b3db2575ea351ead52a0cd750dbfb71925e9e3ace43",
+      "canonicalSha256": "4d6cae9ecf3ce6a83a5d3b3db2575ea351ead52a0cd750dbfb71925e9e3ace43",
       "role": "frozen-source"
     },
     {
@@ -1162,6 +1181,22 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/dock-contrast-pixels.test.ts",
+      "bytes": 1054,
+      "gitBlob": "58accf1352514b3fb79c6d264804f82b570cca02",
+      "sha256": "d909707ba58f933ed133426871a5cbfa71a126047240585a41ca3d563e35a4a0",
+      "canonicalSha256": "d909707ba58f933ed133426871a5cbfa71a126047240585a41ca3d563e35a4a0",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/dock-contrast.test.ts",
+      "bytes": 2153,
+      "gitBlob": "d1d03e5f1b5fcb925c06b4324b2a9e3e67b06ac0",
+      "sha256": "5a88ddd4ea241e2b43c2c2b1d60d6fdb5cf4129f85c5006cad916b3e182ac55d",
+      "canonicalSha256": "5a88ddd4ea241e2b43c2c2b1d60d6fdb5cf4129f85c5006cad916b3e182ac55d",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/dom-utils.test.ts",
       "bytes": 1681,
       "gitBlob": "6de74905f5acbcdcccd3ea66ccfa5ef71a3b262e",
@@ -1227,10 +1262,10 @@
     },
     {
       "path": "tests/liquid-glass-theme.test.ts",
-      "bytes": 30115,
-      "gitBlob": "51596b8264a3637c8654440b46d71e71d12417e2",
-      "sha256": "60662d1fe73714ca356f874a113e40907caf1bb02b0c0d57ae121bc95d2f5f19",
-      "canonicalSha256": "60662d1fe73714ca356f874a113e40907caf1bb02b0c0d57ae121bc95d2f5f19",
+      "bytes": 30107,
+      "gitBlob": "5fd8490444ee283ab255610bb11d8606aa0d0975",
+      "sha256": "90addfd3b10515c364184071cd1b2d89ddba6a34b1018acac05636f73764a462",
+      "canonicalSha256": "90addfd3b10515c364184071cd1b2d89ddba6a34b1018acac05636f73764a462",
       "role": "existing-regression"
     },
     {
@@ -2203,6 +2238,11 @@
     },
     {
       "from": "src/mobile/glassRenderer.ts",
+      "specifier": "./dockContrast",
+      "to": "src/mobile/dockContrast.ts"
+    },
+    {
+      "from": "src/mobile/glassRenderer.ts",
       "specifier": "./dockPhysics",
       "to": "src/mobile/dockPhysics.ts"
     },
@@ -2255,6 +2295,11 @@
       "from": "src/mobile/useDockGlass.ts",
       "specifier": "./continuousCapture",
       "to": "src/mobile/continuousCapture.ts"
+    },
+    {
+      "from": "src/mobile/useDockGlass.ts",
+      "specifier": "./dockContrast",
+      "to": "src/mobile/dockContrast.ts"
     },
     {
       "from": "src/mobile/useDockGlass.ts",
@@ -2697,6 +2742,26 @@
       "to": "electron/glass-region.ts"
     },
     {
+      "from": "tests/dock-contrast-pixels.test.ts",
+      "specifier": "../scripts/check-dock-contrast.mjs",
+      "to": "scripts/check-dock-contrast.mjs"
+    },
+    {
+      "from": "tests/dock-contrast.test.ts",
+      "specifier": "../src/desktop/liquidGlassStore",
+      "to": "src/desktop/liquidGlassStore.ts"
+    },
+    {
+      "from": "tests/dock-contrast.test.ts",
+      "specifier": "../src/mobile/dockContrast",
+      "to": "src/mobile/dockContrast.ts"
+    },
+    {
+      "from": "tests/dock-contrast.test.ts",
+      "specifier": "../src/mobile/useDockGlass",
+      "to": "src/mobile/useDockGlass.ts"
+    },
+    {
       "from": "tests/dom-utils.test.ts",
       "specifier": "../electron/preload-webview/dom-utils",
       "to": "electron/preload-webview/dom-utils.ts"
@@ -2992,6 +3057,7 @@
     "node:url",
     "node:util",
     "node:vm",
+    "node:zlib",
     "path",
     "playwright-core",
     "react",

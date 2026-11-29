@@ -19,7 +19,7 @@ const MANIFEST: &str =
     include_str!("../../../dist-rust-navigation/navigation-policy.manifest.json");
 const REVIEWED_FACTORY_SHA256: &str =
     "4d526d36a1441a35443b5a1f27d941c35cc328baeb64eb103b3337b077b21b3e";
-const BASELINE_COMMIT: &str = "487425662807d3d95c4558fab023be8ba056a478";
+const BASELINE_COMMIT: &str = "175b6f27b7500fa512a8876cdcd6a1227b63fed4";
 const ORIGINAL_SOURCE_SHA256: &str =
     "c70f3faf00ed715435771fcf133148d596b81e7595d809da2be281ecbd7adea7";
 const MAX_URL_BYTES: usize = 8192;

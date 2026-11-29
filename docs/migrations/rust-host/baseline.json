@@ -1,21 +1,69 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "487425662807d3d95c4558fab023be8ba056a478",
-  "baselineParent": "8a5d1f8ab33642e6ee4ae9db43106475a328fa43",
+  "baselineCommit": "175b6f27b7500fa512a8876cdcd6a1227b63fed4",
+  "baselineParent": "16d1286a54624f9f02c7dfb8466a59db4df53309",
   "applicationVersion": "1.5.1",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 487425662807d3d95c4558fab023be8ba056a478. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 175b6f27b7500fa512a8876cdcd6a1227b63fed4. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
-      "status": "M",
-      "path": "scripts/freeze-core.mjs",
-      "sha256": "a037d3364eed046d032167c9aad1e1a77786c5bac22cf6a7f8c7e817c7b97368",
-      "bytes": 41111
+      "status": "A",
+      "path": "scripts/check-dock-contrast.mjs",
+      "sha256": "831277b151dd75345bbfd8d5014886bf1eb67719265e745276c924b73573aa50",
+      "bytes": 15478
+    },
+    {
+      "status": "A",
+      "path": "scripts/check-electron-dock-contrast.mjs",
+      "sha256": "186b0add32b3d00c10a3a6951d1f3aeae8858a37f711f0c5644586bc2f039416",
+      "bytes": 13339
     },
     {
       "status": "M",
-      "path": "tests/contracts/core-freeze.test.ts",
-      "sha256": "99f83502ed691b20c75d9f10fc645b19e73ef63b99cd8b3465206312a9f7ec1d",
-      "bytes": 19505
+      "path": "src/desktop/liquidGlassRuntime.ts",
+      "sha256": "210c33824f129c3058c5d6e44521d65c249dd2bbf58d0542b2196c7d3411a4d0",
+      "bytes": 14321
+    },
+    {
+      "status": "M",
+      "path": "src/desktop/liquidGlassTheme.css",
+      "sha256": "3fa13da3122ba73c19efebcc6d1822bece2b8861b9ee5e52640f29a4cd7c3ecc",
+      "bytes": 67550
+    },
+    {
+      "status": "A",
+      "path": "src/mobile/dockContrast.ts",
+      "sha256": "50ccb3610ed8e8c8adf3b3c703a370d7e9bf9a58508e9bd705e4ba7bc9e8ae1d",
+      "bytes": 2684
+    },
+    {
+      "status": "M",
+      "path": "src/mobile/glassRenderer.ts",
+      "sha256": "71f54a1732beda1b4ff958b5990e8114d52f64b109082223d17dd3856503db2b",
+      "bytes": 12146
+    },
+    {
+      "status": "M",
+      "path": "src/mobile/useDockGlass.ts",
+      "sha256": "4d6cae9ecf3ce6a83a5d3b3db2575ea351ead52a0cd750dbfb71925e9e3ace43",
+      "bytes": 18727
+    },
+    {
+      "status": "A",
+      "path": "tests/dock-contrast-pixels.test.ts",
+      "sha256": "d909707ba58f933ed133426871a5cbfa71a126047240585a41ca3d563e35a4a0",
+      "bytes": 1054
+    },
+    {
+      "status": "A",
+      "path": "tests/dock-contrast.test.ts",
+      "sha256": "5a88ddd4ea241e2b43c2c2b1d60d6fdb5cf4129f85c5006cad916b3e182ac55d",
+      "bytes": 2153
+    },
+    {
+      "status": "M",
+      "path": "tests/liquid-glass-theme.test.ts",
+      "sha256": "90addfd3b10515c364184071cd1b2d89ddba6a34b1018acac05636f73764a462",
+      "bytes": 30107
     }
   ],
   "buildInputs": [
@@ -108,8 +156,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "a8b88fab475612d0481f31b486501d0959915bb45351e81489f72261f8e86dec",
-    "symbolBoundary": "25d76fcced3cd9fc5b74ce899be92b96901cd911d0c447e1b92117f36f300b61",
-    "apiContract": "9a77aa837f64a3368f60fc951ebe714a55b06b34ca656ca8c5697f9bd2e2c368"
+    "coreManifest": "3769c4257fa0fc37a7a6669506ac38a39bb953900b5d11c5e4e32d9c37be9592",
+    "symbolBoundary": "b52ac6d68d10e46f0761d82a71c06a12e69f6f982018f6503073ba14ef2967c6",
+    "apiContract": "e9637417bebbd65ac5d4b6cfa9400f50a8365441091822f8095aec1bce03170f"
   }
 }
