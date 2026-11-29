@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "49193583812927c0ef41984589f06a8580cc09f4",
-  "baselineParent": "dbb8242f328a86207698a2f6284cb59190e81a6d",
+  "baselineCommit": "487425662807d3d95c4558fab023be8ba056a478",
+  "baselineParent": "8a5d1f8ab33642e6ee4ae9db43106475a328fa43",
   "applicationVersion": "1.5.1",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 49193583812927c0ef41984589f06a8580cc09f4. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 487425662807d3d95c4558fab023be8ba056a478. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
       "path": "scripts/freeze-core.mjs",
-      "sha256": "01193ecb40bcc3f2481e0178bca1b370562206f0cc9fd7f6c574b1f02c670ff3",
-      "bytes": 39561
+      "sha256": "a037d3364eed046d032167c9aad1e1a77786c5bac22cf6a7f8c7e817c7b97368",
+      "bytes": 41111
     },
     {
       "status": "M",
       "path": "tests/contracts/core-freeze.test.ts",
-      "sha256": "b8a7bdb5fb36be22216edb7cde1035630264f6896038be820580593c0231085f",
-      "bytes": 18771
+      "sha256": "99f83502ed691b20c75d9f10fc645b19e73ef63b99cd8b3465206312a9f7ec1d",
+      "bytes": 19505
     }
   ],
   "buildInputs": [
@@ -108,8 +108,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "b994dabab7a978f8a7f0f23b61a3b6636829508992a9c849c74326c9e3e5be06",
-    "symbolBoundary": "0b51257822e854b057b2165d5399c87ce3b5f7ae3f3b912cea87d6634c7f3dc8",
-    "apiContract": "49e932f11a6e930410c10f7f3bcce8955e31436a0126a5de14eea600773094ca"
+    "coreManifest": "a8b88fab475612d0481f31b486501d0959915bb45351e81489f72261f8e86dec",
+    "symbolBoundary": "25d76fcced3cd9fc5b74ce899be92b96901cd911d0c447e1b92117f36f300b61",
+    "apiContract": "9a77aa837f64a3368f60fc951ebe714a55b06b34ca656ca8c5697f9bd2e2c368"
   }
 }
