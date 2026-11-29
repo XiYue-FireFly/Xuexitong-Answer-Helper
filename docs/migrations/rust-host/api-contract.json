@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "c8629795b3bf5032ccf08d7d4704d79a05f0f29f",
+  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
   "counts": {
     "preloadMethods": 34,
     "requestHandlers": 25,
@@ -567,8 +567,8 @@
     {
       "channel": "window:set-titlebar-theme",
       "file": "electron/main.ts",
-      "line": 873,
-      "endLine": 882,
+      "line": 894,
+      "endLine": 903,
       "astSha256": "74e324590d6f834ad7576f9de27aa926f182653139994516871b87fd5b9f9c06",
       "parameters": [
         "_event",
@@ -587,8 +587,8 @@
     {
       "channel": "settings:get",
       "file": "electron/main.ts",
-      "line": 885,
-      "endLine": 888,
+      "line": 906,
+      "endLine": 909,
       "astSha256": "ec5fdbc8d7561567ee9c1328ad6148b29c46ad4177ac6b61e22329289ad06ad9",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -601,11 +601,11 @@
       "deliveries": [],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:2606:3077",
+          "id": "electron/main.ts:2674:3145",
           "file": "electron/main.ts",
           "name": "readDB",
-          "line": 55,
-          "endLine": 72,
+          "line": 56,
+          "endLine": 73,
           "astSha256": "7f1c4cd9f244950c220446352e8fe3217717ad56a67a44d8870a780142aaa286"
         }
       ],
@@ -614,8 +614,8 @@
     {
       "channel": "settings:set",
       "file": "electron/main.ts",
-      "line": 890,
-      "endLine": 895,
+      "line": 911,
+      "endLine": 916,
       "astSha256": "85dedf043da7bf9c59be1b73c170747a959eae1ffed062882812cf5de6f2bed5",
       "parameters": [
         "_",
@@ -631,19 +631,19 @@
       "deliveries": [],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:2606:3077",
+          "id": "electron/main.ts:2674:3145",
           "file": "electron/main.ts",
           "name": "readDB",
-          "line": 55,
-          "endLine": 72,
+          "line": 56,
+          "endLine": 73,
           "astSha256": "7f1c4cd9f244950c220446352e8fe3217717ad56a67a44d8870a780142aaa286"
         },
         {
-          "id": "electron/main.ts:3077:3501",
+          "id": "electron/main.ts:3145:3569",
           "file": "electron/main.ts",
           "name": "writeDB",
-          "line": 74,
-          "endLine": 88,
+          "line": 75,
+          "endLine": 89,
           "astSha256": "6a660056e9d90c95e9716fd0cef54825dcf37c8bc7dc4257581c179df464170a"
         }
       ],
@@ -652,8 +652,8 @@
     {
       "channel": "settings:get-webview-preload",
       "file": "electron/main.ts",
-      "line": 897,
-      "endLine": 901,
+      "line": 918,
+      "endLine": 922,
       "astSha256": "ceebe8920df32e6633f421e621ac18651278ebc7fcdc594a345cb09f56529c37",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -668,8 +668,8 @@
     {
       "channel": "ai:discover-models",
       "file": "electron/main.ts",
-      "line": 1022,
-      "endLine": 1045,
+      "line": 1043,
+      "endLine": 1066,
       "astSha256": "137ae7b1f52c942548397b5b83c5189fe98301b0e0dbe3d5d1f5ccbcbfe64020",
       "parameters": [
         "_event",
@@ -788,43 +788,43 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:34256:34890",
+          "id": "electron/main.ts:34905:35539",
           "file": "electron/main.ts",
           "name": "modelDiscoveryUrl",
-          "line": 903,
-          "endLine": 922,
+          "line": 924,
+          "endLine": 943,
           "astSha256": "67ca2df4f349257736d000f86f3e2fb767e47b339568ccbe80f0b5a309f67f21"
         },
         {
-          "id": "electron/main.ts:37469:38506",
+          "id": "electron/main.ts:38118:39155",
           "file": "electron/main.ts",
           "name": "parseModelIds",
-          "line": 993,
-          "endLine": 1020,
+          "line": 1014,
+          "endLine": 1041,
           "astSha256": "8eaedb3139d5df4e3600efefe0c742d40341623b64e828f9c7470fd14d2ec161"
         },
         {
-          "id": "electron/main.ts:59101:61025",
+          "id": "electron/main.ts:59750:61674",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1506,
-          "endLine": 1555,
+          "line": 1527,
+          "endLine": 1576,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:8096:8427",
+          "id": "electron/main.ts:8164:8495",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 239,
-          "endLine": 246,
+          "line": 240,
+          "endLine": 247,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8427:8671",
+          "id": "electron/main.ts:8495:8739",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 248,
-          "endLine": 255,
+          "line": 249,
+          "endLine": 256,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -833,8 +833,8 @@
     {
       "channel": "diagnostics:get-error-log-path",
       "file": "electron/main.ts",
-      "line": 1047,
-      "endLine": 1049,
+      "line": 1068,
+      "endLine": 1070,
       "astSha256": "9a9162b0d81fd0c0ea61f76229ec3eb59437b53918009e80434fbcb0b27bfe91",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -877,8 +877,8 @@
     {
       "channel": "diagnostics:get-recent-error-logs",
       "file": "electron/main.ts",
-      "line": 1051,
-      "endLine": 1058,
+      "line": 1072,
+      "endLine": 1079,
       "astSha256": "3854ff65488f04e9da6c775ccc55ea0897aff1d03807026257171634d15c816b",
       "parameters": [
         "_event",
@@ -964,11 +964,11 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:7469:8096",
+          "id": "electron/main.ts:7537:8164",
           "file": "electron/main.ts",
           "name": "readRecentErrorLogs",
-          "line": 217,
-          "endLine": 237,
+          "line": 218,
+          "endLine": 238,
           "astSha256": "df3e121dc8d241df5e048fac61ae065b1bc42ca6327e78f74e9e97e219a666cc"
         }
       ],
@@ -977,8 +977,8 @@
     {
       "channel": "app:check-update",
       "file": "electron/main.ts",
-      "line": 1060,
-      "endLine": 1112,
+      "line": 1081,
+      "endLine": 1133,
       "astSha256": "cfa78c68eff1f7dd173a44b2f0194f682458ee81d04c3cf5bf95dfdc1b595cea",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1071,59 +1071,59 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:5218:5700",
+          "id": "electron/main.ts:5286:5768",
           "file": "electron/main.ts",
           "name": "compareVersion",
-          "line": 157,
-          "endLine": 167,
+          "line": 158,
+          "endLine": 168,
           "astSha256": "a41828ed497fa7536d827f387ab3c99500133732c146092d317137f38700f9a6"
         },
         {
-          "id": "electron/main.ts:5290:5395",
+          "id": "electron/main.ts:5358:5463",
           "file": "electron/main.ts",
           "name": "clean",
-          "line": 158,
-          "endLine": 158,
+          "line": 159,
+          "endLine": 159,
           "astSha256": "9ae03a5be341ead4f0a29c7d38ce1c31231eaded4ceee6c13ee1a34fd511853d"
         },
         {
-          "id": "electron/main.ts:59101:61025",
+          "id": "electron/main.ts:59750:61674",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1506,
-          "endLine": 1555,
+          "line": 1527,
+          "endLine": 1576,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:61025:61444",
+          "id": "electron/main.ts:61674:62093",
           "file": "electron/main.ts",
           "name": "fetchJson",
-          "line": 1557,
-          "endLine": 1564,
+          "line": 1578,
+          "endLine": 1585,
           "astSha256": "d5ef3412bf5af6ab9de9dba3da0b05c3be7b07dff6974a4fb3b953b811ba4831"
         },
         {
-          "id": "electron/main.ts:7239:7469",
+          "id": "electron/main.ts:7307:7537",
           "file": "electron/main.ts",
           "name": "buildDownloadUrlForTag",
-          "line": 212,
-          "endLine": 215,
+          "line": 213,
+          "endLine": 216,
           "astSha256": "ec0e3745c8175b5a2f26cb0781caff4d3d5a9da0738e6a0c03ff2c71886a12cc"
         },
         {
-          "id": "electron/main.ts:8096:8427",
+          "id": "electron/main.ts:8164:8495",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 239,
-          "endLine": 246,
+          "line": 240,
+          "endLine": 247,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8427:8671",
+          "id": "electron/main.ts:8495:8739",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 248,
-          "endLine": 255,
+          "line": 249,
+          "endLine": 256,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1132,8 +1132,8 @@
     {
       "channel": "app:open-url",
       "file": "electron/main.ts",
-      "line": 1114,
-      "endLine": 1119,
+      "line": 1135,
+      "endLine": 1140,
       "astSha256": "1924fec028f83f945862b19154c7f97d946abf831964bdf97f7cac23fabc1efc",
       "parameters": [
         "_event",
@@ -1154,8 +1154,8 @@
     {
       "channel": "browser:open-internal-tab",
       "file": "electron/main.ts",
-      "line": 1121,
-      "endLine": 1128,
+      "line": 1142,
+      "endLine": 1149,
       "astSha256": "3022c7e09de7d0c05af2046be75ebb289d76fbaa30ef857bfea5e24da3b83a5f",
       "parameters": [
         "_event",
@@ -1179,11 +1179,11 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:3692:3804",
+          "id": "electron/main.ts:3760:3872",
           "file": "electron/main.ts",
           "name": "shouldBlockInternalTabUrl",
-          "line": 96,
-          "endLine": 98,
+          "line": 97,
+          "endLine": 99,
           "astSha256": "4f375aecf9050480fd3f8f2de58768b578b41cc348891e212d50a912eb1ebcfe"
         }
       ],
@@ -1192,8 +1192,8 @@
     {
       "channel": "cloud-bank:list",
       "file": "electron/main.ts",
-      "line": 1130,
-      "endLine": 1147,
+      "line": 1151,
+      "endLine": 1168,
       "astSha256": "61a4bd1252ca85c38288746d833945f33aaed259b42bdcfd355188871dc2b5c8",
       "parameters": [
         "_event",
@@ -1294,59 +1294,59 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:5700:5961",
+          "id": "electron/main.ts:5768:6029",
           "file": "electron/main.ts",
           "name": "maskDisplayName",
-          "line": 169,
-          "endLine": 175,
+          "line": 170,
+          "endLine": 176,
           "astSha256": "98ea98cc84468ca23dcf30bd3352fdad494a277bb835011b0d140848e63de9a6"
         },
         {
-          "id": "electron/main.ts:59101:61025",
+          "id": "electron/main.ts:59750:61674",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1506,
-          "endLine": 1555,
+          "line": 1527,
+          "endLine": 1576,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:5961:6213",
+          "id": "electron/main.ts:6029:6281",
           "file": "electron/main.ts",
           "name": "safeSlug",
-          "line": 177,
-          "endLine": 185,
+          "line": 178,
+          "endLine": 186,
           "astSha256": "b587c5903547abfde9e8bec62b5d4c548ca3b89da490ac8f743ed40eca58105c"
         },
         {
-          "id": "electron/main.ts:6213:7090",
+          "id": "electron/main.ts:6281:7158",
           "file": "electron/main.ts",
           "name": "normalizeCloudBankManifest",
-          "line": 187,
-          "endLine": 205,
+          "line": 188,
+          "endLine": 206,
           "astSha256": "a942cc20b51a57df66d9fbf73c234acd2579b842a69ad74f8fc464ab4134cf97"
         },
         {
-          "id": "electron/main.ts:7090:7239",
+          "id": "electron/main.ts:7158:7307",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 207,
-          "endLine": 210,
+          "line": 208,
+          "endLine": 211,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8096:8427",
+          "id": "electron/main.ts:8164:8495",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 239,
-          "endLine": 246,
+          "line": 240,
+          "endLine": 247,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8427:8671",
+          "id": "electron/main.ts:8495:8739",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 248,
-          "endLine": 255,
+          "line": 249,
+          "endLine": 256,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1355,8 +1355,8 @@
     {
       "channel": "cloud-bank:download",
       "file": "electron/main.ts",
-      "line": 1149,
-      "endLine": 1167,
+      "line": 1170,
+      "endLine": 1188,
       "astSha256": "6a17a428cc441159f471972ddae0b3fd96de6899824718a6a5b2740b58b864aa",
       "parameters": [
         "_event",
@@ -1463,35 +1463,35 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:59101:61025",
+          "id": "electron/main.ts:59750:61674",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1506,
-          "endLine": 1555,
+          "line": 1527,
+          "endLine": 1576,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:7090:7239",
+          "id": "electron/main.ts:7158:7307",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 207,
-          "endLine": 210,
+          "line": 208,
+          "endLine": 211,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8096:8427",
+          "id": "electron/main.ts:8164:8495",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 239,
-          "endLine": 246,
+          "line": 240,
+          "endLine": 247,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8427:8671",
+          "id": "electron/main.ts:8495:8739",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 248,
-          "endLine": 255,
+          "line": 249,
+          "endLine": 256,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1500,8 +1500,8 @@
     {
       "channel": "cloud-bank:upload",
       "file": "electron/main.ts",
-      "line": 1242,
-      "endLine": 1297,
+      "line": 1263,
+      "endLine": 1318,
       "astSha256": "e5f78e426640e3c7a616ae97c6bfbe742af7a526cf9330af75054a742a1697fb",
       "parameters": [
         "_event",
@@ -1627,83 +1627,83 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:45058:46115",
+          "id": "electron/main.ts:45707:46764",
           "file": "electron/main.ts",
           "name": "fetchRepoContent",
-          "line": 1169,
-          "endLine": 1184,
+          "line": 1190,
+          "endLine": 1205,
           "astSha256": "849caf945d2c77742465b0d4ad88bb7c806984ab484e46662dda10d52450952d"
         },
         {
-          "id": "electron/main.ts:46115:47357",
+          "id": "electron/main.ts:46764:48006",
           "file": "electron/main.ts",
           "name": "requestJson",
-          "line": 1186,
-          "endLine": 1216,
+          "line": 1207,
+          "endLine": 1237,
           "astSha256": "3560b62a07366e926a2989a2c46091d197cdcf1c0dafb417cac61e77e6c1e695"
         },
         {
-          "id": "electron/main.ts:47357:48264",
+          "id": "electron/main.ts:48006:48913",
           "file": "electron/main.ts",
           "name": "writeRepoContent",
-          "line": 1218,
-          "endLine": 1240,
+          "line": 1239,
+          "endLine": 1261,
           "astSha256": "99617d11a18cebaf4bece76e0093f67a3624b52c97878c80f84b934645af5e8e"
         },
         {
-          "id": "electron/main.ts:5700:5961",
+          "id": "electron/main.ts:5768:6029",
           "file": "electron/main.ts",
           "name": "maskDisplayName",
-          "line": 169,
-          "endLine": 175,
+          "line": 170,
+          "endLine": 176,
           "astSha256": "98ea98cc84468ca23dcf30bd3352fdad494a277bb835011b0d140848e63de9a6"
         },
         {
-          "id": "electron/main.ts:59101:61025",
+          "id": "electron/main.ts:59750:61674",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1506,
-          "endLine": 1555,
+          "line": 1527,
+          "endLine": 1576,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:5961:6213",
+          "id": "electron/main.ts:6029:6281",
           "file": "electron/main.ts",
           "name": "safeSlug",
-          "line": 177,
-          "endLine": 185,
+          "line": 178,
+          "endLine": 186,
           "astSha256": "b587c5903547abfde9e8bec62b5d4c548ca3b89da490ac8f743ed40eca58105c"
         },
         {
-          "id": "electron/main.ts:6213:7090",
+          "id": "electron/main.ts:6281:7158",
           "file": "electron/main.ts",
           "name": "normalizeCloudBankManifest",
-          "line": 187,
-          "endLine": 205,
+          "line": 188,
+          "endLine": 206,
           "astSha256": "a942cc20b51a57df66d9fbf73c234acd2579b842a69ad74f8fc464ab4134cf97"
         },
         {
-          "id": "electron/main.ts:7090:7239",
+          "id": "electron/main.ts:7158:7307",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 207,
-          "endLine": 210,
+          "line": 208,
+          "endLine": 211,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8096:8427",
+          "id": "electron/main.ts:8164:8495",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 239,
-          "endLine": 246,
+          "line": 240,
+          "endLine": 247,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8427:8671",
+          "id": "electron/main.ts:8495:8739",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 248,
-          "endLine": 255,
+          "line": 249,
+          "endLine": 256,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1712,8 +1712,8 @@
     {
       "channel": "app:notify",
       "file": "electron/main.ts",
-      "line": 1299,
-      "endLine": 1310,
+      "line": 1320,
+      "endLine": 1331,
       "astSha256": "da8a1e8f540f67003aba46cd80bc6b6492ec4d0da330a1ccb2fc5f5da30d2aeb",
       "parameters": [
         "_event",
@@ -1813,8 +1813,8 @@
     {
       "channel": "session:get-webview-state",
       "file": "electron/main.ts",
-      "line": 1312,
-      "endLine": 1325,
+      "line": 1333,
+      "endLine": 1346,
       "astSha256": "95a52418cad6295a35c0e2628ecd890eeb46b823a9878b27739088bc69192bd1",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1898,8 +1898,8 @@
     {
       "channel": "session:clear-webview-login",
       "file": "electron/main.ts",
-      "line": 1327,
-      "endLine": 1332,
+      "line": 1348,
+      "endLine": 1353,
       "astSha256": "33370d9682aff8a4ad96d0b040e41d444a0e3c21acf2d62b87b172bab83d8301",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1914,8 +1914,8 @@
     {
       "channel": "browser:navigate",
       "file": "electron/main.ts",
-      "line": 1353,
-      "endLine": 1358,
+      "line": 1374,
+      "endLine": 1379,
       "astSha256": "a66afe391c115c2d39c3076e165c0cef2d701421e47c96e126d6705d194f1dc1",
       "parameters": [
         "_",
@@ -1936,8 +1936,8 @@
     {
       "channel": "glass:capture",
       "file": "electron/main.ts",
-      "line": 1361,
-      "endLine": 1378,
+      "line": 1382,
+      "endLine": 1399,
       "astSha256": "5b4a19b62f79bdbb4b05addd07827f7b8aabda3cf2721148200cb2d9d0725bac",
       "parameters": [
         "event",
@@ -1978,8 +1978,8 @@
     {
       "channel": "browser:screenshot",
       "file": "electron/main.ts",
-      "line": 1380,
-      "endLine": 1398,
+      "line": 1401,
+      "endLine": 1419,
       "astSha256": "56b0622398ac108751840ecba8b4c463f2c04430511e5a36aeb06ff9c3742296",
       "parameters": [
         "_",
@@ -2002,8 +2002,8 @@
     {
       "channel": "automation:snapshot",
       "file": "electron/main.ts",
-      "line": 1401,
-      "endLine": 1404,
+      "line": 1422,
+      "endLine": 1425,
       "astSha256": "1a95f6b34e6950e13651c73236f91da85b9ad3e1f1235f7c097ef01e2ff23c16",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -2021,8 +2021,8 @@
     {
       "channel": "automation:execute-plan",
       "file": "electron/main.ts",
-      "line": 1407,
-      "endLine": 1410,
+      "line": 1428,
+      "endLine": 1431,
       "astSha256": "acdcd0b6a8be5fc728a7576e039fe237fd8dddf7801f9ffe08706cd7ddf28613",
       "parameters": [
         "_",
@@ -2043,8 +2043,8 @@
     {
       "channel": "ai:chat",
       "file": "electron/main.ts",
-      "line": 1415,
-      "endLine": 1503,
+      "line": 1436,
+      "endLine": 1524,
       "astSha256": "0d15e3d714694326b4e84d7e6e625a96ff5499a16f7ae2da9813d8e058aae5df",
       "parameters": [
         "event",
@@ -2084,11 +2084,11 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:56176:56273",
+          "id": "electron/main.ts:56825:56922",
           "file": "electron/main.ts",
           "name": "finish",
-          "line": 1434,
-          "endLine": 1438,
+          "line": 1455,
+          "endLine": 1459,
           "astSha256": "6cc9f0b6737fef0ba9017219a547d600409674620e5566ed01cf879e2a5c21b7"
         }
       ],
@@ -2576,8 +2576,8 @@
     {
       "channel": "window:minimize",
       "file": "electron/main.ts",
-      "line": 857,
-      "endLine": 859,
+      "line": 878,
+      "endLine": 880,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2589,8 +2589,8 @@
     {
       "channel": "window:maximize",
       "file": "electron/main.ts",
-      "line": 861,
-      "endLine": 867,
+      "line": 882,
+      "endLine": 888,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2602,8 +2602,8 @@
     {
       "channel": "window:close",
       "file": "electron/main.ts",
-      "line": 869,
-      "endLine": 871,
+      "line": 890,
+      "endLine": 892,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2615,8 +2615,8 @@
     {
       "channel": "system:log",
       "file": "electron/main.ts",
-      "line": 1335,
-      "endLine": 1337,
+      "line": 1356,
+      "endLine": 1358,
       "parameters": [
         "_",
         "payload: { level: string; message: string }"
@@ -2635,8 +2635,8 @@
     {
       "channel": "diagnostics:error-log",
       "file": "electron/main.ts",
-      "line": 1339,
-      "endLine": 1350,
+      "line": 1360,
+      "endLine": 1371,
       "parameters": [
         "_",
         "payload"

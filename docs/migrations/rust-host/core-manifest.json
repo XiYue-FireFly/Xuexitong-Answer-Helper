@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "c8629795b3bf5032ccf08d7d4704d79a05f0f29f",
+  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -89,6 +89,7 @@
     "src/platform/types.ts",
     "src/store/appStore.ts",
     "src/ui/dockPreferences.ts",
+    "src/ui/dockScrollBridge.ts",
     "src/ui/dockState.ts",
     "src/ui/useAdaptiveDock.ts",
     "src/utils/aiRequest.ts",
@@ -127,6 +128,8 @@
     "tests/desktop-glass.test.ts",
     "tests/dock-contrast-pixels.test.ts",
     "tests/dock-contrast.test.ts",
+    "tests/dock-scroll-bridge.test.ts",
+    "tests/dock-scroll-electron.test.ts",
     "tests/dom-utils.test.ts",
     "tests/helpers/answer-dom.ts",
     "tests/helpers/answer-dynamic-fixture.ts",
@@ -195,10 +198,10 @@
     },
     {
       "path": "electron/main.ts",
-      "bytes": 76608,
-      "gitBlob": "d60e82f78bed78cdc2c1ddec8ae01c4135f1fa7d",
-      "sha256": "c70f3faf00ed715435771fcf133148d596b81e7595d809da2be281ecbd7adea7",
-      "canonicalSha256": "c70f3faf00ed715435771fcf133148d596b81e7595d809da2be281ecbd7adea7",
+      "bytes": 77632,
+      "gitBlob": "26a2e58365aa33b8a7d3e9f4fb6ac2531d0b8df0",
+      "sha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa",
+      "canonicalSha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa",
       "role": "mixed-reference"
     },
     {
@@ -412,8 +415,8 @@
     {
       "path": "scripts/freeze-core.mjs",
       "bytes": 41111,
-      "gitBlob": "9bb275382416b1eab19d37b0873af98a74cef0ed",
-      "sha256": "2f0b5390ceac26015ea94ff7542e36efe5f60b30c7f597881d9511e84d81d6ae",
+      "gitBlob": "7d65494a90503c1722bd2c1eb2807c26ae6a92fa",
+      "sha256": "a081395015f5989a8eda40215eff267d0878bf113e6ee4c15464f442d8204821",
       "canonicalSha256": "76344aebe112874174257cdef984e30746be931f072ac2ed9157c2be88c519ed",
       "role": "frozen-source"
     },
@@ -443,10 +446,10 @@
     },
     {
       "path": "src/android-webview-bridge.ts",
-      "bytes": 4633,
-      "gitBlob": "8c67c14a9d93273596ab41087235cfaf90e9c24f",
-      "sha256": "98c9e3816cb357f6f53f955ad6f35aea26fc1cba8ad064fcb8a52f0d1ecc6737",
-      "canonicalSha256": "98c9e3816cb357f6f53f955ad6f35aea26fc1cba8ad064fcb8a52f0d1ecc6737",
+      "bytes": 4784,
+      "gitBlob": "ae57a91d778f933c91372f5d36a7c46af5dc0465",
+      "sha256": "f6c362090df59341dbe6e9ef85ffc2d0c1f8b03b8d120ca177a0966eb9321ecb",
+      "canonicalSha256": "f6c362090df59341dbe6e9ef85ffc2d0c1f8b03b8d120ca177a0966eb9321ecb",
       "role": "frozen-source"
     },
     {
@@ -627,10 +630,10 @@
     },
     {
       "path": "src/desktop-rust/guestTransport.ts",
-      "bytes": 10892,
-      "gitBlob": "99bef839cd5ece8827b4f4ceaef23c0d7ee1e8ae",
-      "sha256": "7574c6557dd306596e727ec47c5583a0020ed84e9016cb9922f3da78b42ec9f1",
-      "canonicalSha256": "7574c6557dd306596e727ec47c5583a0020ed84e9016cb9922f3da78b42ec9f1",
+      "bytes": 11159,
+      "gitBlob": "5575c537b6c8dea069412c99b4532eca2d611fdf",
+      "sha256": "92eb51bfbf0590bc016e6c6a4d0365703e7ef8d54621168da7861c22add7c3fc",
+      "canonicalSha256": "92eb51bfbf0590bc016e6c6a4d0365703e7ef8d54621168da7861c22add7c3fc",
       "role": "frozen-source"
     },
     {
@@ -930,6 +933,14 @@
       "role": "frozen-source"
     },
     {
+      "path": "src/ui/dockScrollBridge.ts",
+      "bytes": 10042,
+      "gitBlob": "100ba2e4e2797e37a62f85f17c96ebcbbe233833",
+      "sha256": "7cd7e582b7b3488e2820bc7826f31cb1ddc4ae23c5c6f4f81e68faa6bd72d82e",
+      "canonicalSha256": "7cd7e582b7b3488e2820bc7826f31cb1ddc4ae23c5c6f4f81e68faa6bd72d82e",
+      "role": "frozen-source"
+    },
+    {
       "path": "src/ui/dockState.ts",
       "bytes": 6111,
       "gitBlob": "0b21e4fd6a1db4a42e0d750edafb82f60e4d251e",
@@ -939,10 +950,10 @@
     },
     {
       "path": "src/ui/useAdaptiveDock.ts",
-      "bytes": 3205,
-      "gitBlob": "059ad14f7771d81e4438871928ca553da988cca4",
-      "sha256": "4da791f72d116f86fbb1dd0ae8dc69267a3cb657467db918d545c970224b8dfe",
-      "canonicalSha256": "4da791f72d116f86fbb1dd0ae8dc69267a3cb657467db918d545c970224b8dfe",
+      "bytes": 2842,
+      "gitBlob": "0fab64c270fff0aad5b3b9d0e72873a52b381393",
+      "sha256": "c8675348c900fc4fba186ed597f90249124295657615ee11f10c6fdaaa6062a0",
+      "canonicalSha256": "c8675348c900fc4fba186ed597f90249124295657615ee11f10c6fdaaa6062a0",
       "role": "frozen-source"
     },
     {
@@ -1234,6 +1245,22 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/dock-scroll-bridge.test.ts",
+      "bytes": 8637,
+      "gitBlob": "0941a9be1313b225ea97c1abd8c1b852876a0906",
+      "sha256": "3eeab09cecb35fb63958c9e6507b4fb0b8188b6c24e07648d7193dbf719c6ec7",
+      "canonicalSha256": "3eeab09cecb35fb63958c9e6507b4fb0b8188b6c24e07648d7193dbf719c6ec7",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/dock-scroll-electron.test.ts",
+      "bytes": 9235,
+      "gitBlob": "6697bb561729ab8e42b7056205f90774c0fb54b8",
+      "sha256": "1f0f5e0a785b40b15c172444f134490a09def2c68c44d69ab859cf9e83740e6f",
+      "canonicalSha256": "1f0f5e0a785b40b15c172444f134490a09def2c68c44d69ab859cf9e83740e6f",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/dom-utils.test.ts",
       "bytes": 1681,
       "gitBlob": "6de74905f5acbcdcccd3ea66ccfa5ef71a3b262e",
@@ -1455,6 +1482,11 @@
       "from": "build/rust-host-compat-plugin.ts",
       "specifier": "../scripts/freeze-core.mjs",
       "to": "scripts/freeze-core.mjs"
+    },
+    {
+      "from": "electron/main.ts",
+      "specifier": "../src/ui/dockScrollBridge",
+      "to": "src/ui/dockScrollBridge.ts"
     },
     {
       "from": "electron/main.ts",
@@ -1927,6 +1959,11 @@
       "to": "electron/preload-webview/question-extractor.ts"
     },
     {
+      "from": "src/android-webview-bridge.ts",
+      "specifier": "./ui/dockScrollBridge",
+      "to": "src/ui/dockScrollBridge.ts"
+    },
+    {
       "from": "src/answerActivity/AnswerActivityLayer.tsx",
       "specifier": "../store/appStore",
       "to": "src/store/appStore.ts"
@@ -2165,6 +2202,11 @@
       "from": "src/desktop-rust/bootstrap.ts",
       "specifier": "./migrationUI",
       "to": "src/desktop-rust/migrationUI.ts"
+    },
+    {
+      "from": "src/desktop-rust/guestTransport.ts",
+      "specifier": "../ui/dockScrollBridge",
+      "to": "src/ui/dockScrollBridge.ts"
     },
     {
       "from": "src/desktop-rust/hostPolicies.ts",
@@ -2445,6 +2487,11 @@
       "from": "src/ui/useAdaptiveDock.ts",
       "specifier": "../platform/nativeWebViewPlugin",
       "to": "src/platform/nativeWebViewPlugin.ts"
+    },
+    {
+      "from": "src/ui/useAdaptiveDock.ts",
+      "specifier": "./dockScrollBridge",
+      "to": "src/ui/dockScrollBridge.ts"
     },
     {
       "from": "src/ui/useAdaptiveDock.ts",
@@ -2832,6 +2879,16 @@
       "to": "src/mobile/useDockGlass.ts"
     },
     {
+      "from": "tests/dock-scroll-bridge.test.ts",
+      "specifier": "../src/ui/dockScrollBridge",
+      "to": "src/ui/dockScrollBridge.ts"
+    },
+    {
+      "from": "tests/dock-scroll-bridge.test.ts",
+      "specifier": "../src/ui/dockState",
+      "to": "src/ui/dockState.ts"
+    },
+    {
       "from": "tests/dom-utils.test.ts",
       "specifier": "../electron/preload-webview/dom-utils",
       "to": "electron/preload-webview/dom-utils.ts"
@@ -3147,7 +3204,7 @@
       "output": "dist-rust-policies/policies.ts",
       "generator": "scripts/build-rust-host-policies-net.mjs",
       "input": "electron/main.ts",
-      "inputSha256": "c70f3faf00ed715435771fcf133148d596b81e7595d809da2be281ecbd7adea7"
+      "inputSha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa"
     }
   ]
 }
