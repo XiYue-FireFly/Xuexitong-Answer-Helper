@@ -1,69 +1,57 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "175b6f27b7500fa512a8876cdcd6a1227b63fed4",
-  "baselineParent": "16d1286a54624f9f02c7dfb8466a59db4df53309",
+  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
+  "baselineParent": "e8064e2ae27106fea4c8aff8c1a4d4ce886bc91c",
   "applicationVersion": "1.5.1",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 175b6f27b7500fa512a8876cdcd6a1227b63fed4. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 3b23da91dd429b7cbaf444b39faed8b5decfc340. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
-      "status": "A",
-      "path": "scripts/check-dock-contrast.mjs",
-      "sha256": "831277b151dd75345bbfd8d5014886bf1eb67719265e745276c924b73573aa50",
-      "bytes": 15478
-    },
-    {
-      "status": "A",
-      "path": "scripts/check-electron-dock-contrast.mjs",
-      "sha256": "186b0add32b3d00c10a3a6951d1f3aeae8858a37f711f0c5644586bc2f039416",
-      "bytes": 13339
+      "status": "M",
+      "path": "electron/preload-webview/answer-applier.ts",
+      "sha256": "bf5c7ec3f18e5a7b8a02d5e8c26986c525c3a9ede78d63408895ac184cd39995",
+      "bytes": 55828
     },
     {
       "status": "M",
-      "path": "src/desktop/liquidGlassRuntime.ts",
-      "sha256": "210c33824f129c3058c5d6e44521d65c249dd2bbf58d0542b2196c7d3411a4d0",
-      "bytes": 14321
+      "path": "electron/preload-webview/dom-utils.ts",
+      "sha256": "5fc5211e2cd68e388c5135dd9e97562c840807eeeb620fd997c016e3ac3780f5",
+      "bytes": 8583
     },
     {
       "status": "M",
-      "path": "src/desktop/liquidGlassTheme.css",
-      "sha256": "3fa13da3122ba73c19efebcc6d1822bece2b8861b9ee5e52640f29a4cd7c3ecc",
-      "bytes": 67550
+      "path": "electron/preload-webview/interaction.ts",
+      "sha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
+      "bytes": 1546
+    },
+    {
+      "status": "M",
+      "path": "src/webAI/WebAIController.ts",
+      "sha256": "6cf198f8df775f0c279f1abc4a1ba65f8e1a837dde1998dd12a94acae159ddc0",
+      "bytes": 42999
+    },
+    {
+      "status": "M",
+      "path": "src/webAI/protocol.ts",
+      "sha256": "df1b27acc48037b8f2104dedac1ee4113faa9e5bf7d56c0d10194ab5898db44e",
+      "bytes": 21548
     },
     {
       "status": "A",
-      "path": "src/mobile/dockContrast.ts",
-      "sha256": "50ccb3610ed8e8c8adf3b3c703a370d7e9bf9a58508e9bd705e4ba7bc9e8ae1d",
-      "bytes": 2684
-    },
-    {
-      "status": "M",
-      "path": "src/mobile/glassRenderer.ts",
-      "sha256": "71f54a1732beda1b4ff958b5990e8114d52f64b109082223d17dd3856503db2b",
-      "bytes": 12146
-    },
-    {
-      "status": "M",
-      "path": "src/mobile/useDockGlass.ts",
-      "sha256": "4d6cae9ecf3ce6a83a5d3b3db2575ea351ead52a0cd750dbfb71925e9e3ace43",
-      "bytes": 18727
+      "path": "tests/answer-activation-policy.test.ts",
+      "sha256": "3ef4703f1b4ba8787dd06433d58723f5617dd0cd89086e66cea817ea4913ac44",
+      "bytes": 2574
     },
     {
       "status": "A",
-      "path": "tests/dock-contrast-pixels.test.ts",
-      "sha256": "d909707ba58f933ed133426871a5cbfa71a126047240585a41ca3d563e35a4a0",
-      "bytes": 1054
+      "path": "tests/answer-form-safety.test.ts",
+      "sha256": "9ba4da6b766dbcc5b4cd7a13819b8771cb610e74460f31ea3904c0fb0b7ccd52",
+      "bytes": 8486
     },
     {
       "status": "A",
-      "path": "tests/dock-contrast.test.ts",
-      "sha256": "5a88ddd4ea241e2b43c2c2b1d60d6fdb5cf4129f85c5006cad916b3e182ac55d",
-      "bytes": 2153
-    },
-    {
-      "status": "M",
-      "path": "tests/liquid-glass-theme.test.ts",
-      "sha256": "90addfd3b10515c364184071cd1b2d89ddba6a34b1018acac05636f73764a462",
-      "bytes": 30107
+      "path": "tests/answer-safety.test.ts",
+      "sha256": "c990087b7434e19254d15201e47b9f9098b060d925bddbb5192afc0dcae68758",
+      "bytes": 3478
     }
   ],
   "buildInputs": [
@@ -156,8 +144,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "3769c4257fa0fc37a7a6669506ac38a39bb953900b5d11c5e4e32d9c37be9592",
-    "symbolBoundary": "b52ac6d68d10e46f0761d82a71c06a12e69f6f982018f6503073ba14ef2967c6",
-    "apiContract": "e9637417bebbd65ac5d4b6cfa9400f50a8365441091822f8095aec1bce03170f"
+    "coreManifest": "f56266b42e2a08b8459e1422b5088efd9e3a69c9127179a77b9d71b372ddf0d4",
+    "symbolBoundary": "d50c6c33cf24de57eb3de3b04803a9307dcaebc300700523354a07c5671bc1f6",
+    "apiContract": "841c90a3c17b66df2653fc8c1139e3a4c7329bbcc3925b62426b153534a4d91a"
   }
 }

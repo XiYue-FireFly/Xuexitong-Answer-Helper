@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "175b6f27b7500fa512a8876cdcd6a1227b63fed4",
+  "baselineCommit": "3b23da91dd429b7cbaf444b39faed8b5decfc340",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -107,9 +107,12 @@
     "src/webAI/web-ai.css",
     "tests/adaptive-dock.test.ts",
     "tests/android-browser.test.ts",
+    "tests/answer-activation-policy.test.ts",
     "tests/answer-activity.test.ts",
     "tests/answer-applier.test.ts",
+    "tests/answer-form-safety.test.ts",
     "tests/answer-matcher.test.ts",
+    "tests/answer-safety.test.ts",
     "tests/appstore.test.ts",
     "tests/contracts/core-freeze.test.ts",
     "tests/contracts/guest-bridge.test.ts",
@@ -206,10 +209,10 @@
     },
     {
       "path": "electron/preload-webview/answer-applier.ts",
-      "bytes": 52392,
-      "gitBlob": "bc80f4017021beaab05294304781a6b104549ce6",
-      "sha256": "1d81855df3f9fb158afaeee987fbba5d98d79c448abc5c684e45411c1ee19b9a",
-      "canonicalSha256": "1d81855df3f9fb158afaeee987fbba5d98d79c448abc5c684e45411c1ee19b9a",
+      "bytes": 55828,
+      "gitBlob": "b41d9587b9b902fa1d50243879374c504d4bb538",
+      "sha256": "bf5c7ec3f18e5a7b8a02d5e8c26986c525c3a9ede78d63408895ac184cd39995",
+      "canonicalSha256": "bf5c7ec3f18e5a7b8a02d5e8c26986c525c3a9ede78d63408895ac184cd39995",
       "role": "frozen-source"
     },
     {
@@ -246,10 +249,10 @@
     },
     {
       "path": "electron/preload-webview/dom-utils.ts",
-      "bytes": 8510,
-      "gitBlob": "54b297807cac2cb753f4e828934e9bb32e25ec7e",
-      "sha256": "79417ebe6bdf3620d7f199285fa5a0b32953a53ab2c6d7d274e73f8f908a57d9",
-      "canonicalSha256": "79417ebe6bdf3620d7f199285fa5a0b32953a53ab2c6d7d274e73f8f908a57d9",
+      "bytes": 8583,
+      "gitBlob": "1781cd8f02e7bf40c4bf95cc58a43775fdabfd76",
+      "sha256": "5fc5211e2cd68e388c5135dd9e97562c840807eeeb620fd997c016e3ac3780f5",
+      "canonicalSha256": "5fc5211e2cd68e388c5135dd9e97562c840807eeeb620fd997c016e3ac3780f5",
       "role": "frozen-source"
     },
     {
@@ -270,10 +273,10 @@
     },
     {
       "path": "electron/preload-webview/interaction.ts",
-      "bytes": 1553,
-      "gitBlob": "49f172339dc8322a2fb6575e323bb5689e0f013e",
-      "sha256": "ab7582c043dd48e2530b9a4b2cf7884f8f2294c6a5871f567c9b70761ce45142",
-      "canonicalSha256": "ab7582c043dd48e2530b9a4b2cf7884f8f2294c6a5871f567c9b70761ce45142",
+      "bytes": 1546,
+      "gitBlob": "2302ee670fd05be725167e96b78c8bb69a582e98",
+      "sha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
+      "canonicalSha256": "3f0accad03890f71d6496a6b73c64b8120bb5144965f13cd886774985f30c737",
       "role": "frozen-source"
     },
     {
@@ -407,8 +410,8 @@
     {
       "path": "scripts/freeze-core.mjs",
       "bytes": 41111,
-      "gitBlob": "f29d697782f6209fa9c72691aa88fde243a2e9f5",
-      "sha256": "5887be624b8c1c92cc37bd7003fe05ef543380a82fbd347d0d1c3e5e3bfcb28b",
+      "gitBlob": "6f35c94d79bfc3caf58965464fe1e03e61574d38",
+      "sha256": "9aabdf0402f774eb71d5205aee2e3f81fe5c4058167c9f760594abaf3ce408c6",
       "canonicalSha256": "76344aebe112874174257cdef984e30746be931f072ac2ed9157c2be88c519ed",
       "role": "frozen-source"
     },
@@ -950,10 +953,10 @@
     },
     {
       "path": "src/webAI/WebAIController.ts",
-      "bytes": 42739,
-      "gitBlob": "1d8fdf788d40deb1609c77dbf5bc457a0d0ebfc3",
-      "sha256": "da25ffd0dd3dadcf789a08cb70701cf315ef7af9d890446a802198a8b20ee1aa",
-      "canonicalSha256": "da25ffd0dd3dadcf789a08cb70701cf315ef7af9d890446a802198a8b20ee1aa",
+      "bytes": 42999,
+      "gitBlob": "8e6d3db937a3e9bfe9f7f76a731787d02b2fcbd0",
+      "sha256": "6cf198f8df775f0c279f1abc4a1ba65f8e1a837dde1998dd12a94acae159ddc0",
+      "canonicalSha256": "6cf198f8df775f0c279f1abc4a1ba65f8e1a837dde1998dd12a94acae159ddc0",
       "role": "frozen-source"
     },
     {
@@ -1006,10 +1009,10 @@
     },
     {
       "path": "src/webAI/protocol.ts",
-      "bytes": 21243,
-      "gitBlob": "ce5f497ba3b9322e6a73d1b3509e99989a56d3cc",
-      "sha256": "0de0cb863c131f98a028bb6c4c99a46f8f498e38d9366f324194a27d722c495a",
-      "canonicalSha256": "0de0cb863c131f98a028bb6c4c99a46f8f498e38d9366f324194a27d722c495a",
+      "bytes": 21548,
+      "gitBlob": "697e52b01fea4138b5f347c8affe9a6223ba6bcc",
+      "sha256": "df1b27acc48037b8f2104dedac1ee4113faa9e5bf7d56c0d10194ab5898db44e",
+      "canonicalSha256": "df1b27acc48037b8f2104dedac1ee4113faa9e5bf7d56c0d10194ab5898db44e",
       "role": "frozen-source"
     },
     {
@@ -1069,6 +1072,14 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/answer-activation-policy.test.ts",
+      "bytes": 2574,
+      "gitBlob": "a9c7b1015a2b2b86a6eaaac9a0286f42fb332343",
+      "sha256": "3ef4703f1b4ba8787dd06433d58723f5617dd0cd89086e66cea817ea4913ac44",
+      "canonicalSha256": "3ef4703f1b4ba8787dd06433d58723f5617dd0cd89086e66cea817ea4913ac44",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/answer-activity.test.ts",
       "bytes": 7360,
       "gitBlob": "e33f22507d29f6ed0cd8fa66de0470e1fbc8b97f",
@@ -1085,11 +1096,27 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/answer-form-safety.test.ts",
+      "bytes": 8486,
+      "gitBlob": "b894ec73280877e087d33018a63fa60bca3a9745",
+      "sha256": "9ba4da6b766dbcc5b4cd7a13819b8771cb610e74460f31ea3904c0fb0b7ccd52",
+      "canonicalSha256": "9ba4da6b766dbcc5b4cd7a13819b8771cb610e74460f31ea3904c0fb0b7ccd52",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/answer-matcher.test.ts",
       "bytes": 3117,
       "gitBlob": "268483ae2dff23e8f15bffb58b9c5f118c6a16c0",
       "sha256": "f1069d53715a45ce2384ccdbc997cfdd1b96f1d5f249141fa55a4428882935d3",
       "canonicalSha256": "f1069d53715a45ce2384ccdbc997cfdd1b96f1d5f249141fa55a4428882935d3",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/answer-safety.test.ts",
+      "bytes": 3478,
+      "gitBlob": "9a3924294901f96f122040c043d31cf623b77ff9",
+      "sha256": "c990087b7434e19254d15201e47b9f9098b060d925bddbb5192afc0dcae68758",
+      "canonicalSha256": "c990087b7434e19254d15201e47b9f9098b060d925bddbb5192afc0dcae68758",
       "role": "existing-regression"
     },
     {
@@ -2617,6 +2644,16 @@
       "to": "src/store/appStore.ts"
     },
     {
+      "from": "tests/answer-activation-policy.test.ts",
+      "specifier": "../electron/preload-webview/answer-applier",
+      "to": "electron/preload-webview/answer-applier.ts"
+    },
+    {
+      "from": "tests/answer-activation-policy.test.ts",
+      "specifier": "./helpers/answer-dom",
+      "to": "tests/helpers/answer-dom.ts"
+    },
+    {
       "from": "tests/answer-activity.test.ts",
       "specifier": "../src/answerActivity/activityStore",
       "to": "src/answerActivity/activityStore.ts"
@@ -2645,6 +2682,21 @@
       "from": "tests/answer-matcher.test.ts",
       "specifier": "../electron/preload-webview/answer-matcher",
       "to": "electron/preload-webview/answer-matcher.ts"
+    },
+    {
+      "from": "tests/answer-safety.test.ts",
+      "specifier": "../src/store/appStore",
+      "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "tests/answer-safety.test.ts",
+      "specifier": "../src/webAI/WebAIController",
+      "to": "src/webAI/WebAIController.ts"
+    },
+    {
+      "from": "tests/answer-safety.test.ts",
+      "specifier": "../src/webAI/protocol",
+      "to": "src/webAI/protocol.ts"
     },
     {
       "from": "tests/appstore.test.ts",
