@@ -2,12 +2,14 @@
 import { extractQuestions } from '../electron/preload-webview/question-extractor';
 import { applyAnswerV2 } from '../electron/preload-webview/answer-applier';
 import { clickNextExamQuestion } from '../electron/preload-webview/exam-flow';
+import { installDockScrollChildBridge } from './ui/dockScrollBridge';
 
 const STATE_KEY = '__studyPilotAndroidBridge';
 type FrameRequest = { kind: 'extract' | 'apply' | 'next'; payload?: any; path?: number[]; depth?: number };
 
 if (!(window as any)[STATE_KEY]) {
   (window as any)[STATE_KEY] = true;
+  if (window.top && window.top !== window) installDockScrollChildBridge(window);
   const pending = new Map<string, { source: Window; complete: (value: any) => void }>();
   const frameCall = (target: Window, request: FrameRequest): Promise<any> => new Promise(resolve => {
     const id = 'frame_' + Date.now() + '_' + Math.random();

@@ -1,3 +1,5 @@
+import { installDockScrollChildBridge } from '../ui/dockScrollBridge';
+
 /** Transport only: the frozen Electron preload owns all page/business behavior. */
 export const GUEST_PROTOCOL = 'studypilot-rust-page-v1';
 export const GUEST_REQUEST_CHANNELS = [
@@ -222,6 +224,11 @@ export function createWebView2GuestTransport(configuration: NativeBridgeConfig, 
   Object.defineProperty(scope, configuration.dispatchHook, {
     value: transport.dispatch, writable: false, configurable: false, enumerable: false,
   });
-  scope.addEventListener('pagehide', transport.dispose, { once: true });
-  return transport;
+  const stopDockScroll = scope.top && scope.top !== scope ? installDockScrollChildBridge(scope) : undefined;
+  const dispose = () => {
+    stopDockScroll?.();
+    transport.dispose();
+  };
+  scope.addEventListener('pagehide', dispose, { once: true });
+  return { ...transport, dispose };
 }

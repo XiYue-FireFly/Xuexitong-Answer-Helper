@@ -40,6 +40,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Rust contract assets
+        shell: pwsh
+        run: |
+          node scripts/build-rust-host-policies.mjs &&
+          node scripts/build-rust-host-policies-net.mjs &&
+          node scripts/build-rust-navigation-policy.mjs &&
+          node scripts/build-rust-media-policy.mjs &&
+          node scripts/build-rust-page-bridge.mjs
+
       - name: Run tests
         run: npm test -- --maxWorkers=1
 
@@ -55,7 +64,7 @@ jobs:
           name: ${{ env.RELEASE_TAG }}
           allowUpdates: true
           replacesArtifacts: true
-          makeLatest: true
+          makeLatest: false
           artifactErrorsFailBuild: true
           artifacts: release/windows/${{ env.RELEASE_TAG }}/Xuexitong-Answer-Helper-*-win-x64-setup.exe,release/windows/${{ env.RELEASE_TAG }}/SHA256SUMS.txt
           bodyFile: docs/releases/${{ env.RELEASE_TAG }}.md

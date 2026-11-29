@@ -1,51 +1,54 @@
-import { useEffect, useReducer, useRef } from 'react';
+﻿import { useEffect, useReducer, useRef } from 'react';
 import { NativeWebView } from '../platform/nativeWebViewPlugin';
 import { dockReducer, initialDockState } from './dockState';
+import { consumeDockScrollSnapshot, dockScrollSnapshotScript } from './dockScrollBridge';
 
-// Read-only UI telemetry. Capture-phase scroll also covers nested page scrollers.
-function readPageScroll() {
-  const page = window as any;
-  if (!page.__studyPilotDockScroll) {
-    const state = { y: window.scrollY || 0, delta: 0, sequence: 0 };
-    page.__studyPilotDockScroll = state;
-    document.addEventListener('scroll', event => {
-      const target = event.target;
-      if (target instanceof Element && (target.clientHeight < 120 || target.scrollHeight <= target.clientHeight)) return;
-      const y = target instanceof Element ? target.scrollTop : window.scrollY || document.documentElement.scrollTop;
-      const previous = (page.__studyPilotDockScrollTarget === target) ? state.y : 0;
-      page.__studyPilotDockScrollTarget = target;
-      state.delta = y - previous; state.y = Math.max(0, y); state.sequence++;
-    }, { capture: true, passive: true });
-  }
-  return page.__studyPilotDockScroll;
-}
-const scrollScript = `(${readPageScroll.toString()})()`;
+type ScrollCursor = ReturnType<typeof consumeDockScrollSnapshot>['cursor'];
+type Guest = HTMLElement & { executeJavaScript?: (script: string) => Promise<unknown> };
+const activeGuest = () => document.querySelector<Guest>('webview[data-active-browser="true"]');
+
 export function useAdaptiveDock(mobile: boolean, running: boolean, panelOpen: boolean, enabled: boolean, onStart: () => void) {
   const [state, dispatch] = useReducer(dockReducer, initialDockState);
-  const latest = useRef({ panelOpen, onStart, running }); latest.current = { panelOpen, onStart, running };
+  const latest = useRef({ panelOpen, onStart, running });
+  const cursor = useRef<ScrollCursor>();
+  if ((panelOpen || running) && cursor.current) cursor.current.blocked = true;
+  latest.current = { panelOpen, onStart, running };
+
   useEffect(() => {
     dispatch({ type: 'running', value: running });
     if (running) latest.current.onStart();
   }, [running]);
+
   useEffect(() => {
-    if (!enabled) { if (!latest.current.running) dispatch({ type: 'expand' }); return; }
-    let disposed = false, timer: ReturnType<typeof setTimeout>;
-    let previousSource: unknown, previousSequence = -1, previousY = 0;
+    if (!enabled) {
+      if (!latest.current.running) dispatch({ type: 'expand' });
+      return;
+    }
+    cursor.current = undefined;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
-      if (!document.hidden && !latest.current.panelOpen) {
-        try {
-          const guest = document.querySelector('webview[data-active-browser="true"]') as any;
-          const source = mobile ? (await NativeWebView.listTabs()).activeTabId : guest;
-          const result = mobile ? (await NativeWebView.executeScript(scrollScript, source as string)).result : await guest?.executeJavaScript(scrollScript);
-          const value = typeof result === 'string' ? JSON.parse(result) : result;
-          if (!disposed && value && Number.isFinite(value.y) && (value.sequence !== previousSequence || source !== previousSource)) {
-            if (source !== previousSource) { previousSource = source; previousY = value?.y || 0; }
-            if (value && Number.isFinite(value.y)) {
-              dispatch({ type: 'scroll', y: value.y, delta: value.y - previousY, panelOpen: latest.current.panelOpen });
-              previousY = value.y; previousSequence = value.sequence;
+      try {
+        if (!document.hidden) {
+          const source = mobile ? (await NativeWebView.listTabs()).activeTabId : activeGuest();
+          const result = typeof source === 'string'
+            ? (await NativeWebView.executeScript(dockScrollSnapshotScript, source)).result
+            : await source?.executeJavaScript?.(dockScrollSnapshotScript);
+          const snapshot = typeof result === 'string' ? JSON.parse(result) : result;
+          if (!disposed && (mobile || source === activeGuest()) && snapshot
+            && Number.isSafeInteger(snapshot.lastSeq) && typeof snapshot.docToken === 'string'
+            && Array.isArray(snapshot.events)) {
+            const blocked = latest.current.panelOpen || latest.current.running;
+            const consumed = consumeDockScrollSnapshot(cursor.current, snapshot, source, blocked);
+            cursor.current = consumed.cursor;
+            if (consumed.reset && !blocked) dispatch({ type: 'expand' });
+            for (const event of consumed.events) {
+              dispatch({ type: 'scroll', y: event.y, delta: event.delta, panelOpen: false });
             }
           }
-        } catch { /* Navigation replaces documents; resume on the next UI sample. */ }
+        }
+      } catch {
+        // A guest can detach or replace its document during a sample.
       }
       if (!disposed) timer = setTimeout(poll, 160);
     };

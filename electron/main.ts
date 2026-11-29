@@ -6,6 +6,7 @@ import * as http from 'http';
 import * as https from 'https';
 import { pathToFileURL } from 'url';
 import { registerWebAITaskResources } from './web-ai-task-resources';
+import { dockScrollChildScript } from '../src/ui/dockScrollBridge';
 import {
   getErrorLogPath,
   installProcessErrorLogging,
@@ -736,6 +737,26 @@ async function injectAllFrameClickBridges(contents: any, reason: string) {
       .map((frame: any) => injectFrameClickBridge(frame, reason)));
   } catch (error) {
     writeUnknownError('webview:frame-bridge-inject-all-failed', error, { reason }, 'warn');
+  }
+}
+
+function frameScrollBridgeSource() {
+  return dockScrollChildScript;
+}
+
+async function injectFrameScrollBridge(frame: Electron.WebFrameMain | undefined) {
+  try {
+    if (frame?.parent) await frame.executeJavaScript(frameScrollBridgeSource(), false);
+  } catch {
+    // A frame may be replaced between navigation and execution.
+  }
+}
+
+async function injectAllFrameScrollBridges(contents: Electron.WebContents) {
+  try {
+    await Promise.all(contents.mainFrame.framesInSubtree.map(injectFrameScrollBridge));
+  } catch {
+    // A guest can detach before the subtree is read.
   }
 }
 
@@ -1677,14 +1698,21 @@ app.whenReady().then(() => {
         });
         if (isMainFrame) {
           void injectAllFrameClickBridges(contents, 'main-frame-navigate');
+          void injectAllFrameScrollBridges(contents);
         } else {
           const frame = webFrameMain.fromId(frameProcessId, frameRoutingId);
           void injectFrameClickBridge(frame, 'did-frame-navigate');
+          void injectFrameScrollBridge(frame);
         }
+      });
+
+      contents.on('did-frame-finish-load', (_event, isMainFrame, frameProcessId, frameRoutingId) => {
+        if (!isMainFrame) void injectFrameScrollBridge(webFrameMain.fromId(frameProcessId, frameRoutingId));
       });
 
       contents.on('did-finish-load', () => {
         void injectAllFrameClickBridges(contents, 'did-finish-load');
+        void injectAllFrameScrollBridges(contents);
         // Login cookies and IndexedDB are often updated just after navigation settles.
         scheduleWebviewStorageFlush('webview:did-finish-load');
       });

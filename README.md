@@ -4,14 +4,14 @@ WISP 是 Windows 与 Android 学习辅助应用。WISP RS 使用 Rust、Tauri �
 
 ## 下载
 
-本轮发布版本为 WISP RS 0.2.1、Windows Electron 1.5.2 与 Android 1.4.2。各轨道的安装包与校验值见对应发布页：
+本轮发布版本为 WISP RS 0.2.2、Windows Electron 1.5.3 与 Android 1.4.3。各轨道的安装包与校验值见对应发布页。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| [Windows Rust 0.2.1](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.1) | `WISP-RS-0.2.1-windows-x64-setup.exe` | 常规预览包；复用系统 WebView2，缺少时联网安装 |
-| [Windows Rust 0.2.1 离线](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.1) | `WISP-RS-0.2.1-windows-x64-offline-setup.exe` | 内置完整 WebView2 运行时；以发布页实际附件为准 |
-| [Windows Electron 1.5.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/v1.5.2) | `Xuexitong-Answer-Helper-v1.5.2-win-x64-setup.exe` | WISP，液态玻璃、Dock 自定义位置与网页 AI 优化 |
-| [Android 1.4.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/android-v1.4.2) | `Xuexitong-Answer-Helper-android-v1.4.2.apk` | WISP，versionCode 7，debug 测试签名 |
+| [Windows Rust 0.2.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.2) | `WISP-RS-0.2.2-windows-x64-setup.exe` | 常规预览包，复用系统 WebView2，缺少时联网安装 |
+| [Windows Rust 0.2.2 离线](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.2) | `WISP-RS-0.2.2-windows-x64-offline-setup.exe` | 内置完整 WebView2 运行时 |
+| [Windows Electron 1.5.3](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/v1.5.3) | `Xuexitong-Answer-Helper-v1.5.3-win-x64-setup.exe` | WISP，修复内嵌网页下滑时 Dock 不收缩 |
+| [Android 1.4.3](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/android-v1.4.3) | `Xuexitong-Answer-Helper-android-v1.4.3.apk` | WISP，versionCode 8，Debug 测试签名 |
 
 所有下载文件均附 SHA-256 校验值。Rust 版是独立预览，保留原 Electron 安装与数据；正式稳定版仍可在 [Releases](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases) 选择。Rust 版需要 Windows x64 与 WebView2 140.0.3485.0 或更新版本，预览的正式更新通道尚未启用。
 
@@ -37,7 +37,12 @@ Rust 设置中的“从 Electron 导入数据”接受完整迁移包：选择�
 
 ```powershell
 npm ci
-npm test -- --maxWorkers=2
+node scripts/build-rust-host-policies.mjs
+node scripts/build-rust-host-policies-net.mjs
+node scripts/build-rust-navigation-policy.mjs
+node scripts/build-rust-media-policy.mjs
+node scripts/build-rust-page-bridge.mjs
+npm test -- --maxWorkers=1
 ```
 
 ### Windows Rust
@@ -52,7 +57,7 @@ npm test -- --maxWorkers=2
 ./scripts/build-rust-installer.ps1 -RuntimeMode Both
 ```
 
-输出位于 `release/rust/windows-preview/0.2.1/`。核心校验与 API 契约 JSON 是构建输入，不能删除；计划、进度、截图验收和临时诊断不随源码提交。
+输出位于 `release/rust/windows-preview/0.2.2/`。核心校验与 API 契约 JSON 是构建输入，不能删除；计划、进度、截图验收和临时诊断不随源码提交。
 
 ### Windows Electron
 
