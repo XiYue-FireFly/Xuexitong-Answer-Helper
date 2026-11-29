@@ -4,6 +4,8 @@ import { composerTextMatches } from '../src/webAI/composerText';
 
 // Minimal DOM fixtures for the read-only inspector, including its serialized form.
 class ElementFixture {
+  get complete() { return this.attributes['data-image-pending'] !== 'true'; }
+  get naturalWidth() { return this.complete ? 100 : 0; }
   children: ElementFixture[] = [];
   parentElement: ElementFixture | null = null;
   focused = false;

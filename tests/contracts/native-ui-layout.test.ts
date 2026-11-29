@@ -38,6 +38,16 @@ function fixture(options:{pending?:boolean}={}){
 }
 
 describe('native UI layout follows rendered geometry',()=>{
+  it('reports same-size collapsed capsule movement and blocking without relaying unchanged geometry', async () => {
+    const state = fixture(); state.rect.width = 62; state.rect.height = 62;
+    await state.frame();
+    for (const [x, y] of [[14, 104], [900, 400], [100, 700]]) {
+      state.rect.x = x; state.rect.y = y; state.mutate(); await state.frame();
+      expect(state.deliveries.at(-1)!.payload.regions[0]).toMatchObject({ x, y, width: 62, height: 62 });
+    }
+    const count = state.deliveries.length; state.mutate(); await state.frame(); expect(state.deliveries).toHaveLength(count);
+    state.block(true); await state.frame(); expect(state.deliveries.at(-1)!.payload.blocked).toBe(true);
+  });
   it('sends the real capsule radius and percentage elliptical corners',async()=>{
     const state=fixture();await state.frame();
     expect(state.deliveries[0].payload.documentGeneration).toBe(17);

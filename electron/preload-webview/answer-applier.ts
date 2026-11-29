@@ -9,9 +9,7 @@ import { QUESTION_EDITOR_CHROME_SELECTOR } from './question-reference';
 import { extractOptionTargets, nearestClickableOption, optionTargetFromElement, readQuestionTypeHint } from './question-extractor';
 
 function fallbackAnswerTargets(payload: AnswerApplyPayload): QuestionOptionTarget[] {
-  const root = payload.question?.selector
-    ? (document.querySelector(payload.question.selector) as HTMLElement | null) || document.body
-    : document.body;
+  const root = questionRootForPayload(payload);
   const targets = extractOptionTargets(root);
   if (targets.length > 0) return targets;
 
@@ -24,9 +22,10 @@ function fallbackAnswerTargets(payload: AnswerApplyPayload): QuestionOptionTarge
 function questionRootForPayload(payload: AnswerApplyPayload) {
   if (payload.question?.selector) {
     const root = document.querySelector(payload.question.selector) as HTMLElement | null;
-    if (root) return root;
+    if (root && root !== document.body && document.querySelectorAll(payload.question.selector).length === 1) return root;
   }
-  return document.body;
+  // A stale/missing question selector must never broaden a write to the page.
+  throw new Error('本题定位已失效，请重新抓取题目。');
 }
 
 function qidForPayload(payload: AnswerApplyPayload) {
@@ -64,7 +63,7 @@ function qidForPayload(payload: AnswerApplyPayload) {
 
 function optionTargetByLabel(payload: AnswerApplyPayload, label: string): QuestionOptionTarget | null {
   const savedTarget = (payload.question?.optionTargets || [])
-    .find((target) => target.label.toUpperCase() === label.toUpperCase());
+    .find((target) => target.label.normalize('NFKC').toUpperCase() === label.toUpperCase());
   if (savedTarget) return savedTarget;
 
   const root = questionRootForPayload(payload);
@@ -202,13 +201,13 @@ function isMultipleChoicePayload(payload: AnswerApplyPayload) {
 
 function normalizeChoiceLabels(labels: string[], allowMultiple: boolean) {
   const unique = Array.from(new Set(labels
-    .map((label) => String(label || '').trim().toUpperCase())
-    .filter((label) => /^[A-H]$/.test(label))));
-  return allowMultiple ? unique : unique.slice(0, 1);
+    .map((label) => String(label || '').normalize('NFKC').trim().toUpperCase())
+    .filter((label) => /^[A-Z]$/.test(label))));
+  return unique;
 }
 
 function labelsFromAnswerText(text: string, allowMultiple: boolean) {
-  const value = String(text || '').trim();
+  const value = String(text || '').normalize('NFKC').trim();
   const labels: string[] = [];
   // “紧凑字母串即答案标签”需要同时满足：
   // 1. 剥离“答案：”前缀后的原文本即全大写（AI 答“AC”是大写；“decade/facade/be”等英文单词通常小写或首字母大写，排除）；
@@ -217,14 +216,14 @@ function labelsFromAnswerText(text: string, allowMultiple: boolean) {
   const compactRaw = value
     .replace(/^\s*(?:答案|参考答案|正确答案|选项|选择)\s*[:：]?\s*/i, '')
     .replace(/\s+/g, '');
-  const compact = /^[A-H]{1,8}$/.test(compactRaw) && (compactRaw.length === 1 || allowMultiple)
+  const compact = /^[A-Z]{1,26}$/.test(compactRaw) && (compactRaw.length === 1 || allowMultiple)
     ? compactRaw
     : '';
   if (compact) {
     labels.push(...compact.split(''));
   } else {
     // 零宽断言边界：消费型边界会让“A、C”只提取到 A（分隔符被上一个匹配吃掉）
-    labels.push(...Array.from(value.matchAll(/(?:(?<=答案)|(?<=选项)|(?<=选择)|(?<![A-Za-z]))([A-H])(?![A-Za-z])/gi))
+    labels.push(...Array.from(value.matchAll(/(?:(?<=答案)|(?<=选项)|(?<=选择)|(?<![A-Za-z]))([A-Z])(?![A-Za-z])/gi))
       .map((match) => match[1]));
   }
   return normalizeChoiceLabels(labels, allowMultiple);
@@ -280,7 +279,7 @@ function pickAnswerTargets(payload: AnswerApplyPayload) {
       .filter(Boolean) as QuestionOptionTarget[];
   }
   if (selected.length === 0) {
-    selected = targets.filter((target) => labelSet.has(target.label.toUpperCase()));
+    selected = targets.filter((target) => labelSet.has(target.label.normalize('NFKC').toUpperCase()));
   }
   if (selected.length === 0 && labelSet.size > 0 && targets.length > 0) {
     selected = Array.from(labelSet)
@@ -317,7 +316,7 @@ function shouldRewritePageSelection(payload: AnswerApplyPayload, targets: Questi
   if (!targets.some((target) => target.selector || target.inputSelector || target.clickSelector)) return true;
   const requestedLabels = labelsFromPayload(payload);
   if (requestedLabels.length === 0) return true;
-  const selectedLabels = targets.map((target) => target.label.toUpperCase());
+  const selectedLabels = targets.map((target) => target.label.normalize('NFKC').toUpperCase());
   return !requestedLabels.every((label) => selectedLabels.includes(label.toUpperCase()));
 }
 
@@ -332,7 +331,7 @@ function answerPartsFromPayload(payload: AnswerApplyPayload) {
 function isFillQuestion(payload: AnswerApplyPayload) {
   const root = questionRootForPayload(payload);
   const hasFields = collectCompletionFields(root).length > 0;
-  return payload.question?.type === 'completion' || (hasFields && extractOptionTargets(root).length === 0);
+  return payload.question?.type === 'completion' || payload.question?.type === 'essay' || (hasFields && extractOptionTargets(root).length === 0);
 }
 
 const COMPLETION_FIELD_SELECTOR = 'textarea, input[type="text"], input:not([type]), [contenteditable="true"]';
@@ -403,7 +402,7 @@ function formatRichTextAnswer(element: HTMLElement, value: string) {
     const paragraph = doc.createElement('p');
     // Keep the requested two-character first-line indent as actual text so it
     // survives UEditor serialization and answer verification.
-    paragraph.textContent = `${index === 0 ? '　　' : ''}${line}`;
+    paragraph.textContent = `${index === 0 && !/^[\s\u3000]/.test(line) ? '　　' : ''}${line}`;
     element.appendChild(paragraph);
   });
 }
@@ -529,15 +528,11 @@ function completionFieldMatches(element: HTMLElement, expected: string) {
         ? `　　${expected}`
         : expected;
   const actual = completionFieldValue(element);
-  const normalizeLineEndings = (value: string) => String(value || '').replace(/\r\n?/g, '\n');
+  const normalizeLineEndings = (value: string) => String(value || '').replace(/\r\n?/g, '\n')
+    .replace(/\u00a0/g, ' ').split('\n').map(line => line.replace(/\u3000/g, '  ').replace(/[ \t]+$/g, '')).join('\n');
+  if (!actual.trim() || !expectedValue.trim()) return false;
   if (normalizeLineEndings(actual) === normalizeLineEndings(expectedValue)) return true;
-  // If the answer intentionally carries paragraph breaks or leading
-  // indentation, a whitespace-collapsed comparison would hide a real format
-  // loss and incorrectly skip the retry.
-  if (/^\s|\n|\u3000/.test(expectedValue)) return false;
-  // Textareas/editors may normalize line endings or collapse incidental
-  // whitespace; do not reject meaningful indentation/content changes.
-  return cleanText(actual) === cleanText(expected);
+  return false;
 }
 
 function rewriteCompletionFields(fields: HTMLElement[], values: string[], sourceFields = fields) {
@@ -574,7 +569,7 @@ function applyCompletionAnswer(payload: AnswerApplyPayload) {
 
   const qid = qidForPayload(payload);
   if (qid) {
-    const hiddenAnswer = document.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
+    const hiddenAnswer = root.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
     if (hiddenAnswer) {
       hiddenAnswer.value = values.join('|');
       dispatchInput(hiddenAnswer);
@@ -618,7 +613,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
   const answerText = `${payload.answer || ''} ${(payload.matchedOptions || []).join(' ')}`;
   const judgementValue = isJudgementPayload(payload, targets) ? parseJudgementValueStable(answerText) : null;
 
-  const labels = judgementValue ? [] : (targets.length > 0 ? targets.map((target) => target.label.toUpperCase()) : labelsFromPayload(payload));
+  const labels = judgementValue ? [] : (targets.length > 0 ? targets.map((target) => target.label.normalize('NFKC').toUpperCase()) : labelsFromPayload(payload));
   const qid = qidForPayload(payload);
 
   if (!qid || (!judgementValue && labels.length === 0)) {
@@ -643,7 +638,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
     : (isMultiple ? labels.slice().sort() : labels);
   const answer = isJudgement && judgementValue ? judgementValue : pageValues.join('');
 
-  const hiddenAnswer = document.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
+  const hiddenAnswer = root.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
   if (hiddenAnswer) {
     hiddenAnswer.value = answer;
     dispatchInput(hiddenAnswer);
@@ -671,7 +666,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
     });
   }
 
-  const optionElements = uniqueElements(Array.from(document.querySelectorAll([
+  const optionElements = uniqueElements(Array.from(root.querySelectorAll([
     `.choice${cssEscape(qid)}`,
     `[qid="${cssEscape(qid)}"]`,
     `[questionid="${cssEscape(qid)}"]`
@@ -679,7 +674,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
   const optionTargetElements = uniqueElements((payload.question?.optionTargets || targets)
     .flatMap((target) => optionElementsForTarget(target)));
   const allOptionElements = uniqueElements([...optionElements, ...optionTargetElements])
-    .filter((element) => isSingleOptionElement(element));
+    .filter((element) => root.contains(element) && isSingleOptionElement(element));
 
   // 判断题特殊处理：优先使用 .answerBg 逻辑
   if (isJudgement) {
@@ -754,7 +749,7 @@ function applyAnswerDirectly(payload: AnswerApplyPayload, targets: QuestionOptio
 function ensureAppliedAnswerValue(payload: AnswerApplyPayload, targets: QuestionOptionTarget[]) {
   const answerText = `${payload.answer || ''} ${(payload.matchedOptions || []).join(' ')}`;
   const judgementValue = isJudgementPayload(payload, targets) ? parseJudgementValueStable(answerText) : null;
-  const labels = judgementValue ? [] : (targets.length > 0 ? targets.map((target) => target.label.toUpperCase()) : labelsFromPayload(payload));
+  const labels = judgementValue ? [] : (targets.length > 0 ? targets.map((target) => target.label.normalize('NFKC').toUpperCase()) : labelsFromPayload(payload));
   const pageValues = !judgementValue && targets.length > 0
     ? answerValuesFromTargets(targets, isMultipleChoicePayload(payload))
     : labels;
@@ -765,7 +760,7 @@ function ensureAppliedAnswerValue(payload: AnswerApplyPayload, targets: Question
   const isJudgement = Boolean(judgementValue) || root.getAttribute('qtype') === '3' || Boolean(root.querySelector('[qtype="3"]'));
   const isMultiple = !isJudgement && (root.getAttribute('qtype') === '1' || Boolean(root.querySelector('[qtype="1"], [qtype="21"]')));
   const expected = isJudgement && judgementValue ? judgementValue : (isMultiple ? pageValues.slice().sort() : pageValues).join('');
-  const hiddenAnswer = document.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
+  const hiddenAnswer = root.querySelector(`#answer${cssEscape(qid)}`) as HTMLInputElement | null;
   if (!hiddenAnswer) {
     rememberAppliedAnswer(qid, expected, labels);
     return true;
@@ -899,7 +894,7 @@ function elementMatchesTarget(element: HTMLElement, target: QuestionOptionTarget
   if (targetElements.length > 0) return targetElements.some(targetElement =>
     targetElement === element || targetElement.contains(element) || element.contains(targetElement));
   const value = optionValueFromElement(element).toUpperCase();
-  const targetValue = cleanText(target.value || (/^[A-H]$/.test(value) ? target.label : '')).toUpperCase();
+  const targetValue = cleanText(target.value || (/^[A-Z]$/.test(value) ? target.label : '')).toUpperCase();
   if (value && targetValue && value !== 'ON' && targetValue !== 'ON') return value === targetValue;
   const elementText = normalizeText(element.textContent || '');
   const targetText = normalizeText(target.text || '');
@@ -949,8 +944,9 @@ function resolveAnswerClickCandidates(target: QuestionOptionTarget) {
   return uniqueElements(candidates).filter(isVisible).slice(0, 12);
 }
 
-async function clickAnswerTarget(target: QuestionOptionTarget) {
-  const candidates = resolveAnswerClickCandidates(target);
+async function clickAnswerTarget(target: QuestionOptionTarget, root?: HTMLElement) {
+  const candidates = resolveAnswerClickCandidates(target).filter(element => (!root || root.contains(element)) &&
+    !element.matches('form, button[type="submit"], button:not([type]), input[type="submit"]'));
   if (candidates.length === 0) throw new Error(`Option not found: ${target.text}`);
 
   const pageAny = window as any;
@@ -998,7 +994,8 @@ async function applyAnswer(payload: AnswerApplyPayload) {
   }
 }
 
-export async function applyAnswerV2(payload: AnswerApplyPayload) {
+async function applyScopedAnswer(payload: AnswerApplyPayload) {
+  const originalRoot = questionRootForPayload(payload);
   if (isFillQuestion(payload)) {
     return applyCompletionAnswer(payload);
   }
@@ -1021,7 +1018,8 @@ export async function applyAnswerV2(payload: AnswerApplyPayload) {
 
   try {
     for (const target of targets) {
-      await clickAnswerTarget(target);
+      await clickAnswerTarget(target, originalRoot);
+      if (questionRootForPayload(payload) !== originalRoot) throw new Error('本题在写入时已变化。');
     }
     applyAnswerDirectly(payload, targets, false);
     if (!ensureAppliedAnswerValue(payload, targets)) {
@@ -1034,7 +1032,14 @@ export async function applyAnswerV2(payload: AnswerApplyPayload) {
       options: targets.map((target) => target.text)
     };
   } catch (error: any) {
-    if (isJudgementPayload(payload, targets) && applyAnswerDirectly(payload, targets, false)) {
+    const root = questionRootForPayload(payload);
+    if (root !== originalRoot) return { success: false, error: '本题在写入时已变化。' };
+    const uniqueTargets = targets.every(target => {
+      const elements = targetElementsFor(target).filter(element => root.contains(element));
+      const options = uniqueElements(elements.map(answerOptionContainer));
+      return options.length === 1 && isSingleOptionElement(options[0]);
+    });
+    if ((isJudgementPayload(payload, targets) || uniqueTargets) && applyAnswerDirectly(payload, targets, false)) {
       if (!ensureAppliedAnswerValue(payload, targets)) {
         return { success: false, error: '答案字段校验失败，页面提交值与目标答案不一致。' };
       }
@@ -1042,4 +1047,26 @@ export async function applyAnswerV2(payload: AnswerApplyPayload) {
     }
     return { success: false, error: error.message };
   }
+}
+
+export async function applyAnswerV2(payload: AnswerApplyPayload) {
+  try {
+    const root = questionRootForPayload(payload);
+    if (!isMultipleChoicePayload(payload) && !isFillQuestion(payload) && !isJudgementPayload(payload) && labelsFromPayload(payload).length > 1) throw new Error('单选题答案不唯一。');
+    for (const target of payload.question?.optionTargets || []) {
+      if (targetElementsFor(target).some(element => !root.contains(element))) throw new Error('选项定位不属于本题。');
+    }
+    const result = await applyScopedAnswer(payload);
+    if (result.success && !isFillQuestion(payload) && !isJudgementPayload(payload)) {
+      if (questionRootForPayload(payload) !== root) throw new Error('本题在写入时已变化。');
+      const targets = pickAnswerTargets(payload);
+      const options = Array.from(root.querySelectorAll<HTMLElement>('.answerBg, .workTextWrap, .num_option, .num_option_dx, input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"]')).filter(isSingleOptionElement);
+      if (!targets.length || !options.length || targets.some(target => !optionElementsForTarget(target).filter(element => root.contains(element)).some(selectedInsideSingleOption)) ||
+        options.some(element => selectedInsideSingleOption(element) !== targets.some(target => elementMatchesTarget(element, target)))) {
+        throw new Error('可见选中状态与目标答案不一致。');
+      }
+      if (!ensureAppliedAnswerValue(payload, targets)) throw new Error('隐藏答案与目标答案不一致。');
+    }
+    return result;
+  } catch (error) { return { success: false, error: (error as Error).message }; }
 }

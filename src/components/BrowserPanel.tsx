@@ -855,7 +855,7 @@ export function BrowserPanel() {
             const rawLabels = Array.isArray(item.answer?.choiceLabels) ? item.answer.choiceLabels : [];
             const labels = rawLabels
               .map((label: unknown) => String(label || '').trim().toUpperCase())
-              .filter((label: string) => /^[A-H]$/.test(label));
+              .filter((label: string) => /^[A-Z]$/.test(label));
             if (question?.hash && labels.length > 0) nextSelected[question.hash] = labels;
             return { question, labels };
           }).filter((item) => item.question?.hash && item.labels.length > 0);
@@ -1391,7 +1391,7 @@ export function BrowserPanel() {
                       {question.index}.（单选题）{question.question}
                     </div>
                     {question.options.map((option, optionIndex) => {
-                      const optionLabel = option.match(/^\s*([A-H])\s*[.\s:：、。)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + optionIndex);
+                      const optionLabel = option.match(/^\s*([A-Z])\s*[.\s:：、。)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + optionIndex);
                       const selectedLabels = mockSelectedAnswers[question.hash] || [];
                       return (
                       <label key={option} data-option={optionLabel} style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: 8 }}>

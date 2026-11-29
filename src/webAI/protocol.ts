@@ -10,7 +10,10 @@ export const WEB_AI_PROVIDERS = [
 export type WebProvider = typeof WEB_AI_PROVIDERS[number]['id'];
 export type WebBatch = { requestId: string; questions: QuestionItem[]; provider?: WebProvider; references?: Record<string, WebPromptReference> };
 export type AnswerItem = { question: QuestionItem; answer: AIAnswerResult };
-export type AnswerPreview = { items: AnswerItem[]; errors: string[]; automatic: boolean };
+export type AnswerClassification = 'valid' | 'explicit_no_answer' | 'invalid' | 'duplicate_conflict' | 'omitted';
+export type AnswerDiagnostic = { id: string; questionHash?: string; rawIds: unknown[]; classification: AnswerClassification; reason: string; confidenceProvided?: boolean; warnings?: string[] };
+export type AnswerPreview = { items: AnswerItem[]; errors: string[]; automatic: boolean;
+  completeEnvelope: boolean; recoveredCount: number; diagnostics: AnswerDiagnostic[]; continuationHashes: string[] };
 export type SkippedWebQuestion = {
   questionHash: string;
   questionIndex: number;
@@ -135,121 +138,175 @@ export function buildWebPrompt(batch: WebBatch) {
   return promptPreamble(batch.questions.length) + '\n\n' + json;
 }
 
-function readJSON(text: string): any {
-  const clean = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  try { return JSON.parse(clean); } catch {
-    const start = clean.indexOf('{');
-    const end = clean.lastIndexOf('}');
-    if (start < 0 || end < start) throw new Error('回答中没有完整 JSON，请复制完整回答。');
-    return JSON.parse(clean.slice(start, end + 1));
+// Scan JSON objects without interpreting model output as code. Quotes and
+// escapes are tracked even inside nested arrays and objects.
+function objectSpans(text: string) {
+  const spans: { start: number; end: number }[] = [];
+  const stack: number[] = [];
+  let quoted = false, escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') quoted = false;
+    } else if (ch === '"' && stack.length) quoted = true;
+    else if (ch === '{') stack.push(i);
+    else if (ch === '}' && stack.length) spans.push({ start: stack.pop()!, end: i + 1 });
   }
+  return spans;
+}
+
+function readJSON(text: string): any {
+  const envelopes: any[] = [];
+  for (const span of objectSpans(text)) {
+    try {
+      const value = JSON.parse(text.slice(span.start, span.end));
+      if (value && Object.prototype.hasOwnProperty.call(value, 'requestId') && Array.isArray(value.answers)) envelopes.push(value);
+    } catch { /* explanatory braces are not envelopes */ }
+  }
+  if (!envelopes.length) throw new Error('回答中没有完整 JSON，请复制完整回答。');
+  const unique = new Map(envelopes.map(value => [JSON.stringify(value), value]));
+  if (unique.size !== 1) throw new Error('回答含多个冲突 JSON envelope，拒绝歧义。');
+  return envelopes[0];
 }
 
 export function hasCompleteWebResponse(text: string, requestId: string) {
-  try { const value = readJSON(text); return value?.requestId === requestId && Array.isArray(value.answers); } catch { return false; }
+  try { const value = readJSON(text); return value.requestId === requestId; } catch { return false; }
 }
 
-// Recover only complete leading rows from our response envelope. The ordinary
-// row validator below still checks IDs, types, options and answer cardinality.
+function normalizeAnswerId(value: unknown): string | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const token = String(value).match(/^(?:q)?0*([1-9]\d{0,8})$/i);
+  return token ? `q${Number(token[1])}` : null;
+}
+
+// Recovery is allowed only for a unique, unfinished envelope and a contiguous
+// prefix of complete rows. A malformed closed envelope is never continuation.
 function recoverAnswerRows(text: string, requestId: string) {
-  const json = text.slice(text.indexOf('{'));
-  const header = json.match(/^\{\s*"requestId"\s*:\s*("(?:\\.|[^"\\])*")\s*,\s*"answers"\s*:\s*\[/);
-  if (!header || JSON.parse(header[1]) !== requestId) return null;
-  const answers: unknown[] = [];
+  const headers = Array.from(text.matchAll(/\{\s*"requestId"\s*:\s*("(?:\\.|[^"\\])*")\s*,\s*"answers"\s*:\s*\[/g));
+  if (headers.length !== 1 || JSON.parse(headers[0][1]) !== requestId) return null;
+  const header = headers[0];
+  const json = text.slice(header.index!);
+  if (objectSpans(json).some(span => span.start === 0)) return null;
+  const answers: any[] = [];
   let cursor = header[0].length;
-  while (cursor < json.length) {
-    while (/\s/.test(json[cursor] || '') && cursor < json.length) cursor++;
-    if (json[cursor] !== '{') break;
-    const start = cursor;
-    let depth = 0;
-    let quoted = false;
-    let escaped = false;
-    for (; cursor < json.length; cursor++) {
-      const char = json[cursor];
-      if (quoted) {
-        if (escaped) escaped = false;
-        else if (char === '\\') escaped = true;
-        else if (char === '"') quoted = false;
-      } else if (char === '"') quoted = true;
-      else if (char === '{' || char === '[') depth++;
-      else if (char === '}' || char === ']') {
-        depth--;
-        if (depth === 0) { cursor++; break; }
-      }
-    }
-    if (depth !== 0 || quoted) break;
-    try { answers.push(JSON.parse(json.slice(start, cursor))); } catch { break; }
-    while (/\s/.test(json[cursor] || '') && cursor < json.length) cursor++;
+  const spans = objectSpans(json);
+  for (;;) {
+    while (cursor < json.length && /\s/.test(json[cursor])) cursor++;
+    const span = spans.find(candidate => candidate.start === cursor);
+    if (!span) break;
+    try { answers.push(JSON.parse(json.slice(span.start, span.end))); } catch { return null; }
+    cursor = span.end;
+    while (cursor < json.length && /\s/.test(json[cursor])) cursor++;
     if (json[cursor] !== ',') break;
     cursor++;
   }
+  const tail = json.slice(cursor).trim().replace(/\s*```\s*$/, '');
+  // A comma followed by a partial row (or end of output), not invalid syntax.
+  if (tail && !/^\{(?:\s*"(?:[^"\\]|\\.)*(?:"\s*:[\s\S]*)?)?$/.test(tail)) return null;
   return { requestId, answers };
 }
 
+const noAnswerToken = /^(?:(?:答案|回答)\s*[:：]\s*)?(?:无答案|暂无答案|无法确定|无法解答|无法作答|不知道|不确定|没有答案|no answer|unknown|n\/a)[。.!！]?$/i;
+const optionText = (value: string) => value.normalize('NFKC').replace(/[\u200B\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+const optionBody = (value: string) => optionText(value).replace(/^[A-Z]\s*[.、:。)]\s*/i, '');
+
 export function parseWebAnswer(text: string, batch: WebBatch, provider: string, recoverIncomplete = false): AnswerPreview {
-  const items: AnswerItem[] = [];
-  const errors: string[] = [];
+  const items: AnswerItem[] = [], errors: string[] = [], diagnostics: AnswerDiagnostic[] = [];
+  let completeEnvelope = false, recoveredCount = 0;
+  let rows: any[] = [];
+  let safePrefix = false;
   try {
     let payload: any;
-    try { payload = readJSON(text); }
+    try { payload = readJSON(text); completeEnvelope = true; }
     catch (error) {
+      // Conflicting complete envelopes must not be reinterpreted as truncation.
+      if ((error as Error).message.includes('冲突')) throw error;
       payload = recoverIncomplete ? recoverAnswerRows(text, batch.requestId) : null;
       if (!payload) throw error;
-      errors.push('回答 JSON 不完整，已保留可解析的完整答案，其余题目需要补齐。');
+      recoveredCount = payload.answers.length;
+      errors.push('回答 JSON 不完整，已保留完整答案；仅未输出尾题可有界续传。');
     }
-    if (payload?.requestId !== batch.requestId) throw new Error('回答不属于本次题目，请检查请求 ID。');
-    if (!Array.isArray(payload.answers)) throw new Error('回答缺少 answers 数组。');
-    const counts = new Map<string, number>();
-    payload.answers.forEach((row: any) => counts.set(row?.id, (counts.get(row?.id) || 0) + 1));
-    for (const id of counts.keys()) {
-      if (!batch.questions.some((_, index) => id === `q${index + 1}`)) errors.push(`未知题目 ID：${String(id)}`);
+    if (payload.requestId !== batch.requestId) { completeEnvelope = false; throw new Error('回答不属于本次题目，请检查请求 ID。'); }
+    rows = payload.answers;
+    const byId = new Map<string, any[]>();
+    for (const row of rows) {
+      const id = normalizeAnswerId(row?.id);
+      if (!id || Number(id.slice(1)) > batch.questions.length) {
+        const reason = `未知题目 ID：${String(row?.id)}`;
+        errors.push(reason); diagnostics.push({ id: id || '', rawIds: [row?.id], classification: 'invalid', reason });
+      } else byId.set(id, [...(byId.get(id) || []), row]);
     }
+    safePrefix = rows.length > 0 && rows.every((row, index) => normalizeAnswerId(row?.id) === `q${index + 1}`);
     batch.questions.forEach((question, index) => {
-      const id = `q${index + 1}`;
+      const id = `q${index + 1}`, entries = byId.get(id) || [];
+      const diagnostic: AnswerDiagnostic = { id, questionHash: question.hash, rawIds: entries.map(row => row.id), classification: 'invalid', reason: '' };
+      diagnostics.push(diagnostic);
       try {
-        if (counts.get(id) !== 1) throw new Error(counts.has(id) ? '回答重复' : '缺少回答');
-        const row = payload.answers.find((entry: any) => entry.id === id);
+        if (!entries.length) { diagnostic.classification = 'omitted'; throw new Error('缺少回答'); }
+        if (entries.length !== 1) { diagnostic.classification = 'duplicate_conflict'; throw new Error('回答重复'); }
+        const row = entries[0];
+        const arrays = ['choiceLabels', 'matchedOptions', 'warnings'] as const;
+        const values = Object.fromEntries(arrays.map(key => [key, row[key] === undefined ? [] : row[key]]));
+        for (const key of arrays) if (!Array.isArray(values[key]) || !values[key].every((value: unknown) => typeof value === 'string')) throw new Error('答案字段必须为文本数组');
+        diagnostic.warnings = values.warnings;
         const answerValue = question.type === 'judgement' && typeof row.answer === 'boolean' ? String(row.answer) : row.answer;
-        if (typeof answerValue !== 'string' || !answerValue.trim()) throw new Error('答案为空');
-        if (!Array.isArray(row.choiceLabels) || !Array.isArray(row.matchedOptions) || !Array.isArray(row.warnings)) throw new Error('答案字段格式不完整');
-        if (![...row.choiceLabels, ...row.matchedOptions, ...row.warnings].every(value => typeof value === 'string')) throw new Error('答案字段必须为文本数组');
-        if (typeof row.confidence !== 'number' || !Number.isFinite(row.confidence) || row.confidence < 0 || row.confidence > 1) throw new Error('置信度格式错误');
-        const rawAnswer = answerValue.replace(/\r\n?/g, '\n');
-        // Completion answers may intentionally begin with two full-width
-        // spaces. Keep that formatting while still rejecting an empty value.
-        let answer = question.type === 'completion'
-          ? rawAnswer.replace(/\n+$/g, '')
-          : rawAnswer.trim();
-        if (!answer.trim()) throw new Error('答案为空');
-        let labels: string[] = [];
-        let matched: string[] = [];
+        if (answerValue === undefined || answerValue === null || typeof answerValue === 'string' && (!answerValue.trim() || noAnswerToken.test(answerValue.trim()))) {
+          diagnostic.classification = 'explicit_no_answer'; throw new Error('无有效答案');
+        }
+        if (typeof answerValue !== 'string') throw new Error('答案必须为文本');
+        diagnostic.confidenceProvided = row.confidence !== undefined;
+        const confidence = row.confidence === undefined ? 0 : typeof row.confidence === 'number' ? row.confidence : typeof row.confidence === 'string' && row.confidence.trim() ? Number(row.confidence) : NaN;
+        if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) throw new Error('置信度格式错误');
+        let answer = ['completion', 'essay'].includes(question.type) ? answerValue.replace(/\r\n?/g, '\n').replace(/\n+$/g, '') : answerValue.trim();
+        let labels: string[] = [], matched: string[] = [];
         if (question.type === 'single' || question.type === 'multiple') {
           const options = optionPairs(question);
           if (new Set(options.map(option => option.label)).size !== options.length) throw new Error('原题选项字母重复，请重新抓题');
-          labels = row.choiceLabels.map((label: string) => label.trim().toUpperCase());
-          if (!labels.length || new Set(labels).size !== labels.length) throw new Error('选项字母缺失或重复');
+          if (new Set(options.map(option => optionText(option.text))).size !== options.length) throw new Error('原题选项正文归一后不唯一');
+          labels = values.choiceLabels.map((label: string) => optionText(label).toUpperCase().replace(/^([A-Z])[.、:。)]?$/, '$1'));
+          const texts: string[] = values.matchedOptions.map(optionBody);
+          if (!labels.length && !texts.length) { diagnostic.classification = 'explicit_no_answer'; throw new Error('空选项答案'); }
+          if (new Set(labels).size !== labels.length) throw new Error('选项字母重复');
+          const uniqueTextOption = (body: string) => {
+            const found = options.filter(option => optionText(option.text) === body);
+            if (found.length !== 1) throw new Error('选项正文无法唯一精确匹配');
+            return found[0];
+          };
+          values.matchedOptions.forEach((value: string) => {
+            const prefix = optionText(value).match(/^([A-Z])\s*[.、:。)]/i)?.[1].toUpperCase();
+            if (prefix && uniqueTextOption(optionBody(value)).label !== prefix) throw new Error('答案字母与选项正文不一致');
+          });
+          if (!labels.length) labels = texts.map(body => uniqueTextOption(body).label);
           if (question.type === 'single' && labels.length !== 1) throw new Error('单选题必须只有一个选项');
+          if (new Set(labels).size !== labels.length) throw new Error('选项重复');
           const selected = labels.map(label => options.find(option => option.label === label));
           if (selected.some(option => !option)) throw new Error('答案字母不在原选项中');
           matched = selected.map(option => option!.text);
-          const texts = row.matchedOptions.map((value: string) => value.trim());
-          if (texts.length !== matched.length || !matched.every(value => texts.includes(value))) throw new Error('答案字母与选项正文不一致');
-          // Use validated option content, never the unverified free-text answer.
+          if (texts.length && (texts.length !== labels.length || new Set(texts).size !== texts.length || texts.some(body => !labels.includes(uniqueTextOption(body).label)))) throw new Error('答案字母与选项正文不一致');
           answer = matched.join('；');
         } else if (question.type === 'judgement') {
-          if (!/^(true|false)$/i.test(answer)) throw new Error('判断题必须返回 true 或 false');
-          answer = answer.toLowerCase();
-        } else if (!['completion', 'essay'].includes(question.type)) {
-          throw new Error('未知题型，请确认题型后重新抓题');
-        }
-        items.push({ question, answer: { questionHash: question.hash, provider, model: 'web', answer,
-          choiceLabels: labels, matchedOptions: matched, confidence: row.confidence,
-          analysis: typeof row.analysis === 'string' ? row.analysis : '', warnings: row.warnings, createdAt: Date.now() } });
-      } catch (error) { errors.push(`${id}：${(error as Error).message}`); }
+          const tokens: Record<string, string> = { true: 'true', t: 'true', 正确: 'true', 对: 'true', '√': 'true', correct: 'true', right: 'true', false: 'false', f: 'false', 错误: 'false', 错: 'false', '×': 'false', incorrect: 'false', wrong: 'false' };
+          const mapped = tokens[answer.normalize('NFKC').trim().toLowerCase()];
+          if (!mapped) throw new Error('判断题必须返回完整 true 或 false 等价 token');
+          answer = mapped;
+        } else if (!['completion', 'essay'].includes(question.type)) throw new Error('未知题型，请确认题型后重新抓题');
+        items.push({ question, answer: { questionHash: question.hash, provider, model: 'web', answer, choiceLabels: labels, matchedOptions: matched, confidence,
+          analysis: typeof row.analysis === 'string' ? row.analysis : '', warnings: values.warnings, createdAt: Date.now() } });
+        diagnostic.classification = 'valid';
+      } catch (error) { diagnostic.reason = (error as Error).message; errors.push(`${id}：${diagnostic.reason}`); }
     });
   } catch (error) { errors.push((error as Error).message); }
-  return { items, errors, automatic: errors.length === 0 && items.length === batch.questions.length && items.length > 0 && items.every(item => item.answer.confidence >= 0.75 && item.answer.warnings.length === 0) };
+  for (let index = 0; index < batch.questions.length; index++) {
+    if (!diagnostics.some(item => item.questionHash === batch.questions[index].hash)) diagnostics.push({ id: `q${index + 1}`, questionHash: batch.questions[index].hash, rawIds: [], classification: 'invalid', reason: errors[0] || '无法解析 envelope' });
+  }
+  const continuationHashes = !completeEnvelope && recoveredCount > 0 && safePrefix
+    ? batch.questions.slice(rows.length).map(question => question.hash) : [];
+  return { items, errors, completeEnvelope, recoveredCount, diagnostics, continuationHashes,
+    automatic: errors.length === 0 && items.length === batch.questions.length && items.length > 0 && items.every(item => item.answer.confidence >= 0.75 && item.answer.warnings.length === 0) };
 }
+
 
 export function sameQuestions(expected: QuestionItem[], actual: QuestionItem[]) {
   return expected.every(question => actual.some(candidate => candidate.hash === question.hash && candidate.question === question.question &&

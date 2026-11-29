@@ -2,7 +2,7 @@ import { appStore, type QuestionItem } from '../store/appStore';
 import { answerActivity, type AnswerActivity, type AnswerActivityStore } from '../answerActivity/activityStore';
 import { browserCommand, type BrowserSource, type WebCommand, type WebPageState } from './browserBridge';
 import { buildWebPrompt, hasCompleteWebResponse, parseWebAnswer, prepareWebBatch, sameQuestions, validateWebPrompt, WEB_AI_PROVIDERS, type AnswerItem, type SkippedWebQuestion, type WebBatch, type WebProvider } from './protocol';
-import { sendWebPrompt } from './sendPrompt';
+import { sendWebPrompt, type SendGuard } from './sendPrompt';
 import { composerTextMatches } from './composerText';
 import { waitForWebAnswer, waitForWebComposer } from './pageMonitor';
 import { buildWebReferences } from './questionContext';
@@ -24,9 +24,9 @@ type AutomaticRun = {
   stage: 'extract' | 'media' | 'prepare' | 'open' | 'send' | 'import' | 'fill' | 'next';
   items: QuestionItem[]; remaining: QuestionItem[]; first: boolean; answers: AnswerItem[];
   source: BrowserSource | null; progress: AnswerActivity | null;
-  blocked: QuestionItem[];
+  blocked: QuestionItem[]; continuationHashes?: string[];
 };
-const MAX_MISSING_RETRIES = 3;
+const MAX_MISSING_RETRIES = 2;
 type WebStore = Pick<typeof appStore, 'getState' | 'setAutomationRunning' | 'setStatus' | 'addLog' | 'upsertQuestionBank' | 'setAnswerForQuestion'>;
 export type Environment = {
   store: WebStore;
@@ -92,7 +92,7 @@ export class WebAIController {
   private extractionFeedback = new Set<string>();
   private retryAction: ((token: number) => Promise<void>) | null = null;
   private retryPhase: WebRunPhase = 'idle';
-  private sendState: { requestId: string; baseline: string; baselineKey?: string; uncertain: boolean; confirmed: boolean; generationStarted?: boolean } | null = null;
+  private sendState: { requestId: string; baseline: string; baselineKey?: string; uncertain: boolean; confirmed: boolean; generationStarted?: boolean; guard: SendGuard } | null = null;
   private referenceQuestions: QuestionItem[] = [];
   private attachments: WebMediaAttachment[] = [];
 
@@ -360,7 +360,8 @@ export class WebAIController {
     const previous = this.sendState?.requestId === batch.requestId ? this.sendState : null;
     const attempted = this.state.attemptedRequest === batch.requestId;
     const unchangedDraft = (before.promptReady || before.inputText !== undefined && composerTextMatches(before.inputText, prompt)) && before.text === previous?.baseline && !before.busy && before.generationState !== 'running';
-    const shouldSend = !hasCompleteWebResponse(before.text, batch.requestId) && (!attempted || Boolean(previous && !previous.confirmed && !previous.uncertain && unchangedDraft));
+    if (previous && (before.busy || before.generationState === 'running' || before.sentReceipt || before.draftConsumed)) previous.guard.forbidden = true;
+    const shouldSend = !hasCompleteWebResponse(before.text, batch.requestId) && !previous?.guard.forbidden && (!attempted || Boolean(previous && !previous.confirmed && !previous.uncertain && unchangedDraft));
     if (attempted && previous?.uncertain && unchangedDraft) throw new Error('上次发送状态不确定，请先在网页确认是否已经发送；可手动发送或使用“提取答案”继续。');
     if (shouldSend) {
       let initial = true;
@@ -373,8 +374,8 @@ export class WebAIController {
       this.env.store.setStatus('calling_ai', '网页 AI：发送提示词。');
       const baseline = await this.env.browser({ ...this.mediaBinding(), action: 'prepare', provider: aiTab.provider, tabId: aiTab.id, prompt, attachments: this.attachments, isCancelled: () => token !== this.token }) as WebPageState;
       this.check(token);
-      this.sendState = { requestId: batch.requestId, baseline: baseline.text, baselineKey: before.messageKey, uncertain: false, confirmed: false };
-      const acknowledged = await sendWebPrompt({ ...options, baseline: baseline.text, requireAttachmentReceipt: this.attachments.length > 0,
+      this.sendState = { requestId: batch.requestId, baseline: baseline.text, baselineKey: before.messageKey, uncertain: false, confirmed: false, guard: previous?.guard || { forbidden: false, clicks: 0, lastClick: -Infinity } };
+      const acknowledged = await sendWebPrompt({ ...options, baseline: baseline.text, requireAttachmentReceipt: this.attachments.length > 0, guard: this.sendState.guard,
         wait: () => this.wait(500, token), onManualSend: this.notice,
         send: async () => {
           await this.checkpoint(token);
@@ -517,9 +518,8 @@ export class WebAIController {
   startAutomatic = () => {
     const run: AutomaticRun = { stage: 'extract', items: [], remaining: [], first: true, answers: [], source: null, progress: null, blocked: [] };
     const handled = new Set<string>();
+    const missingAttempts = new Map<string, number>();
     return this.perform('extracting', async token => {
-      // Each explicit retry gets a fresh bounded allowance for unresolved questions.
-      const missingAttempts = new Map<string, number>();
       if (this.state.mode !== 'internal') throw new Error('自动答题需要使用应用内浏览器。');
       await this.checkpoint(token);
       this.check(token);
@@ -571,27 +571,14 @@ export class WebAIController {
             run.stage = 'send';
           }
           if (run.stage === 'send') {
-            try {
-              const preview = await this.sendAndRead(token, true);
-              const unsafeImages = preview.items.filter(item => item.question.media?.length && item.answer.warnings.length > 0);
-              run.blocked.push(...unsafeImages.map(item => item.question));
-              run.answers = preview.items.filter(item => !unsafeImages.includes(item));
-              run.stage = 'import';
-            } catch (error) {
-              // A rejected upload has not sent a message. Defer these image
-              // questions and continue the remaining valid text questions.
-              const media = this.state.batch!.questions.filter(question => question.media?.length);
-              if (!media.length || this.state.attemptedRequest === this.state.batch!.requestId || !/图片|附件|上传/.test((error as Error).message)) throw error;
-              run.blocked.push(...media);
-              run.remaining = [...this.state.batch!.questions.filter(question => !question.media?.length), ...run.remaining];
-              // Keep the failed draft available for inspection, and use a new
-              // conversation for unrelated valid questions.
-              this.update({ aiTab: null });
-              this.sendState = null;
-              this.env.store.addLog('warn', `本批含图题等待处理：${(error as Error).message}`);
-              run.stage = 'prepare';
-              continue;
+            // Errors after entering this AI composer preserve its tab and batch.
+            const preview = await this.sendAndRead(token, true);
+            run.answers = preview.items;
+            run.continuationHashes = preview.continuationHashes;
+            for (const diagnostic of preview.diagnostics) {
+              if (diagnostic.classification !== 'valid') this.env.store.addLog('warn', 'web-ai:answer-diagnostic ' + JSON.stringify({ requestId: this.state.batch!.requestId, ...diagnostic }));
             }
+            run.stage = 'import';
           }
           await this.checkpoint(token);
           this.check(token);
@@ -603,22 +590,23 @@ export class WebAIController {
             const retryable: QuestionItem[] = [];
             const exhausted: QuestionItem[] = [];
             for (const question of missing) {
-              const count = (missingAttempts.get(question.hash) || 0) + 1;
-              missingAttempts.set(question.hash, count);
-              (count > MAX_MISSING_RETRIES ? exhausted : retryable).push(question);
+              const count = missingAttempts.get(question.hash) || 0;
+              if (run.continuationHashes?.includes(question.hash) && count < MAX_MISSING_RETRIES) {
+                missingAttempts.set(question.hash, count + 1); retryable.push(question);
+              } else exhausted.push(question);
             }
             if (exhausted.length) {
               this.env.activity.skip(this.state.runId, exhausted.map(question => question.hash));
               this.update({ skipped: [...this.state.skipped, ...exhausted.map(question => ({ questionHash: question.hash,
                 questionIndex: question.index || run.items.findIndex(item => item.hash === question.hash) + 1,
                 promptLength: 0, reason: 'no-valid-answer' as const }))] });
-              this.env.store.addLog('warn', `${exhausted.length} 道题在补发 ${MAX_MISSING_RETRIES} 轮后仍无有效答案，已跳过并继续后续题目。`);
+              this.env.store.addLog('warn', `${exhausted.length} 道题无有效答案或不可安全续传，已跳过并继续后续题目。`);
             }
             run.remaining = [...retryable, ...run.remaining];
             this.update({ remaining: run.remaining });
             run.stage = 'prepare';
             if (retryable.length) {
-              const message = `本批已录入 ${run.answers.length}/${this.state.batch!.questions.length} 题，正在自动补发 ${retryable.length} 道未录入题目。`;
+              const message = `本批已录入 ${run.answers.length}/${this.state.batch!.questions.length} 题，正在有界续传 ${retryable.length} 道截断尾题（最多 ${MAX_MISSING_RETRIES} 轮）。`;
               this.update({ message });
               this.env.store.addLog('info', message);
             }

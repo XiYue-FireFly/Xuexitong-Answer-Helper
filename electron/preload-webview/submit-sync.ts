@@ -40,7 +40,7 @@ function isSubmitOptionElement(element: HTMLElement) {
   if (element.className && /\bchoice\d+\b/.test(String(element.className))) return true;
   const data = cleanText(element.getAttribute('data') || '');
   const value = cleanText(element.getAttribute('value') || '');
-  if (/^[A-H]$/i.test(data) || /^[A-H]$/i.test(value)) return true;
+  if (/^[A-Z]$/i.test(data) || /^[A-Z]$/i.test(value)) return true;
   if (parseStrictJudgementOption(data) || parseJudgementValueStable(data) || parseStrictJudgementOption(value) || parseJudgementValueStable(value)) return true;
   return Boolean(element.querySelector('.num_option, .num_option_dx, input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"]'));
 }

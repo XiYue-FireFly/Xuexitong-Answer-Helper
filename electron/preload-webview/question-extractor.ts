@@ -214,7 +214,7 @@ function isLikelyReadingContext(text: string) {
   const value = cleanText(text);
   if (value.length < 120) return false;
   const englishWords = (value.match(/[A-Za-z]{3,}/g) || []).length;
-  const optionMarkers = (value.match(/(?:^|\s)[A-HＡ-Ｈ]\s*[.、．)]/g) || []).length;
+  const optionMarkers = (value.match(/(?:^|\s)[A-ZＡ-Ｚ]\s*[.、．)]/g) || []).length;
   const questionMarkers = (value.match(/(?:^|\s)\d{1,3}[.、．)]\s*/g) || []).length;
   return englishWords >= 30 || (value.length >= 220 && optionMarkers >= 4 && questionMarkers >= 2);
 }
@@ -251,8 +251,8 @@ export function nearestClickableOption(element: HTMLElement) {
 
 function optionLabelFromText(rawText: string, dataValue: string, index: number) {
   const text = cleanText(rawText);
-  const dataLabel = /^[A-H]$/i.test(dataValue) ? dataValue : '';
-  const firstToken = text.match(/^\s*([A-H])\s*[.\s:：、。)]?/i)?.[1];
+  const dataLabel = /^[A-Z]$/i.test(dataValue) ? dataValue : '';
+  const firstToken = text.match(/^\s*([A-Z])\s*[.\s:：、。)]?/i)?.[1];
   if (firstToken) return firstToken.toUpperCase();
   if (dataLabel) return dataLabel.toUpperCase();
   return optionLetter(index);
@@ -293,7 +293,7 @@ function optionTargetsFromElements(elements: HTMLElement[]) {
 
 function optionLabelRank(label: string) {
   const normalized = String(label || '').trim().toUpperCase();
-  return /^[A-H]$/.test(normalized) ? normalized.charCodeAt(0) - 65 : -1;
+  return /^[A-Z]$/.test(normalized) ? normalized.charCodeAt(0) - 65 : -1;
 }
 
 function sortOptionTargetsByLabelOrder(targets: QuestionOptionTarget[]) {
@@ -323,9 +323,9 @@ export function optionTargetFromElement(element: HTMLElement, index: number): Qu
     (input as HTMLInputElement | null)?.value ||
     '';
   const rawText = visibleText(element) || element.getAttribute('aria-label') || dataValue;
-  const labelMatch = rawText.match(/^\s*([A-ZＡ-Ｈ])\s*[.\s:：、．。)]/i);
+  const labelMatch = rawText.match(/^\s*([A-ZＡ-Ｚ])\s*[.\s:：、．。)]/i);
   const dataLabel = /^[A-Z]$/i.test(dataValue) ? dataValue : '';
-  const label = (labelMatch?.[1] || dataLabel || optionLetter(index)).toUpperCase();
+  const label = (labelMatch?.[1] || dataLabel || optionLetter(index)).normalize('NFKC').toUpperCase();
   const clickTarget = nearestClickableOption(element) || element;
   // 选项文本替换为“对/错”仅在值是显式判断语义（true/false/对/错等）时启用；
   // 裸数字 1/0 是普通选择题极常见的选项值，直接替换会把选项文本毁掉
@@ -358,7 +358,7 @@ function isLikelyOptionListItem(element: HTMLElement) {
   if (!text || text.length > 240) return false;
   const optionClass = /(?:^|[-_])(option|answer|choice)(?:[-_]|$)/i.test(element.className || '');
   const hasControl = Boolean(element.querySelector('input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"]'));
-  const hasLetterPrefix = /^\s*[A-HＡ-Ｈ]\s*[.、．):：。)]\s*/i.test(text);
+  const hasLetterPrefix = /^\s*[A-ZＡ-Ｚ]\s*[.、．):：。)]\s*/i.test(text);
   return optionClass || hasControl || hasLetterPrefix;
 }
 
@@ -384,7 +384,7 @@ export function extractOptionTargets(root: HTMLElement) {
   const letterTargets = normalizeOptionTargets(optionTargetsFromElements((Array.from(root.querySelectorAll('*')) as HTMLElement[])
     .filter((element) => {
       const text = cleanText(element.textContent || '');
-      return /^[A-H]$/.test(text) && isVisible(element);
+      return /^[A-Z]$/.test(text) && isVisible(element);
     })
     .map((element) => nearestClickableOption(element) || element)));
   if (letterTargets.length >= 2) return letterTargets.slice(0, 12);
@@ -393,7 +393,7 @@ export function extractOptionTargets(root: HTMLElement) {
 }
 
 function extractOptionsFromText(body: string) {
-  const matches = Array.from(body.matchAll(/(?:^|\s)([A-HＡ-Ｈ])\s*[.、．)]?\s*(.*?)(?=\s+[A-HＡ-Ｈ]\s*[.、．)]?\s+|$)/g));
+  const matches = Array.from(body.matchAll(/(?:^|\s)([A-ZＡ-Ｚ])\s*[.、．)]?\s*(.*?)(?=\s+[A-ZＡ-Ｚ]\s*[.、．)]?\s+|$)/g));
   if (matches.length < 2) return { question: cleanText(body), options: [] as string[] };
 
   const firstIndex = matches[0].index || 0;
@@ -570,7 +570,7 @@ function splitReadingQuestions(rawText: string): ExtractedQuestion[] {
   const text = cleanText(rawText);
   if (isNoiseText(text) || text.length < 160) return [];
 
-  const questionPattern = /(?:^|\s)(\d{1,3})[.、．)]\s+([\s\S]*?)(?=\s+[A-HＡ-Ｈ]\s*[.、．)]\s+)/g;
+  const questionPattern = /(?:^|\s)(\d{1,3})[.、．)]\s+([\s\S]*?)(?=\s+[A-ZＡ-Ｚ]\s*[.、．)]\s+)/g;
   const questionMatches = Array.from(text.matchAll(questionPattern))
     .filter((match) => typeof match.index === 'number');
   if (questionMatches.length === 0) return [];
@@ -631,7 +631,7 @@ function splitClozeOptionQuestions(rawText: string): ExtractedQuestion[] {
   const text = cleanText(rawText);
   if (isNoiseText(text) || text.length < 160) return [];
 
-  const optionRowPattern = /(?:^|\s)(\d{1,3})[.、．)]\s+(?=[A-HＡ-Ｈ]\s*[.、．)]\s+)/g;
+  const optionRowPattern = /(?:^|\s)(\d{1,3})[.、．)]\s+(?=[A-ZＡ-Ｚ]\s*[.、．)]\s+)/g;
   const rowMatches = Array.from(text.matchAll(optionRowPattern))
     .filter((match) => typeof match.index === 'number');
   if (rowMatches.length < 2) return [];
@@ -763,7 +763,7 @@ function enhancedOptionTargets(root: HTMLElement) {
     const target = optionTargetFromElement(element, index);
     const clickable = nearestClickableOption(element) || element;
     const ownText = questionReferenceText(clickable);
-    const body = ownText.replace(/^\s*[A-HＡ-Ｈ](?:\s*[.、．):：。]\s*|\s+|$)/i, '').trim();
+    const body = ownText.replace(/^\s*[A-ZＡ-Ｚ](?:\s*[.、．):：。]\s*|\s+|$)/i, '').trim();
     const hasImage = Boolean(clickable.querySelector('img, svg, canvas'));
     const judgement = parseJudgementValueStable(target.value || '');
     const text = body || (hasImage ? `[图片选项 ${target.label}]` : judgement === 'true' ? '对' : judgement === 'false' ? '错' : '');

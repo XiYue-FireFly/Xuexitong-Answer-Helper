@@ -58,7 +58,7 @@ const ADVANCED_SLIDERS: readonly { key: keyof LiquidGlassAdvanced; label: string
 ];
 
 function currentTheme(doc: Document): 'light' | 'dark' {
-  const rootTheme = doc.documentElement?.dataset?.theme || doc.querySelector<HTMLElement>('.desktop-shell')?.dataset?.theme;
+  const rootTheme = doc.documentElement?.dataset?.theme || doc.querySelector<HTMLElement>('.desktop-shell, .mobile-shell')?.dataset?.theme;
   return rootTheme === 'light' ? 'light' : 'dark';
 }
 
@@ -78,8 +78,8 @@ async function applyAppTheme(doc: Document, nextTheme: 'light' | 'dark'): Promis
   doc.documentElement.dataset.theme = nextTheme;
   doc.documentElement.dataset.lgTheme = nextTheme;
   if (doc.body) doc.body.dataset.theme = nextTheme;
-  const shell = doc.querySelector<HTMLElement>('.desktop-shell');
-  if (shell) shell.dataset.theme = nextTheme;
+  const shells = doc.querySelectorAll<HTMLElement>('.desktop-shell, .mobile-shell');
+  shells.forEach(shell => { shell.dataset.theme = nextTheme; });
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -356,7 +356,16 @@ export function createLiquidGlassSettingsSection(doc: Document): {
     'progressive-top-blur',
     checked => liquidGlassStore.update(cur => ({ ...cur, progressiveTopBlurEnabled: checked }))
   );
-  topBlurGrid.append(headerBlurCtrl.row, progressiveBlurCtrl.row);
+  const compatGlassCtrl = makeCheckboxRow(
+    '稳态兼容渲染（防闪屏）',
+    '停用 WebGL 实时采样并改用稳态 CSS 液态玻璃，规避部分安卓或低兼容合成器闪烁',
+    'android-compat-glass',
+    checked => {
+      liquidGlassStore.update(cur => ({ ...cur, androidCompatGlass: checked }));
+      setStatus(checked ? '已切换至稳态兼容玻璃渲染，已停止 GPU 实时采样。' : '已恢复实时液态玻璃光学渲染。', 'info');
+    }
+  );
+  topBlurGrid.append(headerBlurCtrl.row, progressiveBlurCtrl.row, compatGlassCtrl.row);
   subcontrols.append(topBlurGrid);
 
   // 8. 5 Scene Switches
@@ -577,6 +586,7 @@ export function createLiquidGlassSettingsSection(doc: Document): {
 
     headerBlurCtrl.input.checked = settings.headerBlurEnabled;
     progressiveBlurCtrl.input.checked = settings.progressiveTopBlurEnabled;
+    compatGlassCtrl.input.checked = Boolean(settings.androidCompatGlass);
 
     for (const [key, input] of sceneInputs) input.checked = settings.scenes[key];
     for (const [key, ctrl] of advancedSliders) {

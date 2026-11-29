@@ -7,7 +7,7 @@ import { KnowledgeBase } from './components/KnowledgeBase';
 import { SettingsPanel } from './components/SettingsPanel';
 import { TokenUsagePanel } from './components/TokenUsagePanel';
 import { TutorialPanel } from './components/TutorialPanel';
-import { MobileToolDock, type MobileToolTab } from './components/MobileToolDock';
+import { MobileToolDock, DOCK_BOUNDS_CHANGED_EVENT, type MobileToolTab } from './components/MobileToolDock';
 import { useDockPreferences } from './ui/dockPreferences';
 import { useAdaptiveDock } from './ui/useAdaptiveDock';
 import { continuousCapture } from './mobile/continuousCapture';
@@ -63,6 +63,7 @@ export default function MobileApp() {
   const headerRef = useRef<HTMLElement>(null);
   const tabsRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
+  const lastNativeLayout = useRef('');
   const dissolveCanvas = useRef<HTMLCanvasElement>(null);
   const toolMotion = useToolDissolve(sheetRef, dissolveCanvas);
   const dismissPanel = () => {
@@ -187,10 +188,10 @@ export default function MobileApp() {
     const capture = async () => {
       const request = ++revision;
       await NativeWebView.captureBackdrop().then(result => {
-        if (!cancelled && request === revision) setBackdrop(result.dataUrl);
-      }).catch(() => { if (!cancelled && request === revision) setBackdrop(''); });
+        if (!cancelled && request === revision && result.dataUrl) setBackdrop(result.dataUrl);
+      }).catch(() => undefined);
     };
-    const captures = continuousCapture(capture, 220, 380);
+    const captures = continuousCapture(capture, 1000, 1500);
     const visibility = () => { ++revision; captures.setVisible(foreground && !document.hidden); };
     const nativeVisibility = NativeWebView.onVisibilityChanged(state => { foreground = state.visible; visibility(); });
     visibility();
@@ -210,12 +211,20 @@ export default function MobileApp() {
       document.documentElement.style.setProperty('--mobile-header-height', `${header.height}px`);
       document.documentElement.style.setProperty('--mobile-tab-height', `${tabInset}px`);
       document.documentElement.style.setProperty('--mobile-viewport-height', `${window.innerHeight}px`);
-      void NativeWebView.setLayout({
+      const payload = {
         headerHeight: Math.ceil(header.height), tabHeight: Math.ceil(tabInset),
         dockBounds: { x: tabs.x, y: tabs.y, width: tabs.width, height: tabs.height },
         modalOpen: Boolean(document.querySelector('dialog[open]')),
         panelOpen: blockBrowser,
-      }).catch(() => undefined);
+        theme: settings.theme,
+      };
+      const signature = JSON.stringify(payload);
+      if (signature !== lastNativeLayout.current) {
+        lastNativeLayout.current = signature;
+        void NativeWebView.setLayout(payload).catch(() => {
+          if (lastNativeLayout.current === signature) lastNativeLayout.current = '';
+        });
+      }
       if (performance.now() < movingUntil) frame = requestAnimationFrame(updateLayout);
     };
     const measure = () => {
@@ -229,15 +238,17 @@ export default function MobileApp() {
     const mutations = new MutationObserver(measure);
     mutations.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] });
     window.addEventListener('resize', measure);
+    window.addEventListener(DOCK_BOUNDS_CHANGED_EVENT, measure);
     window.visualViewport?.addEventListener('resize', measure);
     updateLayout();
     return () => {
       cancelAnimationFrame(frame); observer.disconnect(); mutations.disconnect();
       tabsRef.current?.removeEventListener('transitionrun', moving);
       window.removeEventListener('resize', measure);
+      window.removeEventListener(DOCK_BOUNDS_CHANGED_EVENT, measure);
       window.visualViewport?.removeEventListener('resize', measure);
     };
-  }, [panelOpen, blockBrowser, dockPreferences.edge, dock.collapsed]);
+  }, [panelOpen, blockBrowser, dockPreferences.edge, dockPreferences.collapseAnchor, dockPreferences.collapseOffset.xRatio, dockPreferences.collapseOffset.yRatio, dock.collapsed, settings.theme]);
 
   const navigate = (url: string) => {
     const normalized = normalizeUrl(url);

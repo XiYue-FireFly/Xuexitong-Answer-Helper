@@ -319,9 +319,9 @@ export function KnowledgeBase() {
               {entry.options.length > 0 ? (
                 <div className={`kb-option-list${type === 'judgement' ? ' kb-option-list--judgement' : ''}`}>
                   {entry.options.map((option, optionIndex) => {
-                    const label = option.match(/^\s*([A-H])\s*[.\s:：、。)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + optionIndex);
+                    const label = option.match(/^\s*([A-Z])\s*[.\s:：、。)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + optionIndex);
                     const correct = isCorrectOption(entry, option, optionIndex);
-                    return <div key={`${entry.id}-${optionIndex}`} className={`kb-option${correct ? ' is-correct' : ''}`}><span>{label}</span><div>{option.replace(/^\s*[A-H]\s*[.\s:：、。)]\s*/i, '')}</div>{correct && <em><Check size={12} />正确答案</em>}</div>;
+                    return <div key={`${entry.id}-${optionIndex}`} className={`kb-option${correct ? ' is-correct' : ''}`}><span>{label}</span><div>{option.replace(/^\s*[A-Z]\s*[.\s:：、。)]\s*/i, '')}</div>{correct && <em><Check size={12} />正确答案</em>}</div>;
                   })}
                 </div>
               ) : type !== 'judgement' && <div className="kb-answer-line"><Check size={15} /><span>答案</span><strong>{entry.answer.answer}</strong></div>}

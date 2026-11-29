@@ -26,9 +26,32 @@ export interface LiquidGlassSettings {
   popupPalette: GlassPopupPalette;
   headerBlurEnabled: boolean;
   progressiveTopBlurEnabled: boolean;
+  androidCompatGlass?: boolean;
   scenes: Record<LiquidGlassSceneKey, boolean>;
   advanced: LiquidGlassAdvanced;
   previewBackdrop: PreviewBackdropId;
+}
+
+export const LIQUID_GLASS_THEME_TINT = {
+  light: { r: 241, g: 248, b: 255, hex: '#f1f8ff', css: 'rgb(241, 248, 255)' },
+  dark: { r: 14, g: 25, b: 45, hex: '#0e192d', css: 'rgb(14, 25, 45)' },
+} as const;
+
+export interface DockOpticsProfile {
+  enabled: boolean;
+  dockGlassEnabled: boolean;
+  compatMode: boolean;
+  useGpu: boolean;
+  quality: 'ultra' | 'standard';
+  progress: number;
+  blurStrength: number;
+  contentReadability: number;
+  chromaticAberration: number;
+  refractionIntensity: number;
+  saturationBoost: number;
+  readabilityMode: LiquidGlassReadabilityMode;
+  tint: [number, number, number];
+  tintRgb: [number, number, number];
 }
 
 export interface SavedLiquidGlassPreset {
@@ -167,6 +190,7 @@ export function createDefaultLiquidGlassSettings(): LiquidGlassSettings {
     popupPalette: 'dock',
     headerBlurEnabled: true,
     progressiveTopBlurEnabled: true,
+    androidCompatGlass: false,
     scenes: {
       dock: true,
       topChrome: true,
@@ -176,6 +200,38 @@ export function createDefaultLiquidGlassSettings(): LiquidGlassSettings {
     },
     advanced: { ...LIQUID_GLASS_PRESET_ANCHORS.balanced.advanced },
     previewBackdrop: 'aurora',
+  };
+}
+
+export function resolveDockGlassOpticsProfile(
+  settings: LiquidGlassSettings,
+  theme: 'light' | 'dark' | string
+): DockOpticsProfile {
+  const safe = sanitizeLiquidGlassSettings(settings);
+  const isLight = theme === 'light';
+  const palette = isLight ? LIQUID_GLASS_THEME_TINT.light : LIQUID_GLASS_THEME_TINT.dark;
+  const dockGlassEnabled = Boolean(safe.enabled && safe.scenes.dock);
+  const compatMode = Boolean(safe.androidCompatGlass);
+  const quality: 'ultra' | 'standard' =
+    !dockGlassEnabled || compatMode || safe.preset === 'classic_frosted'
+      || (safe.advanced.refractionIntensity < 0.25 && safe.progress >= 0.72)
+      ? 'standard'
+      : 'ultra';
+  return {
+    enabled: safe.enabled,
+    dockGlassEnabled,
+    compatMode,
+    useGpu: dockGlassEnabled && !compatMode,
+    quality,
+    progress: safe.progress,
+    blurStrength: safe.advanced.blurStrength,
+    contentReadability: safe.advanced.contentReadability,
+    chromaticAberration: safe.advanced.chromaticAberration,
+    refractionIntensity: safe.advanced.refractionIntensity,
+    saturationBoost: safe.advanced.saturationBoost,
+    readabilityMode: safe.readabilityMode,
+    tint: [palette.r / 255, palette.g / 255, palette.b / 255],
+    tintRgb: [palette.r, palette.g, palette.b],
   };
 }
 
@@ -295,6 +351,9 @@ export function sanitizeLiquidGlassSettings(raw: unknown): LiquidGlassSettings {
     progressiveTopBlurEnabled: typeof candidate.progressiveTopBlurEnabled === 'boolean'
       ? candidate.progressiveTopBlurEnabled
       : defaults.progressiveTopBlurEnabled,
+    androidCompatGlass: typeof candidate.androidCompatGlass === 'boolean'
+      ? candidate.androidCompatGlass
+      : defaults.androidCompatGlass,
     scenes,
     advanced,
     previewBackdrop: VALID_BACKDROPS.includes(candidate.previewBackdrop as PreviewBackdropId)
@@ -505,6 +564,9 @@ function assertStrictSettingsPayload(raw: unknown): LiquidGlassSettings {
   }
   if (obj.popupPalette !== undefined && !VALID_POPUP_PALETTE.includes(obj.popupPalette as GlassPopupPalette)) {
     throw new Error('液态玻璃配置无效：popupPalette 值不受支持。');
+  }
+  if (obj.androidCompatGlass !== undefined && typeof obj.androidCompatGlass !== 'boolean') {
+    throw new Error('液态玻璃配置无效：androidCompatGlass 必须为布尔值。');
   }
   if (obj.scenes !== undefined) {
     if (!obj.scenes || typeof obj.scenes !== 'object' || Array.isArray(obj.scenes)) {

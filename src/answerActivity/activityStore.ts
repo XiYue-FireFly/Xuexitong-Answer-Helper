@@ -84,7 +84,7 @@ function validObservedAnswer(question: QuestionItem | undefined, answer: AIAnswe
     const labels = answer.choiceLabels;
     if (!Array.isArray(labels) || !labels.length || new Set(labels).size !== labels.length || question.type === 'single' && labels.length !== 1) return false;
     const available = question.options.map((option, index) => question.optionTargets?.[index]?.label ||
-      option.match(/^\s*([A-H])\s*[.\s:\uff1a\u3001\u3002)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + index));
+      option.match(/^\s*([A-Z])\s*[.\s:\uff1a\u3001\u3002)]/i)?.[1]?.toUpperCase() || String.fromCharCode(65 + index));
     return labels.every(label => available.includes(label));
   }
   if (question.type === 'judgement') return /^(true|false|correct|wrong|正确|错误|对|错)$/i.test(answer.answer.trim());

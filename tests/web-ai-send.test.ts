@@ -24,6 +24,37 @@ function scenario() {
 }
 
 describe('Web AI send acknowledgement', () => {
+  const identified = { ...draft, promptReady: true, sentReceipt: false, buttonDisabled: false, pendingUpload: false, draftIdentity: 'request+files' };
+  it('safely retries a swallowed click with the identical retained draft and attachments', async () => {
+    const test = scenario(); let clicks = 0;
+    await sendWebPrompt({ ...test.options, requireAttachmentReceipt: true,
+      inspect: async () => clicks >= 2 ? { ...identified, sentReceipt: true } : { ...identified, attachmentState: 'ready' },
+      send: async () => { clicks++; return { ...identified, attachmentState: 'ready', attempted: true }; }
+    });
+    assert.equal(clicks, 2); assert.ok(test.options.now() >= 3000);
+  });
+  it('bounds swallowed clicks to one initial click and three extra clicks', async () => {
+    const test = scenario(); let clicks = 0;
+    await assert.rejects(sendWebPrompt({ ...test.options, inspect: async () => identified,
+      send: async () => { clicks++; return { ...identified, attempted: true }; } }), WebAISendError);
+    assert.equal(clicks, 4);
+  });
+  it.each(['busy', 'running', 'consumed', 'unknown', 'identity', 'uncertain'])('never re-enables clicking after sticky %s disappears', async marker => {
+    const test = scenario(); let clicks = 0, inspected = 0;
+    const dangerous = marker === 'busy' ? { busy: true } : marker === 'running' ? { generationState: 'running' as const } :
+      marker === 'consumed' ? { draftConsumed: true } : marker === 'unknown' ? { ready: false } : marker === 'identity' ? { draftIdentity: 'other' } : { sendUncertain: true };
+    await assert.rejects(sendWebPrompt({ ...test.options,
+      inspect: async () => (++inspected === 2 ? { ...identified, ...dangerous } : identified),
+      send: async () => { clicks++; return { ...identified, attempted: true }; }
+    }), WebAISendError);
+    assert.equal(clicks, 1);
+  });
+  it('waits through a send button disabled for over thirty seconds', async () => {
+    const test = scenario(); let clicks = 0;
+    await sendWebPrompt({ ...test.options, inspect: async () => clicks ? generating : { ...identified, buttonDisabled: test.options.now() < 45000 },
+      send: async () => { clicks++; return { ...identified, attempted: true }; } });
+    assert.equal(clicks, 1); assert.equal(test.messages.length, 0); assert.ok(test.options.now() >= 45000);
+  });
   it('sends a TXT after a long upload without asking for manual sending', async () => {
     const test = scenario();
     let clicks = 0;

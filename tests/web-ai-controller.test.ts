@@ -58,8 +58,9 @@ function scenario(items: QuestionItem[] = [question], environment: Partial<Envir
     if (command.action === 'send' && sendWorks) { sent = true; sendCount++; }
     return pageState({
       ready: composerReady, inputEnabled: composerEnabled, authState, busy: false, generationState: 'finished', messageKey: prepared?.requestId || '',
-      inputText: sent || asAttachment && prepared ? '' : formatDraft((command.prompt || (prepared ? controller.getSnapshot().prompt : 'draft')).replace(/\r\n?/g, '\n').replace(/[\u200B\uFEFF]/g, '')), attempted: command.action === 'send',
-      promptReady: Boolean(asAttachment && prepared && !sent), attachmentState: asAttachment && prepared && !sent ? 'ready' : undefined,
+      inputText: sent || asAttachment && prepared ? '' : formatDraft((command.prompt || (prepared ? controller.getSnapshot().prompt : 'draft')).replace(/\r\n?/g, '\n').replace(/[\u200B\uFEFF]/g, '')), attempted: command.action === 'send' && sendWorks,
+      promptReady: Boolean(prepared && !sent), attachmentState: asAttachment && prepared && !sent ? 'ready' : undefined,
+      buttonDisabled: !sendWorks, pendingUpload: false, draftIdentity: prepared && !sent ? prepared.requestId : undefined,
       sentReceipt: sent,
       text: sent && prepared ? answerText(JSON.stringify({ requestId: prepared.requestId, answers: answerRows(prepared.questions.map(item => ({
         id: item.id, answer: 'Apple', choiceLabels: ['A'], matchedOptions: ['Apple'], confidence, analysis: '', warnings: []
@@ -202,14 +203,17 @@ describe('Web automatic controller', () => {
     const source = test.commands.find(command => command.action === 'source' && command.resourceSource);
     expect(source?.sessionId).toBeTruthy();
   });
-  it('abandons failed upload draft and completes text questions before image retry', async () => {
+  it('preserves the mixed batch and current AI tab after upload failure, then retries in place', async () => {
     const image = { ...question, hash: 'image', media: [{ id: 'one', role: 'stem' as const, sourceUrl: 'https://school.test/image', alt: '', selector: '#image', status: 'discovered' as const }] };
     const test = scenario([image, question], { readMedia: async () => ({ ok: true, bytes: [1], mime: 'image/png', digest: 'one' }) });
     test.rejectUpload(true); await test.controller.startAutomatic();
-    expect(test.applied).toEqual(['one']); expect(test.controller.getSnapshot().phase).toBe('partial');
-    expect(test.commands.filter(command => command.action === 'open')).toHaveLength(2);
+    expect(test.applied).toEqual([]); expect(test.controller.getSnapshot()).toMatchObject({ phase: 'failed', canRetry: true, aiTab: { id: 'ai' } });
+    const batchId = test.controller.getSnapshot().batch?.requestId;
+    expect(test.commands.filter(command => command.action === 'open')).toHaveLength(1);
     test.rejectUpload(false); await test.controller.retry();
-    expect(test.applied, test.controller.getSnapshot().message).toEqual(['one', 'image']); expect(test.controller.getSnapshot().phase).toBe('completed');
+    expect(test.applied, test.controller.getSnapshot().message).toEqual(['image', 'one']); expect(test.controller.getSnapshot().phase).toBe('completed');
+    expect(test.controller.getSnapshot().batch?.requestId).toBe(batchId);
+    expect(test.commands.filter(command => command.action === 'open')).toHaveLength(1);
   });
   it.each(['deepseek', 'doubao', 'qwen'] as const)('automatically uses a guest %s composer without account confirmation', async provider => {
     const test = scenario(); test.controller.edit({ provider });
@@ -357,32 +361,30 @@ describe('Web automatic controller', () => {
     expect(test.applied).toEqual(['one']);
   });
 
-  it('imports partial answers immediately, resends only missing questions and fills after collection', async () => {
+  it('imports valid rows and skips omitted rows from a complete reply without resending', async () => {
     const test = scenario([question, { ...question, id: 'two', hash: 'two', question: 'Choose fruit again' }]);
     test.setAnswerRows((rows, attempt) => attempt === 1 ? rows.slice(0, 1) : rows);
     const importedBeforeSend: string[][] = [];
     const unsubscribe = test.controller.subscribe(() => {
       if (test.controller.getSnapshot().phase === 'sending') importedBeforeSend.push([...test.imported]);
     });
-    test.onApply(async () => { expect(test.imported).toEqual(['one', 'two']); });
+    test.onApply(async () => { expect(test.imported).toEqual(['one']); });
     await test.controller.startAutomatic(); unsubscribe();
     const prompts = test.commands.filter(command => command.action === 'prepare').map(command => JSON.parse(command.prompt!.slice(command.prompt!.lastIndexOf('\n\n{') + 2)));
-    expect(prompts).toHaveLength(2);
-    expect(prompts[1].questions.map((item: any) => item.question)).toEqual(['Choose fruit again']);
-    expect(prompts[1].requestId).not.toBe(prompts[0].requestId);
-    expect(importedBeforeSend).toContainEqual(['one']);
-    expect(test.imported).toEqual(['one', 'two']);
-    expect(test.applied).toEqual(['one', 'two']);
-    expect(test.controller.getSnapshot().phase).toBe('completed');
+    expect(prompts).toHaveLength(1);
+    expect(test.imported).toEqual(['one']);
+    expect(test.applied).toEqual(['one']);
+    expect(test.controller.getSnapshot().phase).toBe('partial');
+    expect(test.controller.getSnapshot().skipped).toMatchObject([{ questionHash: 'two', reason: 'no-valid-answer' }]);
   });
 
-  it('resends invalid single-choice rows instead of importing multiple choices', async () => {
+  it('skips invalid single-choice rows without importing or resending', async () => {
     const test = scenario();
     test.setAnswerRows((rows, attempt) => attempt === 1 ? rows.map(row => ({ ...row, choiceLabels: ['A', 'B'], matchedOptions: ['Apple', 'Banana'] })) : rows);
     await test.controller.startAutomatic();
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
-    expect(test.imported).toEqual(['one']);
-    expect(test.applied).toEqual(['one']);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
+    expect(test.imported).toEqual([]);
+    expect(test.applied).toEqual([]);
   });
 
   it('recovers complete rows from a finished truncated response and resends only the rest', async () => {
@@ -397,13 +399,32 @@ describe('Web automatic controller', () => {
     expect(payload.questions.map((item: any) => item.question)).toEqual(['Truncated fruit']);
   });
 
-  it('retries a finished malformed response with no recoverable rows instead of waiting forever', async () => {
+  it('limits tail continuation to two rounds per original hash across request IDs and renumbering', async () => {
+    const test = scenario([question, ...['two', 'three', 'four'].map(hash => ({ ...question, id: hash, hash, question: hash }))]);
+    test.setAnswerText(value => value.slice(0, value.indexOf(',{"id":"q2"') + 12));
+    await test.controller.startAutomatic();
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(3);
+    expect(test.imported).toEqual(['one', 'two', 'three']);
+    expect(test.applied).toEqual(['one', 'two', 'three']);
+    expect(test.activity.getSnapshot().task?.skipped).toEqual(['four']);
+  });
+
+  it('keeps a valid image answer with a general warning instead of blocking the image', async () => {
+    const image = { ...question, media: [{ id: 'one', role: 'stem' as const, sourceUrl: 'https://school.test/image', alt: '', selector: '#image', status: 'discovered' as const }] };
+    const test = scenario([image], { readMedia: async () => ({ ok: true, bytes: [1], mime: 'image/png', digest: 'warning-fixture' }) });
+    test.setAnswerRows(rows => rows.map(row => ({ ...row, warnings: ['请复核图中精度'] })));
+    await test.controller.startAutomatic();
+    expect(test.applied).toEqual(['one']); expect(test.controller.getSnapshot().canRetry).toBe(false);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
+  });
+
+  it('terminates a finished malformed response without resending or waiting forever', async () => {
     const test = scenario();
     test.setAnswerText((value, attempt) => attempt === 1 ? '回答格式异常' : value);
     await test.controller.startAutomatic();
-    expect(test.controller.getSnapshot().phase).toBe('completed');
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
-    expect(test.imported).toEqual(['one']);
+    expect(test.controller.getSnapshot().phase).toBe('partial');
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
+    expect(test.imported).toEqual([]);
   });
 
   it('does not resend while an old assistant message only changes rendering before the new response', async () => {
@@ -425,7 +446,7 @@ describe('Web automatic controller', () => {
     expect(test.controller.getSnapshot()).toMatchObject({ phase: 'partial', canRetry: false, visible: true });
     expect(test.imported).toEqual(['one']);
     expect(test.applied).toEqual(['one']);
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(4);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
     expect(test.activity.getSnapshot().task?.skipped).toEqual(['two']);
   });
 
@@ -433,9 +454,9 @@ describe('Web automatic controller', () => {
     const large = { ...question, question: 'x'.repeat(180000) };
     const later = { ...question, id: 'two', hash: 'two', question: 'y'.repeat(180000) };
     const test = scenario([large, later]);
-    test.setAnswerRows((rows, attempt) => attempt <= 4 ? [] : rows);
+    test.setAnswerRows((rows, attempt) => attempt === 1 ? [] : rows);
     await test.controller.startAutomatic();
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(5);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
     expect(test.imported).toEqual(['two']);
     expect(test.applied).toEqual(['two']);
     expect(test.activity.getSnapshot().task?.skipped).toEqual(['one']);
@@ -573,7 +594,7 @@ describe('Web automatic controller', () => {
     await test.controller.retry();
     expect(test.controller.getSnapshot().phase).toBe(flow === 'manual' ? 'idle' : 'completed');
     expect(test.controller.getSnapshot().batch?.requestId).toBe(requestId);
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
   });
 
   it.each(['manual', 'automatic'] as const)('retries %s sending when question text contains editor zero-width characters', async flow => {
@@ -585,7 +606,7 @@ describe('Web automatic controller', () => {
     test.setSendWorks(true);
     await test.controller.retry();
     expect(test.controller.getSnapshot().phase).toBe(flow === 'manual' ? 'idle' : 'completed');
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
   });
 
   it.each(['manual', 'automatic'] as const)('retries %s sending after editor paragraph formatting changes', async flow => {
@@ -598,7 +619,7 @@ describe('Web automatic controller', () => {
     test.setSendWorks(true);
     await test.controller.retry();
     expect(test.controller.getSnapshot().phase).toBe(flow === 'manual' ? 'idle' : 'completed');
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
   });
 
   for (const provider of ['deepseek', 'doubao', 'qwen'] as const) {
@@ -613,7 +634,7 @@ describe('Web automatic controller', () => {
       await test.controller.retry();
       expect(test.controller.getSnapshot().phase).toBe(flow === 'manual' ? 'idle' : 'completed');
       expect(test.controller.getSnapshot().batch?.requestId).toBe(requestId);
-      expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
+      expect(test.commands.filter(command => command.action === 'send')).toHaveLength(1);
       expect(test.applied).toEqual(flow === 'manual' ? [] : ['one']);
     });
   }
@@ -681,7 +702,7 @@ describe('Web automatic controller', () => {
     await test.controller.retry();
     expect(test.applied).toEqual(['large1', 'large2']);
     expect(test.controller.getSnapshot().phase).toBe('completed');
-    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(3);
+    expect(test.commands.filter(command => command.action === 'send')).toHaveLength(2);
   });
 
   it('does not send after an already-started extraction returns late', async () => {

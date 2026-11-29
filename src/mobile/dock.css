@@ -12,9 +12,9 @@
   gap: 4px;
   padding: 4px;
   border-radius: 40px;
-  background: linear-gradient(150deg, rgba(103, 121, 155, 0.56), rgba(25, 34, 55, 0.78));
-  border: 1px solid rgba(223, 236, 255, 0.36);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 5px 22px rgba(15, 23, 42, 0.20);
+  background: linear-gradient(150deg, rgba(14, 25, 45, 0.84), rgba(10, 19, 36, 0.90));
+  border: 1px solid rgba(196, 226, 255, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 5px 22px rgba(4, 14, 34, 0.28);
   backdrop-filter: blur(22px) saturate(1.45);
   -webkit-backdrop-filter: blur(22px) saturate(1.45);
   overflow: visible;
@@ -74,9 +74,9 @@
 .mobile-tabs__track[data-dragging] .mobile-tab { color: #d8eaff; }
 [data-theme='light'] .mobile-tabs__track[data-dragging] .mobile-tab { color: #1e5ba6; }
 [data-theme='light'] .mobile-tabs {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.76), rgba(219, 230, 247, 0.60));
-  border-color: rgba(255, 255, 255, 0.90);
-  box-shadow: inset 0 1px 0 white, inset 0 -1px 0 rgba(176, 194, 218, 0.18), 0 5px 22px rgba(30, 55, 110, 0.14);
+  background: linear-gradient(150deg, rgba(241, 248, 255, 0.88), rgba(226, 240, 255, 0.82));
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 white, inset 0 -1px 0 rgba(176, 194, 218, 0.18), 0 5px 22px rgba(24, 58, 118, 0.14);
 }
 [data-theme='light'] .mobile-tabs__selection {
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.76), rgba(149, 193, 255, 0.38));

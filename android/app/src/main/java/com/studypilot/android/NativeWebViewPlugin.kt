@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.KeyEvent
 import android.view.PixelCopy
 import android.content.Context
+import android.content.res.Configuration
 import android.view.inputmethod.InputMethodManager
 import android.webkit.*
 import android.widget.FrameLayout
@@ -55,6 +56,10 @@ class NativeWebViewPlugin : Plugin() {
     private var isLoading = false
     private var headerHeight = 50
     private var tabHeight = 56
+    private var browserBackgroundColor: Int? = null
+    private fun browserColor(): Int = browserBackgroundColor ?: if (
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    ) Color.rgb(14, 25, 45) else Color.rgb(241, 248, 255)
     private var keyboardVisible = false
     private val handler = Handler(Looper.getMainLooper())
     private var foreground = true
@@ -106,7 +111,7 @@ class NativeWebViewPlugin : Plugin() {
             setSupportMultipleWindows(true)
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(browserColor())
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(this, bridgeScript, setOf("*"))
         }
@@ -283,7 +288,21 @@ class NativeWebViewPlugin : Plugin() {
             }
             overlay.modalOpen = call.getBoolean("modalOpen", false) ?: false
             overlay.panelOpen = call.getBoolean("panelOpen", false) ?: false
-            tabs.values.forEach { view -> view.layoutParams = browserLayout() }
+            val themeColor = when (call.getString("theme")) {
+                "dark" -> Color.rgb(14, 25, 45)
+                "light" -> Color.rgb(241, 248, 255)
+                else -> browserColor()
+            }
+            val colorChanged = browserBackgroundColor != themeColor
+            browserBackgroundColor = themeColor
+            tabs.values.forEach { view ->
+                val next = browserLayout()
+                val previous = view.layoutParams as? FrameLayout.LayoutParams
+                if (previous == null || previous.topMargin != next.topMargin || previous.bottomMargin != next.bottomMargin) {
+                    view.layoutParams = next
+                }
+                if (colorChanged) view.setBackgroundColor(themeColor)
+            }
             call.resolve()
         }
     }
@@ -366,7 +385,7 @@ class NativeWebViewPlugin : Plugin() {
             val bitmap = Bitmap.createBitmap(maxOf(1, (width * scale).toInt()), maxOf(1, (height * scale).toInt()), Bitmap.Config.ARGB_8888)
             try {
                 val canvas = Canvas(bitmap)
-                canvas.drawColor(Color.WHITE); canvas.scale(scale, scale)
+                canvas.drawColor(browserColor()); canvas.scale(scale, scale)
                 // View.draw() bypasses the parent's drawChild scroll transform.
                 // Sample the visible viewport, including document scrolling.
                 canvas.translate((browser.left - x - browser.scrollX).toFloat(), (browser.top - y - browser.scrollY).toFloat())

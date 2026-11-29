@@ -99,7 +99,7 @@ function questionTypeHint(type?: string) {
 function buildPrompt(question: QuestionItem) {
   const optionLines = question.options.map((option, index) => {
     const label = optionLabelFromText(option, index);
-    const text = option.replace(/^\s*[A-H]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '').trim();
+    const text = option.replace(/^\s*[A-Z]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '').trim();
     return `${label}. ${text}`;
   });
   return [
@@ -142,13 +142,13 @@ function optionLabelFor(index: number) {
 }
 
 function optionLabelFromText(option: string, index: number) {
-  return toHalfWidth(option).match(/^\s*([A-H])\s*[.\s:\uff1a\u3001\u3002)]/i)?.[1]?.toUpperCase() || optionLabelFor(index);
+  return toHalfWidth(option).match(/^\s*([A-Z])\s*[.\s:\uff1a\u3001\u3002)]/i)?.[1]?.toUpperCase() || optionLabelFor(index);
 }
 
 function normalizeOptionText(text: string) {
   return toHalfWidth(text)
     .replace(/^\s*(?:answer|answers|\u6b63\u786e\u7b54\u6848|\u53c2\u8003\u7b54\u6848|\u7b54\u6848|\u9009\u9879|\u9009\u62e9)\s*[:\uff1a]?\s*/i, '')
-    .replace(/^\s*[A-H]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '')
+    .replace(/^\s*[A-Z]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/gi, ' ')
     .replace(/[^\u2E80-\u9FFFA-Za-z0-9]+/g, '')
@@ -158,11 +158,11 @@ function normalizeOptionText(text: string) {
 
 function extractChoiceLabels(answer: string) {
   const value = toHalfWidth(answer);
-  const compact = value.replace(/\s+/g, '').match(/^[A-H]{1,8}$/i)?.[0] || '';
+  const compact = value.replace(/\s+/g, '').match(/^[A-Z]{1,26}$/i)?.[0] || '';
   // 零宽断言边界：消费型边界会让“A、C”只提取到 A（分隔符被上一个匹配吃掉）
   const labels = compact
     ? compact.split('')
-    : Array.from(value.matchAll(/(?:(?<=答案)|(?<=选项)|(?<=选择)|(?<![A-Za-z]))([A-H])(?![A-Za-z])/gi)).map((match) => match[1]);
+    : Array.from(value.matchAll(/(?:(?<=答案)|(?<=选项)|(?<=选择)|(?<![A-Za-z]))([A-Z])(?![A-Za-z])/gi)).map((match) => match[1]);
   return Array.from(new Set(labels.map((label) => label.toUpperCase())));
 }
 
@@ -245,7 +245,7 @@ function matchOptionsByText(question: QuestionItem, rawAnswer: string, rawMatche
 function normalizeAnswer(question: QuestionItem, rawAnswer: string, rawLabels?: unknown, rawMatched?: unknown) {
   const answer = String(rawAnswer || '\u672a\u8bc6\u522b\u5230\u7b54\u6848');
   const providedLabels = Array.isArray(rawLabels)
-    ? rawLabels.map((item) => String(item).trim().toUpperCase()).filter((label) => /^[A-H]$/.test(label))
+    ? rawLabels.map((item) => String(item).trim().toUpperCase()).filter((label) => /^[A-Z]$/.test(label))
     : extractChoiceLabels(answer);
   const textMatches = matchOptionsByText(question, answer, rawMatched);
   const textLabels = textMatches.map((item) => item.label);

@@ -1,5 +1,5 @@
 import { appStore, type QuestionItem } from '../store/appStore';
-import { WEB_AI_BROWSER_EVENT, webActionScript, type WebCommand } from '../webAI/browserBridge';
+import { WEB_AI_BROWSER_EVENT, executeWebAction, type WebCommand } from '../webAI/browserBridge';
 import { WEB_AI_PROVIDERS } from '../webAI/protocol';
 import { composerTextMatches } from '../webAI/composerText';
 import { NativeWebView } from './nativeWebViewPlugin';
@@ -96,13 +96,13 @@ export function startAndroidBrowser(): () => void {
       }
       return { tabId: state.tabId, url: state.url };
     }
-    const { result } = await NativeWebView.executeScript(webActionScript(detail, composerTextMatches), state.tabId);
+    const { result } = await executeWebAction(detail, composerTextMatches, script => NativeWebView.executeScript(script, state.tabId));
     check(detail);
     const parsed = typeof result === 'string' ? JSON.parse(result) : result;
     if (detail.action === 'send' && parsed?.needsEnter) {
       check(detail);
       await NativeWebView.sendEnter(state.tabId);
-      return { ...parsed, attempted: true, needsEnter: false };
+      return { ...parsed, attempted: true, needsEnter: false, sendUncertain: true };
     }
     return parsed;
   });

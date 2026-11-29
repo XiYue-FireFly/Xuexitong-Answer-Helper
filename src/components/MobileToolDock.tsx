@@ -1,16 +1,28 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import {
   BookOpen, Bug, Coins, History, LibraryBig, SlidersHorizontal, Sparkles,
 } from 'lucide-react';
 import { useDockGlass, type DockGlassSource } from '../mobile/useDockGlass';
 import { releaseIndex, rubberBand } from '../mobile/dockPhysics';
 import '../mobile/dock.css';
-import { dockBounds } from '../ui/dockState';
-import { useDockPreferences } from '../ui/dockPreferences';
+import {
+  clampCollapsedPosition,
+  dockBounds,
+  pointToCollapseOffset,
+  type DockArea,
+  type DockRect,
+} from '../ui/dockState';
+import { updateDockPreferences, useDockPreferences } from '../ui/dockPreferences';
 import './dockAdaptive.css';
 import { NativeWebView } from '../platform/nativeWebViewPlugin';
 
 export type MobileToolTab = 'automation' | 'snapshot' | 'tokens' | 'history' | 'bugs' | 'tutorial' | 'settings';
+
+/** Pointer movement beyond this distance (CSS px) enters collapsed-capsule drag repositioning and suppresses expand click. */
+export const COLLAPSE_DRAG_THRESHOLD_PX = 8;
+
+/** Dispatched on `window` whenever the dock bounds update (including same-size collapsed dragging) so native overlays stay in sync. */
+export const DOCK_BOUNDS_CHANGED_EVENT = 'studypilot:dock-bounds-changed';
 
 const tabs: { id: MobileToolTab; label: string; icon: typeof Sparkles }[] = [
   { id: 'automation', label: '答题', icon: Sparkles },
@@ -38,16 +50,57 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
   const vertical = preferences.edge === 'left' || preferences.edge === 'right';
   const items = compact ? tabs.filter(tab => ['automation', 'snapshot', 'settings'].includes(tab.id)) : tabs;
   const selectedTab = items.some(tab => tab.id === activeTab) ? activeTab : 'settings';
-  const [bounds, setBounds] = useState({ left: 14, top: 140, width: 62, height: 62 });
+  const [bounds, setBounds] = useState<DockRect>({ left: 14, top: 140, width: 62, height: 62 });
+  const [draggingCollapsed, setDraggingCollapsed] = useState(false);
+
+  const measureArea = (): DockArea | null => {
+    const workspace = navRef.current?.parentElement;
+    if (!workspace) return null;
+    const mobile = workspace.classList.contains('mobile-shell');
+    const header = document.querySelector('.mobile-header')?.getBoundingClientRect();
+    if (mobile) {
+      const top = header?.bottom || 90;
+      const vpW = window.visualViewport?.width || innerWidth;
+      const vpH = window.visualViewport?.height || innerHeight;
+      return { x: 0, y: top, width: vpW, height: Math.max(0, vpH - top) };
+    }
+    const top = Math.min(98, workspace.clientHeight / 4);
+    return { x: 0, y: top, width: workspace.clientWidth, height: Math.max(0, workspace.clientHeight - top) };
+  };
+
+  const emitBoundsChanged = (next: DockRect, dragging: boolean) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(DOCK_BOUNDS_CHANGED_EVENT, { detail: { ...next, dragging } }));
+    }
+  };
+
+  const collapseDrag = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startLeft: number;
+    startTop: number;
+    width: number;
+    height: number;
+    area: DockArea;
+    latestLeft: number;
+    latestTop: number;
+    moved: boolean;
+    target: HTMLButtonElement;
+  } | null>(null);
+  const suppressExpandClick = useRef(false);
+
   useLayoutEffect(() => {
     const measure = () => {
-      const workspace = navRef.current?.parentElement;
-      if (!workspace) return;
-      const mobile = workspace.classList.contains('mobile-shell');
-      const header = document.querySelector('.mobile-header')?.getBoundingClientRect();
-      const area = mobile ? { x: 0, y: header?.bottom || 90, width: innerWidth, height: innerHeight - (header?.bottom || 90) }
-        : { x: 0, y: Math.min(98, workspace.clientHeight / 4), width: workspace.clientWidth, height: workspace.clientHeight - Math.min(98, workspace.clientHeight / 4) };
-      setBounds(dockBounds(preferences.edge, collapsed, items.length, area));
+      if (collapseDrag.current?.moved) return;
+      const area = measureArea();
+      if (!area) return;
+      const next = dockBounds(preferences.edge, collapsed, items.length, area, {
+        anchor: preferences.collapseAnchor,
+        offset: preferences.collapseOffset,
+      });
+      setBounds(next);
+      emitBoundsChanged(next, false);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -55,8 +108,20 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
     const header = document.querySelector('.mobile-header'); if (header) observer.observe(header);
     window.addEventListener('resize', measure);
     window.visualViewport?.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('resize', measure); window.visualViewport?.removeEventListener('resize', measure); };
-  }, [preferences.edge, collapsed, compact]);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [
+    preferences.edge,
+    preferences.collapseAnchor,
+    preferences.collapseOffset.xRatio,
+    preferences.collapseOffset.yRatio,
+    collapsed,
+    compact,
+  ]);
+
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const glass = useDockGlass(trackRef, scrollRef, navRef, theme, glassSource, vertical, collapsed, preferences.glass);
@@ -64,6 +129,114 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
     lastX: number; time: number; velocity: number; scroll: number; moved: boolean; dragging: boolean; timer: ReturnType<typeof setTimeout>; target: HTMLButtonElement } | null>(null);
   const autoFrame = useRef(0);
   const suppressClick = useRef(false);
+
+  const cancelCollapseDrag = () => {
+    const current = collapseDrag.current;
+    if (!current) return;
+    collapseDrag.current = null;
+    suppressExpandClick.current = true;
+    setDraggingCollapsed(false);
+    if (current.target.hasPointerCapture?.(current.pointerId)) {
+      try { current.target.releasePointerCapture(current.pointerId); } catch { /* ignore */ }
+    }
+    const area = measureArea();
+    if (area) {
+      const restored = dockBounds(preferences.edge, collapsed, items.length, area, {
+        anchor: preferences.collapseAnchor,
+        offset: preferences.collapseOffset,
+      });
+      setBounds(restored);
+      emitBoundsChanged(restored, false);
+      glass.animate();
+    }
+  };
+
+  useEffect(() => {
+    const onBlur = () => cancelCollapseDrag();
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
+  }, [preferences.edge, preferences.collapseAnchor, preferences.collapseOffset.xRatio, preferences.collapseOffset.yRatio, collapsed, items.length]);
+
+  useEffect(() => {
+    if (!collapsed && collapseDrag.current) {
+      cancelCollapseDrag();
+    }
+  }, [collapsed]);
+
+  const onCollapsePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!collapsed || !event.isPrimary || event.button !== 0) return;
+    const area = measureArea();
+    if (!area) return;
+    suppressExpandClick.current = false;
+    const target = event.currentTarget;
+    try { target.setPointerCapture(event.pointerId); } catch { /* ignore synthetic events without capture */ }
+    collapseDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startLeft: bounds.left,
+      startTop: bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+      area,
+      latestLeft: bounds.left,
+      latestTop: bounds.top,
+      moved: false,
+      target,
+    };
+  };
+
+  const onCollapsePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = collapseDrag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const dx = event.clientX - current.startX;
+    const dy = event.clientY - current.startY;
+    if (!current.moved && Math.hypot(dx, dy) > COLLAPSE_DRAG_THRESHOLD_PX) {
+      current.moved = true;
+      suppressExpandClick.current = true;
+      setDraggingCollapsed(true);
+    }
+    if (current.moved) {
+      event.preventDefault();
+      const clamped = clampCollapsedPosition(
+        current.startLeft + dx,
+        current.startTop + dy,
+        current.width,
+        current.height,
+        current.area
+      );
+      current.latestLeft = clamped.left;
+      current.latestTop = clamped.top;
+      setBounds(clamped);
+      emitBoundsChanged(clamped, true);
+      glass.animate();
+    }
+  };
+
+  const onCollapsePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = collapseDrag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    collapseDrag.current = null;
+    if (current.target.hasPointerCapture?.(current.pointerId)) {
+      try { current.target.releasePointerCapture(current.pointerId); } catch { /* ignore */ }
+    }
+    if (current.moved) {
+      suppressExpandClick.current = true;
+      setDraggingCollapsed(false);
+      const offset = pointToCollapseOffset(
+        current.latestLeft,
+        current.latestTop,
+        current.width,
+        current.height,
+        current.area
+      );
+      updateDockPreferences({ collapseAnchor: 'custom', collapseOffset: offset });
+      emitBoundsChanged({ left: current.latestLeft, top: current.latestTop, width: current.width, height: current.height }, false);
+      glass.animate();
+    } else {
+      setDraggingCollapsed(false);
+    }
+  };
 
   const coordinate = (x: number, y: number) => vertical ? y : x;
   const offset = (element: HTMLElement) => vertical ? element.offsetTop : element.offsetLeft;
@@ -115,8 +288,6 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
     const current = gesture.current;
     if (!current) return;
     clearTimeout(current.timer); cancelAnimationFrame(autoFrame.current); autoFrame.current = 0;
-    // Captured drags keep following horizontally even when the finger moves
-    // above the glass. Only a real pointer cancellation abandons selection.
     let selected = current.dragging ? follow(coordinate(current.latestX, current.latestY)) : null;
     if (selected && !cancelled) {
       const items = Array.from(trackRef.current!.querySelectorAll<HTMLButtonElement>('.mobile-tab'));
@@ -162,7 +333,6 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
     if (!selected) return;
     const measure = () => {
       if (gesture.current) return;
-      // Layout offsets exclude press transforms and move with the scrolling track.
       glass.target(offset(selected), extent(selected), !track.dataset.ready);
       const left = offset(selected);
       const right = left + extent(selected);
@@ -172,14 +342,13 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
       }
     };
     measure();
-    // The first position is immediate; later changes slide the same capsule.
     const frame = requestAnimationFrame(() => { track.dataset.ready = 'true'; });
     const observer = new ResizeObserver(measure);
     observer.observe(track);
     observer.observe(selected);
     observer.observe(scroller);
     const resize = () => finish(true);
-    const hidden = () => { if (document.hidden) finish(true); };
+    const hidden = () => { if (document.hidden) { finish(true); cancelCollapseDrag(); } };
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', hidden);
     return () => {
@@ -193,6 +362,8 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
 
   return <nav ref={navRef} className={`mobile-tabs adaptive-dock${collapsed ? ' is-collapsed' : ''}`} aria-label="工具导航"
     data-edge={preferences.edge} data-vertical={vertical} data-glass={preferences.glass} data-compact={compact}
+    data-collapse-anchor={preferences.collapseAnchor}
+    data-dragging-collapsed={draggingCollapsed ? 'true' : undefined}
     style={bounds}
     onContextMenu={event => event.preventDefault()}
     onPointerMove={event => {
@@ -246,8 +417,22 @@ export function MobileToolDock({ activeTab, panelOpen, navRef, onSelect, theme =
         </button>)}
       </div>
     </div>
-    <button type="button" className="dock-answer" aria-label="答题 · 展开工具栏" aria-expanded={!collapsed}
-      tabIndex={collapsed ? 0 : -1} aria-hidden={!collapsed} onClick={() => onExpand?.()}>
+    <button type="button" className="dock-answer" aria-label="答题 · 展开工具栏（可拖动调整收缩位置）" aria-expanded={!collapsed}
+      tabIndex={collapsed ? 0 : -1} aria-hidden={!collapsed}
+      onPointerDown={onCollapsePointerDown}
+      onPointerMove={onCollapsePointerMove}
+      onPointerUp={onCollapsePointerUp}
+      onPointerCancel={() => cancelCollapseDrag()}
+      onLostPointerCapture={() => { if (collapseDrag.current) cancelCollapseDrag(); }}
+      onClick={event => {
+        if (event.detail !== 0 && suppressExpandClick.current) {
+          event.preventDefault();
+          suppressExpandClick.current = false;
+          return;
+        }
+        suppressExpandClick.current = false;
+        onExpand?.();
+      }}>
       <Sparkles size={25} strokeWidth={1.8} aria-hidden="true" /><span>答题</span>
     </button>
   </nav>;

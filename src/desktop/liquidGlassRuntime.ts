@@ -1,7 +1,9 @@
 import './liquidGlassTheme.css';
 import {
   getProgressTier,
+  LIQUID_GLASS_THEME_TINT,
   liquidGlassStore,
+  resolveDockGlassOpticsProfile,
   type LiquidGlassSettings,
 } from './liquidGlassStore';
 import { installLiquidGlassSettingsUI } from './liquidGlassSettingsUI';
@@ -23,14 +25,15 @@ export function computeLiquidGlassCssVars(settings: LiquidGlassSettings): Record
     : 0;
   const saturate = enabled ? (1.05 + advanced.saturationBoost * 0.95).toFixed(2) : '1.00';
 
-  const surfaceAlphaDark = (0.76 + advanced.contentReadability * 0.20).toFixed(3);
-  const surfaceAlphaLight = (0.50 + advanced.contentReadability * 0.40).toFixed(3);
-  const cardAlphaDark = (0.56 + advanced.contentReadability * 0.30).toFixed(3);
-  const cardAlphaLight = (0.58 + advanced.contentReadability * 0.34).toFixed(3);
-  const chromeAlphaDark = (0.72 + advanced.contentReadability * 0.20).toFixed(3);
-  const chromeAlphaLight = (0.56 + advanced.contentReadability * 0.36).toFixed(3);
-  const dockAlphaDark = (0.38 + advanced.contentReadability * 0.38).toFixed(3);
-  const dockAlphaLight = (0.52 + advanced.contentReadability * 0.36).toFixed(3);
+  // Maintain WCAG AA composited contrast floors across all 0..1 readability extremes over pure white/black.
+  const surfaceAlphaDark = (0.78 + advanced.contentReadability * 0.18).toFixed(3);
+  const surfaceAlphaLight = (0.74 + advanced.contentReadability * 0.22).toFixed(3);
+  const cardAlphaDark = (0.62 + advanced.contentReadability * 0.26).toFixed(3);
+  const cardAlphaLight = (0.74 + advanced.contentReadability * 0.22).toFixed(3);
+  const chromeAlphaDark = (0.78 + advanced.contentReadability * 0.18).toFixed(3);
+  const chromeAlphaLight = (0.76 + advanced.contentReadability * 0.20).toFixed(3);
+  const dockAlphaDark = (0.76 + advanced.contentReadability * 0.18).toFixed(3);
+  const dockAlphaLight = (0.74 + advanced.contentReadability * 0.20).toFixed(3);
 
   const prismOpacity = enabled ? (advanced.chromaticAberration * 0.85).toFixed(3) : '0';
   const refractionOpacity = enabled ? (advanced.refractionIntensity * 0.92).toFixed(3) : '0';
@@ -45,6 +48,8 @@ export function computeLiquidGlassCssVars(settings: LiquidGlassSettings): Record
     '--lg-header-extent-px': `${headerExtentPx}px`,
     '--lg-dock-blur-px': `${dockBlurPx}px`,
     '--lg-saturate': saturate,
+    '--lg-tint-rgb-light': `${LIQUID_GLASS_THEME_TINT.light.r}, ${LIQUID_GLASS_THEME_TINT.light.g}, ${LIQUID_GLASS_THEME_TINT.light.b}`,
+    '--lg-tint-rgb-dark': `${LIQUID_GLASS_THEME_TINT.dark.r}, ${LIQUID_GLASS_THEME_TINT.dark.g}, ${LIQUID_GLASS_THEME_TINT.dark.b}`,
     '--lg-surface-alpha-dark': surfaceAlphaDark,
     '--lg-surface-alpha-light': surfaceAlphaLight,
     '--lg-card-alpha-dark': cardAlphaDark,
@@ -74,13 +79,14 @@ export function applyLiquidGlassToRoot(doc: Document, settings: LiquidGlassSetti
   if (!root) return;
   const tier = getProgressTier(settings.progress);
   const theme = root.dataset.theme === 'light'
-    || doc.querySelector<HTMLElement>('.desktop-shell')?.dataset?.theme === 'light'
+    || doc.querySelector<HTMLElement>('.desktop-shell, .mobile-shell')?.dataset?.theme === 'light'
     ? 'light'
     : 'dark';
 
   root.dataset.lgReady = 'true';
   root.dataset.lgTheme = theme;
   root.dataset.lgEnabled = String(settings.enabled);
+  root.dataset.lgCompat = String(Boolean(settings.androidCompatGlass));
   root.dataset.lgPreset = settings.preset;
   root.dataset.lgTier = tier.tier;
   root.dataset.lgReadability = settings.readabilityMode;
@@ -102,10 +108,7 @@ export function applyLiquidGlassToRoot(doc: Document, settings: LiquidGlassSetti
 }
 
 export function targetDockGlassQuality(settings: LiquidGlassSettings): 'ultra' | 'standard' {
-  if (!settings.enabled || !settings.scenes.dock) return 'standard';
-  if (settings.preset === 'classic_frosted') return 'standard';
-  if (settings.advanced.refractionIntensity < 0.25 && settings.progress >= 0.72) return 'standard';
-  return 'ultra';
+  return resolveDockGlassOpticsProfile(settings, 'dark').quality;
 }
 
 export function syncDockGlassPreference(settings: LiquidGlassSettings, doc?: Document): 'ultra' | 'standard' {
@@ -117,12 +120,13 @@ export function syncDockGlassPreference(settings: LiquidGlassSettings, doc?: Doc
       const currentGlass = parsed?.glass === 'standard' ? 'standard' : 'ultra';
       if (!existingRaw || currentGlass !== targetGlass) {
         const next = {
+          ...(parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}),
           edge: ['left', 'right', 'bottom', 'top'].includes(parsed?.edge) ? parsed.edge : 'bottom',
           glass: targetGlass,
           autoCollapse: parsed?.autoCollapse !== false,
         };
         window.localStorage.setItem(DOCK_PREFERENCES_KEY, JSON.stringify(next));
-        if (doc?.querySelector('.desktop-shell')) {
+        if (doc?.querySelector('.desktop-shell, .mobile-shell')) {
           void import('../ui/dockPreferences')
             .then(mod => mod.updateDockPreferences({ glass: targetGlass }))
             .catch(() => undefined);
@@ -251,7 +255,7 @@ export function installLiquidGlassRuntime(doc: Document = document): () => void 
 
   const handleShellAppearance = () => {
     if (shellSynced || disposed) return;
-    if (doc.querySelector('.desktop-shell')) {
+    if (doc.querySelector('.desktop-shell, .mobile-shell')) {
       shellSynced = true;
       // Re-read storage after Rust restoreImportedProfile() and React mount.
       liquidGlassStore.reloadFromStorage();

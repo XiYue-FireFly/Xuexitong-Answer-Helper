@@ -2,7 +2,7 @@ import type { WebProvider } from './protocol';
 import type { WebMediaAttachment } from './questionMedia';
 
 export type BrowserSource = { tabId: string; url: string };
-export type WebCommand = { action: 'source' | 'open' | 'inspect' | 'prepare' | 'send' | 'focus'; provider?: WebProvider; tabId?: string; prompt?: string; deadline?: number; sessionId?: string; resourceSource?: BrowserSource; attachments?: WebMediaAttachment[]; isCancelled?: () => boolean };
+export type WebCommand = { action: 'source' | 'open' | 'inspect' | 'prepare' | 'send' | 'focus'; provider?: WebProvider; tabId?: string; prompt?: string; deadline?: number; operationId?: string; sessionId?: string; resourceSource?: BrowserSource; attachments?: WebMediaAttachment[]; isCancelled?: () => boolean };
 export type WebPageState = {
   ready: boolean; busy: boolean; text: string; inputText?: string; inputEnabled?: boolean; attempted?: boolean;
   needsEnter?: boolean; reason?: string; error?: string;
@@ -11,19 +11,41 @@ export type WebPageState = {
   generationState?: 'running' | 'finished' | 'unknown';
   messageKey?: string;
   sentReceipt?: boolean;
+  buttonDisabled?: boolean; pendingUpload?: boolean;
+  draftIdentity?: string; draftConsumed?: boolean; sendUncertain?: boolean;
 };
 export const WEB_AI_BROWSER_EVENT = 'studypilot:web-ai-browser';
 export function webActionScript(command: WebCommand, compare: (actual: string, expected: string) => boolean) {
   const files = (command.attachments || []).map(file => ({ name: file.name, mime: file.mime,
     bytes: command.action === 'prepare' ? file.bytes : [] }));
-  return `(${webPageAction.toString()})(${JSON.stringify(command.action)}, ${JSON.stringify(command.provider)}, ${JSON.stringify(command.prompt || '')}, ${JSON.stringify(command.deadline || 0)}, (${compare.toString()}), ${JSON.stringify(files)})`;
+  return `(${webPageAction.toString()})(${JSON.stringify(command.action)}, ${JSON.stringify(command.provider)}, ${JSON.stringify(command.prompt || '')}, ${JSON.stringify(command.deadline || 0)}, (${compare.toString()}), ${JSON.stringify(files)}, ${JSON.stringify(command.operationId || '')})`;
+}
+
+// Keep the underlying page operation alive until it observes cancellation;
+// callers must not release the provider lock while a late paste is still running.
+export async function executeWebAction(command: WebCommand, compare: (actual: string, expected: string) => boolean,
+  execute: (script: string) => Promise<any>) {
+  const operationId = crypto.randomUUID();
+  let cancelled = false;
+  const timer = setInterval(() => {
+    if (!cancelled && command.isCancelled?.()) {
+      cancelled = true;
+      void execute(`(window.__studyPilotCancelledOperations ||= {})[${JSON.stringify(operationId)}] = true`).catch(() => undefined);
+    }
+  }, 50);
+  try { return await execute(webActionScript({ ...command, operationId }, compare)); }
+  finally {
+    clearInterval(timer);
+    await execute(`delete (window.__studyPilotCancelledOperations || {})[${JSON.stringify(operationId)}]`).catch(() => undefined);
+  }
 }
 export function browserCommand<T = BrowserSource & WebPageState>(command: WebCommand): Promise<T> {
   return new Promise((resolve, reject) => {
     const labels = { source: '读取标签', open: '打开网站', inspect: '检查输入与回答', prepare: '填入提示词', send: '点击发送', focus: '切换标签' };
-    const deadline = Date.now() + 15000;
+    const timeout = command.action === 'prepare' && command.attachments?.length ? 120000 : 15000;
+    const deadline = Date.now() + timeout;
     let settled = false;
-    const timer = window.setTimeout(() => { settled = true; reject(new Error(`浏览器操作超时（${labels[command.action]}），请检查页面后点击“重试”。`)); }, 15000);
+    const timer = window.setTimeout(() => { settled = true; reject(new Error(`浏览器操作超时（${labels[command.action]}），请检查页面后点击“重试”。`)); }, timeout);
     window.dispatchEvent(new CustomEvent(WEB_AI_BROWSER_EVENT, { detail: { ...command, deadline,
       isCancelled: () => settled || Boolean(command.isCancelled?.()), onComplete: (result: T & { error?: string }) => {
       if (settled) return;
@@ -35,8 +57,13 @@ export function browserCommand<T = BrowserSource & WebPageState>(command: WebCom
 }
 
 // Serialized into the selected WebView. Keep this function self-contained.
-export function webPageAction(action: string, provider: string, prompt: string, deadline: number, matchesText: (actual: string, expected: string) => boolean, attachments: { name: string; mime: string; bytes: number[] }[] = []) {
+export function webPageAction(action: string, provider: string, prompt: string, deadline: number, matchesText: (actual: string, expected: string) => boolean, attachments: { name: string; mime: string; bytes: number[] }[] = [], operationId = '') {
+  const checkOperation = () => {
+    if (operationId && (window as any).__studyPilotCancelledOperations?.[operationId]) throw new Error('操作已停止。');
+    if (deadline && Date.now() >= deadline) throw new Error('网页操作已超时。');
+  };
   if (deadline && Date.now() >= deadline) return { error: '网页操作已超时，请检查页面后点击“重试”。' };
+  checkOperation();
   const adapters: Record<string, { hosts: string[]; input: string; send: string; stop: string; answer: string }> = {
     deepseek: { hosts: ['chat.deepseek.com'], input: 'textarea#chat-input, textarea[placeholder]',
       send: 'button[aria-label="发送"], [role="button"][aria-label="发送"], button[aria-label="Send"], [role="button"][aria-label="Send"], [data-testid="send-button"]',
@@ -64,7 +91,7 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     return node !== input && /^(p|div|li)$/.test(node.tagName.toLowerCase()) && !text.endsWith('\n') ? `${text}\n` : text;
   };
   const inputText = () => normalize(input instanceof HTMLTextAreaElement ? input.value : input ? richText(input) : '');
-  type Receipt = { prompt: string; files: string[] };
+  type Receipt = { prompt: string; files: string[]; fileIds: string[] };
   const composerInput = input as (HTMLElement & { __studyPilotPrompt?: Receipt }) | undefined;
   const primarySelector = 'button.ds-button--primary.ds-button--circle, [role="button"].ds-button--primary.ds-button--circle';
   let composer: HTMLElement | null = null;
@@ -112,7 +139,7 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     const scope = shelfParent && !shelfParent.matches('body, html') &&
       !shelfParent.querySelectorAll(adapter.answer + ', [data-message-id], [data-msg-id], [data-message-author-role], .ds-message').length &&
       shelfParent.querySelectorAll('img[alt], [data-file-name], [data-filename]').length ? shelfParent : composer;
-    const found = new Map<string, 'pending' | 'ready' | 'failed'>();
+    const found = new Map<string, { status: 'pending' | 'ready' | 'failed'; identity: string }>();
     const nodes = scope?.querySelectorAll<HTMLElement>('[data-file-name], [data-filename], img[alt], [title], [aria-label], [class*="file"], [class*="File"], [class*="attachment"], [class*="Attachment"], span, a, p') || [];
     for (const node of Array.from(nodes)) {
       if (!visible(node) || input?.contains(node) || node.closest('[data-message-id], [data-msg-id], [data-message-author-role], [data-testid="receive_message"], [data-testid="send_message"]')) continue;
@@ -122,13 +149,16 @@ export function webPageAction(action: string, provider: string, prompt: string, 
       const card = node.closest<HTMLElement>('[data-file-name], [data-filename], [data-status], [data-state], [data-upload-status], [aria-busy="true"], [class*="file"], [class*="File"], [class*="attachment"], [class*="Attachment"]') || (node.matches('img[alt]') ? node.closest<HTMLElement>('[role="button"]') : null) || node;
       const status = [card.getAttribute('data-status'), card.getAttribute('data-state'), card.getAttribute('data-upload-status'), renderedText(card, card)].join(' ');
       const failed = /failed|error|上传失败|解析失败|重试/i.test(status);
-      const pending = /pending|uploading|loading|processing|parsing|上传中|正在上传|解析中|处理中/i.test(status) || card.matches('[aria-busy="true"]') ||
-        Array.from(card.querySelectorAll('[role="progressbar"], [aria-busy="true"], [class*="loading"], [class*="Loading"]')).some(indicator => rendered(indicator, card) && visible(indicator));
+      const pending = /pending|uploading|loading|processing|parsing|上传中|正在上传|解析中|处理中|\d+\s*%/i.test(status) || card.matches('[aria-busy="true"]') ||
+        Array.from(card.querySelectorAll('[role="progressbar"], [aria-busy="true"], [class*="loading"], [class*="Loading"], [class*="spin"], [class*="Spin"], svg circle[stroke-dasharray], svg circle[stroke-dashoffset], svg [class*="progress"]')).some(indicator => rendered(indicator, card) && visible(indicator)) ||
+        Array.from(card.querySelectorAll('img')).some(image => rendered(image, card) && (!image.complete || image.naturalWidth === 0));
       const next = failed ? 'failed' : pending ? 'pending' : 'ready';
       const old = found.get(name);
-      found.set(name, old === 'failed' || next === 'failed' ? 'failed' : old === 'pending' || next === 'pending' ? 'pending' : 'ready');
+      const identityNode = card as HTMLElement & { __studyPilotAttachmentIdentity?: string };
+      identityNode.__studyPilotAttachmentIdentity ||= crypto.randomUUID();
+      found.set(name, { status: old?.status === 'failed' || next === 'failed' ? 'failed' : old?.status === 'pending' || next === 'pending' ? 'pending' : 'ready', identity: old?.identity || identityNode.__studyPilotAttachmentIdentity });
     }
-    return Array.from(found, ([name, status]) => ({ name, status }));
+    return Array.from(found, ([name, value]) => ({ name, ...value }));
   };
   const attachmentMatches = (expected: string) => {
     const receipt = composerInput?.__studyPilotPrompt;
@@ -137,6 +167,7 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     const textFiles = current.filter(file => !images.includes(file.name));
     return Boolean(receipt && receipt.prompt === expected && current.length && current.length === receipt.files.length &&
       current.every(file => receipt.files.includes(file.name)) && images.every(name => current.some(file => file.name === name)) &&
+      current.every(file => receipt.fileIds.includes(file.identity)) &&
       textFiles.length <= 1 && textFiles.every(file => /\.txt$/i.test(file.name)) &&
       (textFiles.length ? !inputText().trim() : matchesText(inputText(), expected)));
   };
@@ -144,7 +175,7 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     const current = files();
     return current.length ? current.some(file => file.status === 'failed') ? 'failed' : current.some(file => file.status === 'pending') ? 'pending' : 'ready' : undefined;
   };
-  const matchesPrompt = () => files().length ? attachmentMatches(prompt) : matchesText(inputText(), prompt);
+  const matchesPrompt = () => files().length ? attachmentMatches(prompt) : !attachments.length && matchesText(inputText(), prompt);
   const texts = Array.from(document.querySelectorAll<HTMLElement>(adapter.answer)).filter(visible).map(element => element.innerText).filter(Boolean);
   const busy = Boolean(first(adapter.stop) || stopIcon);
   // The instructions include an example requestId before the actual batch.
@@ -162,7 +193,19 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     const txt = expectedFiles.filter(name => /\.txt$/i.test(name));
     return (text.includes(requestId) || txt.some(name => text.includes(name))) && expectedFiles.every(name => text.includes(name)) && attachments.every(file => text.includes(file.name));
   }));
+  const sendCandidates = Array.from(composer?.querySelectorAll<HTMLElement>(adapter.send) || []).filter(visible);
+  if (!sendCandidates.length && iconControl && !stopIcon) sendCandidates.push(iconControl);
+  const disabled = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return element.matches(':disabled, [aria-disabled="true"], [data-disabled="true"], .ds-button--disabled') ||
+      Boolean(element.closest('[aria-disabled="true"], [inert]')) || style.pointerEvents === 'none' || style.cursor === 'not-allowed' ||
+      (style.opacity !== '' && Number(style.opacity) <= 0.45);
+  };
+  const buttonDisabled = sendCandidates.length > 0 && sendCandidates.every(disabled);
   const state = { ready: Boolean(input), busy, text: texts[texts.length - 1] || '', inputText: input ? inputText() : undefined,
+    buttonDisabled, pendingUpload: attachmentState() === 'pending',
+    draftIdentity: receipt?.prompt === prompt && matchesPrompt() ? JSON.stringify([prompt, receipt.files.slice().sort(), receipt.fileIds.slice().sort()]) : undefined,
+    draftConsumed: Boolean(receipt?.prompt === prompt && !inputText().trim() && !files().length),
     sentReceipt,
     attachmentState: attachmentState(), promptReady: Boolean(composerInput?.__studyPilotPrompt &&
       (attachmentMatches(prompt || composerInput.__studyPilotPrompt.prompt) || (!files().length && matchesText(inputText(), prompt || composerInput.__studyPilotPrompt.prompt)))) };
@@ -207,15 +250,17 @@ export function webPageAction(action: string, provider: string, prompt: string, 
         // A synthetic upload is only an attempt. Require each named chip from
         // the site before allowing this prompt to be sent.
         for (let attempt = 0; ; attempt++) {
+          checkOperation();
           const current = files();
           if (expectedNames.every(name => current.some(file => file.name === name))) break;
-          if (attempt >= 80 || deadline && Date.now() >= deadline) return { error: 'AI 网页未确认全部图片附件，已保留题目，请检查上传入口后重试。' };
+          if (attempt >= 1000 || deadline && Date.now() >= deadline) return { error: 'AI 网页未确认全部图片附件，已保留题目，请检查上传入口后重试。' };
           await new Promise(resolve => setTimeout(resolve, 100));
         }
       }
-      composerInput!.__studyPilotPrompt = { prompt, files: files().map(file => file.name) };
+      composerInput!.__studyPilotPrompt = { prompt, files: files().map(file => file.name), fileIds: files().map(file => file.identity) };
     }
     const alreadyText = matchesText(inputText(), prompt);
+    checkOperation();
     if (!alreadyText) {
     input.focus();
     if (input instanceof HTMLTextAreaElement) {
@@ -243,11 +288,12 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     }
     // Editors may commit native input after the DOM event has returned.
     for (let attempt = 0; attempt <= 40; attempt++) {
+      checkOperation();
       const converted = files();
       if (converted.some(file => !expectedNames.includes(file.name) && !/\.txt$/i.test(file.name)) || converted.filter(file => /\.txt$/i.test(file.name)).length > 1) return { error: '输入区出现非本批附件，请核对后重试。' };
-      if (converted.length && expectedNames.every(name => converted.some(file => file.name === name))) composerInput!.__studyPilotPrompt = { prompt, files: converted.map(file => file.name) };
+      if (converted.length && expectedNames.every(name => converted.some(file => file.name === name))) composerInput!.__studyPilotPrompt = { prompt, files: converted.map(file => file.name), fileIds: converted.map(file => file.identity) };
       if (matchesPrompt()) {
-        composerInput!.__studyPilotPrompt = { prompt, files: converted.map(file => file.name) };
+        composerInput!.__studyPilotPrompt = { prompt, files: converted.map(file => file.name), fileIds: converted.map(file => file.identity) };
         return prepared();
       }
       if (attempt === 40) break;
@@ -260,15 +306,13 @@ export function webPageAction(action: string, provider: string, prompt: string, 
     if (!matchesPrompt()) return { ...state, attempted: false, reason: '输入框内容已变化，请检查后手动发送。' };
     if (state.attachmentState === 'failed') return { ...state, attempted: false, reason: '附件上传失败，请在网页重试上传。' };
     if (state.attachmentState === 'pending') return { ...state, attempted: false, reason: '正在等待附件上传完成。' };
-    const candidates = Array.from(composer?.querySelectorAll<HTMLElement>(adapter.send) || []).filter(visible);
-    if (!candidates.length && iconControl && !stopIcon) candidates.push(iconControl);
-    const disabled = (element: HTMLElement) => element.matches(':disabled, [aria-disabled="true"], [data-disabled="true"], .ds-button--disabled') ||
-      Boolean(element.closest('[aria-disabled="true"], [inert]')) || getComputedStyle(element).pointerEvents === 'none';
+    const candidates = sendCandidates;
     const send = candidates.find(element => !disabled(element));
     if (!send && candidates.length) return { ...state, attempted: false, reason: '正在等待发送按钮启用。' };
     // Some sites expose only an unlabelled icon. The host can send a real Enter key
     // to this focused composer; the workflow still checks for an actual response.
     if (!send) { input.focus(); return { ...state, needsEnter: true, attempted: false }; }
+    checkOperation();
     send.click();
     return { ...state, attempted: true };
   }

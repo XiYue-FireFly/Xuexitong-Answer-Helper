@@ -65,7 +65,7 @@ export const NativeWebView = {
   onVisibilityChanged(callback: (state: { visible: boolean }) => void): Promise<PluginListenerHandle> {
     return getPlugin().addListener('visibilityChanged', callback);
   },
-  setLayout(layout: { headerHeight: number; tabHeight: number; dockBounds: BrowserBounds; modalOpen: boolean; panelOpen: boolean }): Promise<void> {
+  setLayout(layout: { headerHeight: number; tabHeight: number; dockBounds: BrowserBounds; modalOpen: boolean; panelOpen: boolean; theme?: string }): Promise<void> {
     return getPlugin().setLayout(layout);
   },
   captureBackdrop(): Promise<{ dataUrl: string }> { return getPlugin().captureBackdrop(); },

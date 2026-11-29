@@ -932,8 +932,8 @@ class GlobalStore {
     const questionKey = this.normalizeQuestionKey(question);
     const contextKey = question.context ? this.normalizeQuestionKey(question.context) : '';
     const optionKey = (question.options || [])
-      // 选项前缀剥离要求标点分隔符，避免吃掉以 A-H 字母开头的正常选项文本（“Apple”→“pple”）
-      .map((option) => this.normalizeQuestionKey(String(option).replace(/^\s*[A-H]\s*[.:：、。)]\s*/i, '')))
+      // 选项前缀剥离要求标点分隔符，避免吃掉以 A-Z 字母开头的正常选项文本（“Apple”→“pple”）
+      .map((option) => this.normalizeQuestionKey(String(option).replace(/^\s*[A-Z]\s*[.:：、。)]\s*/i, '')))
       .filter(Boolean)
       .sort()
       .join('|');
@@ -1189,7 +1189,7 @@ class GlobalStore {
       .replace(/[\uff01-\uff5e]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
       .replace(/\u3000/g, ' ')
       .replace(/^\s*(?:answer|answers|\u6b63\u786e\u7b54\u6848|\u53c2\u8003\u7b54\u6848|\u7b54\u6848|\u9009\u9879|\u9009\u62e9)\s*[:\uff1a]?\s*/i, '')
-      .replace(/^\s*[A-H]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '')
+      .replace(/^\s*[A-Z]\s*[.\s:\uff1a\u3001\u3002)]\s*/i, '')
       .replace(/<[^>]+>/g, '')
       .replace(/&nbsp;/gi, ' ')
       .replace(/[^\u2E80-\u9FFFA-Za-z0-9]+/g, '')
@@ -1212,14 +1212,14 @@ class GlobalStore {
     const answer = input.answer.trim();
     const labels = new Set<string>();
     // 零宽断言边界：消费型边界会让“A、C”只提取到 A（分隔符被上一个匹配吃掉导致 C 丢失）
-    Array.from(answer.matchAll(/(?<![A-Za-z])([A-H])(?![A-Za-z])/gi))
+    Array.from(answer.matchAll(/(?<![A-Za-z])([A-Z])(?![A-Za-z])/gi))
       .map((match) => match[1].toUpperCase())
       .forEach((label) => labels.add(label));
     // 紧凑匹配前先剥离“答案：”等前缀，否则“答案：ABD”无法命中紧凑分支且字母互相粘连也无法被边界正则提取
     const compactSource = answer
       .replace(/^\s*(?:答案|参考答案|正确答案|选项|选择)\s*[:：]?\s*/i, '')
       .replace(/\s+/g, '');
-    const compactLabels = compactSource.match(/^[A-H]{1,8}$/i)?.[0] || '';
+    const compactLabels = compactSource.match(/^[A-Z]{1,26}$/i)?.[0] || '';
     compactLabels.split('').forEach((label) => labels.add(label.toUpperCase()));
 
     const matchedOptions = input.options.filter((option, index) => {

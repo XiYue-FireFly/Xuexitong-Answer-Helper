@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
-import { WEB_AI_BROWSER_EVENT, webActionScript } from './browserBridge';
+import { WEB_AI_BROWSER_EVENT, executeWebAction } from './browserBridge';
 import { composerTextMatches } from './composerText';
 import type { WebCommand } from './browserBridge';
 import { WEB_AI_PROVIDERS } from './protocol';
@@ -40,7 +40,7 @@ export function useBrowserBridge(enabled: boolean, views: MutableRefObject<Recor
         if (command.action === 'source') return { tabId, url };
         if (command.action === 'focus') { focus(tabId); return { tabId, url }; }
         if (!view.executeJavaScript) throw new Error('网页尚未就绪。');
-        const result = await view.executeJavaScript(webActionScript(command, composerTextMatches), true);
+        const result = await executeWebAction(command, composerTextMatches, script => view.executeJavaScript!(script, true));
         if (command.isCancelled?.()) throw new Error('操作已停止。');
         if (command.action === 'send' && result?.needsEnter) {
           if (!view.sendInputEvent) return { ...result, reason: '当前浏览器不支持自动按键，请手动发送。' };
@@ -55,7 +55,7 @@ export function useBrowserBridge(enabled: boolean, views: MutableRefObject<Recor
           };
           enterQueue = enterQueue.catch(() => undefined).then(press);
           await enterQueue;
-          return { ...result, attempted: true, needsEnter: false };
+          return { ...result, attempted: true, needsEnter: false, sendUncertain: true };
         }
         return result;
       })().then(command.onComplete, error => command.onComplete({ error: error.message }));

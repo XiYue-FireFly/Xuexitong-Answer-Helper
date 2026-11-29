@@ -14,6 +14,17 @@ export const sha256 = value => createHash('sha256').update(value).digest('hex');
 // Git's canonical LF bytes are stable across Windows core.autocrlf checkouts.
 // No whitespace, BOM, Unicode, or other source normalization is permitted.
 export const canonicalBytes = value => isUtf8(value) ? Buffer.from(value.toString('utf8').replace(/\r\n/g, '\n'), 'utf8') : value;
+// Current contract tests import this generator, so it enters the source closure.
+// Only its 40-hex trust-anchor literal is integration metadata. Freeze every
+// other byte normally; otherwise S -> F would require a source self-reference.
+export function canonicalFrozenBytes(file, value) {
+  const canonical = canonicalBytes(value);
+  if (file !== 'scripts/freeze-core.mjs') return canonical;
+  const source = canonical.toString('utf8');
+  const anchors = [...source.matchAll(/^export const BASELINE_COMMIT = '[0-9a-f]{40}';$/gm)];
+  if (anchors.length !== 1) throw new Error('Invalid freeze generator anchor metadata');
+  return Buffer.from(source.replace(anchors[0][0], "export const BASELINE_COMMIT = '<immutable-source-anchor>';"));
+}
 /** Validate both lexical traversal and existing symlink/junction ancestors. */
 export function workspacePath(root, relativePath) {
   if (typeof relativePath !== 'string' || !relativePath || relativePath.includes('\\') || /[:\x00-\x1f]/.test(relativePath) || path.posix.isAbsolute(relativePath) || path.win32.isAbsolute(relativePath) || relativePath.split('/').some(part => !part || part === '.' || part === '..')) throw new Error(`Unsafe workspace path: ${String(relativePath)}`);
@@ -309,9 +320,9 @@ export function createSnapshot(root = process.cwd()) {
   const included = new Set(roots);
   let grew = true;
   while (grew) { grew = false; for (const edge of allGraph.entries) if (included.has(edge.from) && !included.has(edge.to)) { included.add(edge.to); grew = true; } }
-  const files = [...included].sort().map(file => ({ path: file, bytes: read(file).length, gitBlob: git(root, ['rev-parse', `${BASELINE_COMMIT}:${file}`]).toString().trim(), sha256: sha256(read(file)), canonicalSha256: sha256(canonicalBytes(read(file))), role: MIXED_FILES.includes(file) ? 'mixed-reference' : file.startsWith('tests/') ? 'existing-regression' : 'frozen-source' }));
+  const files = [...included].sort().map(file => ({ path: file, bytes: read(file).length, gitBlob: git(root, ['rev-parse', `${BASELINE_COMMIT}:${file}`]).toString().trim(), sha256: sha256(read(file)), canonicalSha256: sha256(canonicalFrozenBytes(file, read(file))), role: MIXED_FILES.includes(file) ? 'mixed-reference' : file.startsWith('tests/') ? 'existing-regression' : 'frozen-source' }));
   const uiChanges = git(root, ['diff-tree', '--no-commit-id', '--name-status', '-r', BASELINE_COMMIT]).toString('utf8').trim().split(/\r?\n/).filter(Boolean).map(line => { const [status, file] = line.split('\t'); return { status, path: file, sha256: sha256(read(file)), bytes: read(file).length }; });
-  const manifest = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, hashPolicy: 'SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.', roots, strictDirectories: STRICT_DIRECTORIES, files, dependencyEdges: allGraph.entries.filter(edge => included.has(edge.from)), externalImports: allGraph.external, unresolvedRelativeImports: allGraph.unresolved.filter(edge => included.has(edge.from)) };
+  const manifest = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, hashPolicy: 'SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.', roots, strictDirectories: STRICT_DIRECTORIES, files, dependencyEdges: allGraph.entries.filter(edge => included.has(edge.from)), externalImports: allGraph.external, unresolvedRelativeImports: allGraph.unresolved.filter(edge => included.has(edge.from)) };
   if (manifest.unresolvedRelativeImports.length) throw new Error(`Unresolved frozen dependency: ${JSON.stringify(manifest.unresolvedRelativeImports)}`);
   const boundary = { schemaVersion: 1, baselineCommit: BASELINE_COMMIT, defaultClassification: 'core', policy: 'All original mixed-file bytes also remain frozen. Classification authorizes new host adapters, never editing/copy-rewriting core. AST extraction must retain source hashes. Unlisted symbols are core.', allowedBuildTransforms: buildTransforms(read), files: MIXED_FILES.map(file => ({ path: file, sourceSha256: sha256(read(file)), canonicalSha256: sha256(canonicalBytes(read(file))), symbols: symbolsFor(file, read(file).toString('utf8')) })) };
   const behaviors = [

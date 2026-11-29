@@ -93,8 +93,8 @@ export function visibleText(element: Element) {
 export function normalizeText(text: string) {
   return cleanText(text)
     // 选项前缀剥离必须带标点分隔符（A. / A、 / B) 等），
-    // 否则会把“Apple”“B细胞”这类以 A-H 字母开头的正常文本吃掉首字母
-    .replace(/^[A-HＡ-Ｈ][.、．):：。]\s*/i, '')
+    // 否则会把“Apple”“B细胞”这类以 A-Z 字母开头的正常文本吃掉首字母
+    .replace(/^[A-ZＡ-Ｚ][.、．):：。]\s*/i, '')
     .replace(/[，。,.、；;：:\s"'“”‘’【】\[\]（）()]/g, '')
     .toLowerCase();
 }
@@ -132,12 +132,12 @@ export function optionIndexFromLabel(label: string) {
 }
 
 export function optionLabel(label: string, text: string) {
-  const body = cleanText(text).replace(/^[A-ZＡ-Ｈ][.\s:：、．。)]*/i, '');
+  const body = cleanText(text).replace(/^[A-ZＡ-Ｚ][.\s:：、．。)]+/i, '');
   return `${label.toUpperCase()}. ${body || label.toUpperCase()}`;
 }
 
 export function isOnlyOptionMarker(text: string) {
-  return /^[A-H]$/i.test(cleanText(text));
+  return /^[A-Z]$/i.test(cleanText(text));
 }
 
 export function optionTextCandidate(element: HTMLElement, label: string) {

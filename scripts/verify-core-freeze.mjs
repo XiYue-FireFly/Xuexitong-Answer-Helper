@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASELINE_COMMIT, DOCUMENT_DIRECTORY, canonicalBytes, createSnapshot, sha256, symbolsFor, workspacePath } from './freeze-core.mjs';
+import { BASELINE_COMMIT, DOCUMENT_DIRECTORY, canonicalFrozenBytes, createSnapshot, sha256, symbolsFor, workspacePath } from './freeze-core.mjs';
 
 // Reconstruct the reviewed documents solely from immutable Git objects in the
 // verifier's repository. A target copy's documents never provide trust anchors.
@@ -27,7 +27,7 @@ export function verifyCoreFreeze(root = process.cwd()) {
   if (sha256(JSON.stringify(api)) !== baseline.documentHashes.apiContract) errors.push('API contract integrity mismatch');
   for (const entry of manifest.files) {
     try {
-      if (sha256(canonicalBytes(read(entry.path))) !== entry.canonicalSha256) errors.push(`Frozen source changed: ${entry.path}`);
+      if (sha256(canonicalFrozenBytes(entry.path, read(entry.path))) !== entry.canonicalSha256) errors.push(`Frozen source changed: ${entry.path}`);
     } catch (error) { errors.push(error.message.startsWith('Unsafe workspace path:') || error.message.startsWith('Workspace path escapes') ? error.message : `Frozen source missing: ${entry.path}`); }
   }
   const expected = new Set(manifest.files.map(entry => entry.path));

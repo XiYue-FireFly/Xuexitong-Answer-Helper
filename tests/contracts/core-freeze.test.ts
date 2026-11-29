@@ -5,6 +5,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { execFileSync } from 'node:child_process';
 
 // Dynamic ESM loading preserves the same verifier used by the command line.
 const root = process.cwd();
@@ -25,6 +26,7 @@ async function temporaryBaseline() {
 
 describe('reviewed Rust host core freeze', () => {
   it('records legacy JSON, SSE byte chunks and request cleanup using the original AST handler', async () => {
+    const { BASELINE_COMMIT } = await import('../../scripts/freeze-core.mjs');
     const source = readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
     const ast = ts.createSourceFile('main.ts', source, ts.ScriptTarget.Latest, true);
     let handler: ts.Expression | undefined;
@@ -75,7 +77,7 @@ describe('reviewed Rust host core freeze', () => {
     expect(closedSender.result).toMatchObject({ success: true, streamed: true });
     const out = path.join(root, '.playwright-mcp/rust-baseline');
     mkdirSync(out, { recursive: true });
-    writeFileSync(path.join(out, 'transport-fixtures.json'), JSON.stringify({ extractedFrom: 'electron/main.ts:ai:chat', baselineCommit: '402dd25553185f39df56ca0014a1916a58c57a8e', json, sse, splitUtf8, failed, deadline, closedSender, knownDefects: { 'LEGACY-AI-UTF8-001': { observation: splitUtf8, desiredText: '中', status: 'known-defect-not-desired-new-host-semantics', decision: 'docs/migrations/rust-host/api-contract.json#/compatibilityDecisions/LEGACY-AI-UTF8-001', requiredBefore: ['R5', 'G4'] } } }, null, 2) + '\n');
+    writeFileSync(path.join(out, 'transport-fixtures.json'), JSON.stringify({ extractedFrom: 'electron/main.ts:ai:chat', baselineCommit: BASELINE_COMMIT, json, sse, splitUtf8, failed, deadline, closedSender, knownDefects: { 'LEGACY-AI-UTF8-001': { observation: splitUtf8, desiredText: '中', status: 'known-defect-not-desired-new-host-semantics', decision: 'docs/migrations/rust-host/api-contract.json#/compatibilityDecisions/LEGACY-AI-UTF8-001', requiredBefore: ['R5', 'G4'] } } }, null, 2) + '\n');
   });
 
   it('verifies the real workspace and complete legacy facade inventory', async () => {
@@ -86,13 +88,35 @@ describe('reviewed Rust host core freeze', () => {
     expect(api.methods.every((method: any) => method.release && method.bindings.length)).toBe(true);
     expect(api.requestHandlers.every((handler: any) => handler.release && !handler.release.startsWith('Unclassified'))).toBe(true);
     const chat = api.requestHandlers.find((handler: any) => handler.channel === 'ai:chat');
-    expect(chat.referencedFunctions.some((symbol: any) => symbol.name === 'finish' && symbol.file === 'electron/main.ts' && symbol.line === 1434)).toBe(true);
+    const source = readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
+    const finishLine = source.slice(0, source.indexOf('const finish = (result: any)')).split('\n').length;
+    expect(finishLine).toBeGreaterThan(0);
+    expect(chat.referencedFunctions.some((symbol: any) => symbol.name === 'finish' && symbol.file === 'electron/main.ts' && symbol.line === finishLine)).toBe(true);
     expect(chat.referencedFunctions.some((symbol: any) => symbol.file === 'electron/web-ai-task-resources.ts' || symbol.name === 'abort')).toBe(false);
     expect(chat.deliveries.some((delivery: string) => delivery.includes('resolve(media'))).toBe(false);
     expect(chat.deliveries).toContain('resolve(result)');
     expect(api.compatibilityDecisions['LEGACY-AI-UTF8-001']).toMatchObject({ kind: 'known-defect', status: 'explicit-decision-required-before-R5-and-G4' });
     expect(manifest.dependencyEdges).toContainEqual({ from: 'src/answerActivity/AnswerActivityLayer.tsx', specifier: './assets/crying-pixel-cat.png', to: 'src/answerActivity/assets/crying-pixel-cat.png' });
   }, 60000);
+
+  it('binds source S, generated navigation and installer provenance without a self-reference', async () => {
+    const { BASELINE_COMMIT } = await import('../../scripts/freeze-core.mjs');
+    const baseline = JSON.parse(readFileSync(path.join(root, documentRoot, 'baseline.json'), 'utf8'));
+    const navigation = JSON.parse(readFileSync(path.join(root, 'dist-rust-navigation/navigation-policy.manifest.json'), 'utf8'));
+    const rust = readFileSync(path.join(root, 'src-tauri/src/desktop/navigation_policy.rs'), 'utf8');
+    const installer = readFileSync(path.join(root, 'scripts/build-rust-installer.ps1'), 'utf8');
+    expect(baseline.baselineCommit).toBe(BASELINE_COMMIT);
+    expect(navigation.baselineCommit).toBe(BASELINE_COMMIT);
+    expect(rust).toContain('const BASELINE_COMMIT: &str = "' + BASELINE_COMMIT + '";');
+    expect(rust).toContain(navigation.factorySha256);
+    expect(rust).toContain(navigation.inputSha256);
+    expect(installer).toContain("baselineCommit='" + BASELINE_COMMIT + "'");
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    expect(BASELINE_COMMIT).not.toBe(head);
+    expect(() => execFileSync('git', ['merge-base', '--is-ancestor', BASELINE_COMMIT, head])).not.toThrow();
+    const changed = execFileSync('git', ['diff', '--name-only', BASELINE_COMMIT, head], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+    expect(changed.every(file => /^(?:docs\/migrations\/rust-host\/[^/]+\.json|scripts\/(?:freeze-core\.mjs|build-rust-installer\.ps1)|src-tauri\/src\/desktop\/navigation_policy\.rs)$/.test(file))).toBe(true);
+  });
 
   it('resolves shadowed and imported helpers by lexical symbol and rejects ambiguous implementations', async () => {
     const { createFunctionResolver } = await import('../../scripts/freeze-core.mjs');
@@ -112,6 +136,15 @@ describe('reviewed Rust host core freeze', () => {
     const ambiguous = createFunctionResolver(() => Buffer.from('function finish() { return 1; } function finish() { return 2; } finish();'), ['ambiguous.ts']);
     const call = ambiguous.ast('ambiguous.ts').statements.at(-1) as ts.ExpressionStatement;
     expect(() => ambiguous.resolve((call.expression as ts.CallExpression).expression)).toThrow(/Ambiguous function implementation/);
+  });
+
+  it('allows only the generator anchor literal to differ from S and rejects generator body changes', async () => {
+    const { canonicalFrozenBytes, sha256 } = await import('../../scripts/freeze-core.mjs');
+    const source = readFileSync(path.join(root, 'scripts/freeze-core.mjs'));
+    const anchorOnly = Buffer.from(source.toString().replace(/^export const BASELINE_COMMIT = '[0-9a-f]{40}';/m, "export const BASELINE_COMMIT = '" + 'a'.repeat(40) + "';"));
+    expect(sha256(canonicalFrozenBytes('scripts/freeze-core.mjs', source))).toBe(sha256(canonicalFrozenBytes('scripts/freeze-core.mjs', anchorOnly)));
+    expect(sha256(canonicalFrozenBytes('scripts/freeze-core.mjs', Buffer.from(source.toString().replace('const roots =', 'const forgedRoots ='))))).not.toBe(sha256(canonicalFrozenBytes('scripts/freeze-core.mjs', source)));
+    expect(sha256(canonicalFrozenBytes('src/unrelated.ts', anchorOnly))).not.toBe(sha256(canonicalFrozenBytes('src/unrelated.ts', source)));
   });
 
   it('rejects a changed answer-matching rule in a temporary copy and preserves the original', async () => {

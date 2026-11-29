@@ -41,7 +41,7 @@ html, body, #root {
   left: 0;
   right: 0;
   z-index: 200;
-  background: rgba(7, 6, 15, 0.92);
+  background: rgba(14, 25, 45, 0.92);
   border-bottom: 1px solid var(--border-glass);
   padding: 6px 10px;
   /* The native parent already reserves status-bar and cutout space. */
@@ -50,7 +50,7 @@ html, body, #root {
   -webkit-backdrop-filter: blur(10px);
 }
 [data-theme='light'] .mobile-header {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(241, 248, 255, 0.92);
 }
 
 .mobile-header__nav {
@@ -296,10 +296,10 @@ html, body, #root {
 .mobile-sheet__tint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(150deg, rgba(31, 43, 64, 0.76), rgba(16, 23, 41, 0.82));
+  background: linear-gradient(150deg, rgba(14, 25, 45, 0.84), rgba(9, 17, 32, 0.90));
 }
 [data-theme='light'] .mobile-sheet { border-color: rgba(255, 255, 255, 0.9); }
-[data-theme='light'] .mobile-sheet__tint { background: linear-gradient(150deg, rgba(250, 253, 255, 0.78), rgba(235, 244, 255, 0.70)); }
+[data-theme='light'] .mobile-sheet__tint { background: linear-gradient(150deg, rgba(241, 248, 255, 0.86), rgba(229, 241, 255, 0.80)); }
 .mobile-sheet__handle {
   position: relative;
   z-index: 2;
