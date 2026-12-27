@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "33703582c82b98f1f557f6b3cde59f964cb4e639",
+  "baselineCommit": "9a39bf4b8eeeb2eab8ae633290600e9459b1256e",
   "counts": {
     "preloadMethods": 34,
     "requestHandlers": 25,

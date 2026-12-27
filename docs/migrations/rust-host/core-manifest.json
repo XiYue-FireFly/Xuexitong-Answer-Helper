@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "33703582c82b98f1f557f6b3cde59f964cb4e639",
+  "baselineCommit": "9a39bf4b8eeeb2eab8ae633290600e9459b1256e",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -428,8 +428,8 @@
     {
       "path": "scripts/freeze-core.mjs",
       "bytes": 41686,
-      "gitBlob": "903139fe5d7e8d094e0958e41109cbc2bb67652d",
-      "sha256": "966e79d4016ce1b1746bcfdbda50b6b06e070ccf92f3ae15de8c01504fd26cb1",
+      "gitBlob": "f33e3324fcedf91aef2fe08f8bb836b246ada335",
+      "sha256": "7955cae8bf8c85c9b3e38c3fe8acc22c2b54022d206558bc10c0fe4a6291a7d3",
       "canonicalSha256": "ede0c738b6bc84596b23d8feaecd6e1c5c162da959c868f1869d9c06ba865ddd",
       "role": "frozen-source"
     },

@@ -1,69 +1,45 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "33703582c82b98f1f557f6b3cde59f964cb4e639",
-  "baselineParent": "1b50e71829e04777d364dd14d9f9cd3a0beeaa86",
-  "applicationVersion": "1.5.4",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 33703582c82b98f1f557f6b3cde59f964cb4e639. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "baselineCommit": "9a39bf4b8eeeb2eab8ae633290600e9459b1256e",
+  "baselineParent": "a09e0c2c5bf0164765b2c78535d003c467bf82b2",
+  "applicationVersion": "1.5.5",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 9a39bf4b8eeeb2eab8ae633290600e9459b1256e. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
-      "path": "electron/preload-webview.ts",
-      "sha256": "f3456814fbd63b7f1665ab4a810e708ceb7381d7ae2ea20044c2e6791ab5d183",
-      "bytes": 7516
+      "path": "README.md",
+      "sha256": "81da1eb1c33cfb91daa7c380cf260accf374f4fa28337d7bebc0c4dab7441337",
+      "bytes": 5138
+    },
+    {
+      "status": "A",
+      "path": "docs/releases/v1.5.5.md",
+      "sha256": "1a8b82f5d674b08f716d072fea95b459909ab095ea8039ebbb55863c5134f4fa",
+      "bytes": 548
     },
     {
       "status": "M",
-      "path": "scripts/build-rust-page-bridge.mjs",
-      "sha256": "b6f9f33840368ee8063d077166d3897b6fcf8f54e498af59bec65ffbc5b2de4f",
-      "bytes": 8956
+      "path": "package-lock.json",
+      "sha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed",
+      "bytes": 274110
     },
     {
       "status": "M",
-      "path": "scripts/freeze-core.mjs",
-      "sha256": "966e79d4016ce1b1746bcfdbda50b6b06e070ccf92f3ae15de8c01504fd26cb1",
-      "bytes": 41686
-    },
-    {
-      "status": "M",
-      "path": "src-tauri/src/desktop/browser.rs",
-      "sha256": "1f06fc9a0c03e1aef20903becf7bfc1636381123466e1516284bb5acf04f83a6",
-      "bytes": 33004
-    },
-    {
-      "status": "M",
-      "path": "src/components/BrowserPanel.tsx",
-      "sha256": "4ecc52967983cc00577f16e7023d3b5df2ea634c6b8e1c9aa135acb39749d932",
-      "bytes": 70826
-    },
-    {
-      "status": "M",
-      "path": "src/desktop-rust/guestTransport.ts",
-      "sha256": "5b72354717f4e8aed8b51daa1b80fcb878781fa277c1b9084c06255672694528",
-      "bytes": 11341
-    },
-    {
-      "status": "M",
-      "path": "tests/contracts/core-freeze.test.ts",
-      "sha256": "e6e6e81999623dee63d649e1b44a5c393d23782665621709c2d0c7297257ee49",
-      "bytes": 19567
-    },
-    {
-      "status": "M",
-      "path": "tests/contracts/guest-bridge.test.ts",
-      "sha256": "d7d5f43a80aac950d8d9ef0fa44a3f599bfc7cb250aa3f04a8341cf3085f86cc",
-      "bytes": 15863
+      "path": "package.json",
+      "sha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682",
+      "bytes": 3670
     }
   ],
   "buildInputs": [
     {
       "path": "package.json",
-      "sha256": "bafe1c94535ea7d0c2e4e20a0e6d15307cead94e6268b78ef68da7d35aea479c",
-      "canonicalSha256": "bafe1c94535ea7d0c2e4e20a0e6d15307cead94e6268b78ef68da7d35aea479c"
+      "sha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682",
+      "canonicalSha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682"
     },
     {
       "path": "package-lock.json",
-      "sha256": "b770db2458cdddf0dab4b645ba5e35282810d0a0bb6d21a552156e8542d234fa",
-      "canonicalSha256": "b770db2458cdddf0dab4b645ba5e35282810d0a0bb6d21a552156e8542d234fa"
+      "sha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed",
+      "canonicalSha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed"
     },
     {
       "path": "tsconfig.json",
@@ -144,8 +120,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "252b78c26b613a9ac6afbdd6a917587ba85f55e66cbdeaf7bd61ad430f9f99b6",
-    "symbolBoundary": "ba252b0bf2bdff99f991348e8be68280bf5659cb58fb363fb38122f563496c97",
-    "apiContract": "857e1454a86cee6b91b938d5c6825df4d6df8f9edbf25e4ea828aa273e766bf5"
+    "coreManifest": "98a9f41bd27d406286949b017be1e103d99c94d2b2f42f419d4b71741d7ebc44",
+    "symbolBoundary": "b77bf0498074eb1263bbd2cb404510926d11eb30b478a8ec3aa7474ac46854b6",
+    "apiContract": "7c66b234577d112f4c076b967a75418bee1315406f0c32214eb00596fdf68575"
   }
 }
