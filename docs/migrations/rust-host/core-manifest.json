@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
+  "baselineCommit": "33703582c82b98f1f557f6b3cde59f964cb4e639",
   "hashPolicy": "SHA-256 of immutable Git blob bytes plus SHA-256 after CRLF-to-LF only for valid UTF-8. Binary bytes remain exact. The sole 40-hex BASELINE_COMMIT assignment in scripts/freeze-core.mjs is anchor metadata; its other bytes remain frozen. Verifier accepts LF/CRLF checkout conversion and rejects every other byte change.",
   "roots": [
     "electron/error-logger.ts",
@@ -13,6 +13,7 @@
     "electron/preload-webview/applied-answer-store.ts",
     "electron/preload-webview/bridge.ts",
     "electron/preload-webview/chaoxing-chapter-api.ts",
+    "electron/preload-webview/chapter-learning.ts",
     "electron/preload-webview/dom-utils.ts",
     "electron/preload-webview/exam-flow.ts",
     "electron/preload-webview/font-decode.ts",
@@ -39,6 +40,7 @@
     "src/components/AnnouncementBanner.tsx",
     "src/components/BrowserPanel.tsx",
     "src/components/BugReportPanel.tsx",
+    "src/components/ChapterLearningPanel.tsx",
     "src/components/DockSettings.tsx",
     "src/components/HistoryPanel.tsx",
     "src/components/KnowledgeBase.tsx",
@@ -82,6 +84,7 @@
     "src/mobile/useToolDissolve.ts",
     "src/platform/androidBrowser.ts",
     "src/platform/capacitorBridge.ts",
+    "src/platform/cloudQuestionBank.ts",
     "src/platform/electronBridge.ts",
     "src/platform/index.ts",
     "src/platform/nativeWebViewPlugin.ts",
@@ -116,6 +119,8 @@
     "tests/answer-matcher.test.ts",
     "tests/answer-safety.test.ts",
     "tests/appstore.test.ts",
+    "tests/chaoxing-chapter-api.test.ts",
+    "tests/cloud-question-bank.test.ts",
     "tests/contracts/core-freeze.test.ts",
     "tests/contracts/guest-bridge.test.ts",
     "tests/contracts/host-policies.test.ts",
@@ -198,18 +203,18 @@
     },
     {
       "path": "electron/main.ts",
-      "bytes": 77632,
-      "gitBlob": "26a2e58365aa33b8a7d3e9f4fb6ac2531d0b8df0",
-      "sha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa",
-      "canonicalSha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa",
+      "bytes": 77901,
+      "gitBlob": "318a467f4b04617aeaa391313053cbaaa59cb974",
+      "sha256": "eedf0080b8b67e3fb1a52e92f6b505d2d044d3768b7a6bac98a440581ca3a853",
+      "canonicalSha256": "eedf0080b8b67e3fb1a52e92f6b505d2d044d3768b7a6bac98a440581ca3a853",
       "role": "mixed-reference"
     },
     {
       "path": "electron/preload-webview.ts",
-      "bytes": 6729,
-      "gitBlob": "a12299b41ee244b81d8048d1b42b01e90f33d132",
-      "sha256": "139d73093e66f3d6420306aece99658dc5155da1e0d8155b2f82038ff5416cfb",
-      "canonicalSha256": "139d73093e66f3d6420306aece99658dc5155da1e0d8155b2f82038ff5416cfb",
+      "bytes": 7516,
+      "gitBlob": "28bfc425cfe7ff1a8d86627885759ed7e9ebd335",
+      "sha256": "f3456814fbd63b7f1665ab4a810e708ceb7381d7ae2ea20044c2e6791ab5d183",
+      "canonicalSha256": "f3456814fbd63b7f1665ab4a810e708ceb7381d7ae2ea20044c2e6791ab5d183",
       "role": "frozen-source"
     },
     {
@@ -222,18 +227,18 @@
     },
     {
       "path": "electron/preload-webview/answer-matcher.ts",
-      "bytes": 5952,
-      "gitBlob": "0ab071ff19bf4aa43d08306b7b0d8bbe6706e006",
-      "sha256": "93e4ef5806f0ba58fe5649d35b79e04de0631c1a5af6faa21d472b41ca0b7e39",
-      "canonicalSha256": "93e4ef5806f0ba58fe5649d35b79e04de0631c1a5af6faa21d472b41ca0b7e39",
+      "bytes": 5811,
+      "gitBlob": "96a216270207430389a52312597b3443c662a589",
+      "sha256": "865fd0d1626889a3574740f4e4a7dcdcb02d5361d07434269db98566165d4c72",
+      "canonicalSha256": "865fd0d1626889a3574740f4e4a7dcdcb02d5361d07434269db98566165d4c72",
       "role": "frozen-source"
     },
     {
       "path": "electron/preload-webview/applied-answer-store.ts",
-      "bytes": 766,
-      "gitBlob": "71630fdcb5a6a02016652b2f365b8d26e4608cef",
-      "sha256": "969da4bf783699e4bb9065be29353d8f414f856a97dd1cd02eb5a14fe668ce31",
-      "canonicalSha256": "969da4bf783699e4bb9065be29353d8f414f856a97dd1cd02eb5a14fe668ce31",
+      "bytes": 876,
+      "gitBlob": "89d24dc0e164f29967afdcc9c279548f0701c545",
+      "sha256": "1cb7417647772bff1eb368166bb35084debbc27c7c89afbf0c73276ec64f9ff8",
+      "canonicalSha256": "1cb7417647772bff1eb368166bb35084debbc27c7c89afbf0c73276ec64f9ff8",
       "role": "frozen-source"
     },
     {
@@ -246,10 +251,18 @@
     },
     {
       "path": "electron/preload-webview/chaoxing-chapter-api.ts",
-      "bytes": 672,
-      "gitBlob": "62095e97a520516b4cbf1ee5645a00a7dbfd56ab",
-      "sha256": "a00ade6813687c2fd42d07ab0d5fd6a0bc862ba739b8f871407217354dc419c5",
-      "canonicalSha256": "a00ade6813687c2fd42d07ab0d5fd6a0bc862ba739b8f871407217354dc419c5",
+      "bytes": 16185,
+      "gitBlob": "43dd122ff16722eb72e1bc6edd0c25719bdea969",
+      "sha256": "55a619f5297bb7b75a0a4f68baf9a8295b8d8952da0853fa1c63423894d25cb4",
+      "canonicalSha256": "55a619f5297bb7b75a0a4f68baf9a8295b8d8952da0853fa1c63423894d25cb4",
+      "role": "frozen-source"
+    },
+    {
+      "path": "electron/preload-webview/chapter-learning.ts",
+      "bytes": 73429,
+      "gitBlob": "966a07f43a58b28aa4e5fa90a86df49181eeaf78",
+      "sha256": "9e05a464266719b1c2ca48d18bad14b09d72d10dd7b890a73560f2aa426df263",
+      "canonicalSha256": "9e05a464266719b1c2ca48d18bad14b09d72d10dd7b890a73560f2aa426df263",
       "role": "frozen-source"
     },
     {
@@ -294,10 +307,10 @@
     },
     {
       "path": "electron/preload-webview/page-bridge.ts",
-      "bytes": 6813,
-      "gitBlob": "266ad980176f2795cd80949fbe6a16fede756908",
-      "sha256": "830fc8838a47ff1b452bf8d8ac3449fa6ce448b5135a5efba6f647734f31edc2",
-      "canonicalSha256": "830fc8838a47ff1b452bf8d8ac3449fa6ce448b5135a5efba6f647734f31edc2",
+      "bytes": 18847,
+      "gitBlob": "ccc1694cd09285c7226bc76714962317def237c1",
+      "sha256": "40f9567c82045b07d6a27bfe3b9422c5cb8401083018bc4631e12966991773b1",
+      "canonicalSha256": "40f9567c82045b07d6a27bfe3b9422c5cb8401083018bc4631e12966991773b1",
       "role": "frozen-source"
     },
     {
@@ -326,18 +339,18 @@
     },
     {
       "path": "electron/preload-webview/submit-sync.ts",
-      "bytes": 10457,
-      "gitBlob": "2a1269704cd2734f6861e124dad83dfe378f1eef",
-      "sha256": "7cd423e05867cf8b58c696549654e04f0c4c8d676ece8b002eb297e30e82426e",
-      "canonicalSha256": "7cd423e05867cf8b58c696549654e04f0c4c8d676ece8b002eb297e30e82426e",
+      "bytes": 10708,
+      "gitBlob": "4b09db9e4f6e5aa7c8db8cd4805ff57936d61df4",
+      "sha256": "82b2f1c613800bf92b2e2366d0e57f6982e0a9de65ba5dbf363a6a603022bd83",
+      "canonicalSha256": "82b2f1c613800bf92b2e2366d0e57f6982e0a9de65ba5dbf363a6a603022bd83",
       "role": "frozen-source"
     },
     {
       "path": "electron/preload-webview/types.ts",
-      "bytes": 1596,
-      "gitBlob": "8ac49f96f99b40cb57e86d912edb8a7bb408dde5",
-      "sha256": "21bcd80e694b23b0a87130d5ad5e59b1910034c5c41701c0204c76c1860b871d",
-      "canonicalSha256": "21bcd80e694b23b0a87130d5ad5e59b1910034c5c41701c0204c76c1860b871d",
+      "bytes": 2237,
+      "gitBlob": "d204e06eda4291c1d9df8c202bc8cb02f32f6641",
+      "sha256": "9f2a6621dbdf3909aa061985e21a8b82637a3c6bd569cfc322d5f126acc9ab38",
+      "canonicalSha256": "9f2a6621dbdf3909aa061985e21a8b82637a3c6bd569cfc322d5f126acc9ab38",
       "role": "frozen-source"
     },
     {
@@ -390,10 +403,10 @@
     },
     {
       "path": "scripts/build-rust-page-bridge.mjs",
-      "bytes": 8882,
-      "gitBlob": "6ba41a913f44f76479c16fec43cfff411abce473",
-      "sha256": "1ddfd042ddd13c36ffe44b9fa7085a1d0a778d98fa4743e006315c80a1aa3b8e",
-      "canonicalSha256": "1ddfd042ddd13c36ffe44b9fa7085a1d0a778d98fa4743e006315c80a1aa3b8e",
+      "bytes": 8956,
+      "gitBlob": "7c440dc858a7d624a24392dd989fd1c4e780cad0",
+      "sha256": "b6f9f33840368ee8063d077166d3897b6fcf8f54e498af59bec65ffbc5b2de4f",
+      "canonicalSha256": "b6f9f33840368ee8063d077166d3897b6fcf8f54e498af59bec65ffbc5b2de4f",
       "role": "frozen-source"
     },
     {
@@ -414,10 +427,10 @@
     },
     {
       "path": "scripts/freeze-core.mjs",
-      "bytes": 41111,
-      "gitBlob": "7d65494a90503c1722bd2c1eb2807c26ae6a92fa",
-      "sha256": "a081395015f5989a8eda40215eff267d0878bf113e6ee4c15464f442d8204821",
-      "canonicalSha256": "76344aebe112874174257cdef984e30746be931f072ac2ed9157c2be88c519ed",
+      "bytes": 41686,
+      "gitBlob": "903139fe5d7e8d094e0958e41109cbc2bb67652d",
+      "sha256": "966e79d4016ce1b1746bcfdbda50b6b06e070ccf92f3ae15de8c01504fd26cb1",
+      "canonicalSha256": "ede0c738b6bc84596b23d8feaecd6e1c5c162da959c868f1869d9c06ba865ddd",
       "role": "frozen-source"
     },
     {
@@ -430,26 +443,26 @@
     },
     {
       "path": "src/App.tsx",
-      "bytes": 20486,
-      "gitBlob": "3c6731fc30a5b81d620e3c4cdfa8baf232c65184",
-      "sha256": "6d61a64af20151e2feba099c0e6c052472dc122275dcbd0fb5f7e1fd523f6c70",
-      "canonicalSha256": "6d61a64af20151e2feba099c0e6c052472dc122275dcbd0fb5f7e1fd523f6c70",
+      "bytes": 20702,
+      "gitBlob": "1a2ec322c51ed325e6fa66b55226197f5b0ed111",
+      "sha256": "1a796bc0d6c3e0ebedb014df00dd502deee084dd3f80af7065a077bbc94d35f4",
+      "canonicalSha256": "1a796bc0d6c3e0ebedb014df00dd502deee084dd3f80af7065a077bbc94d35f4",
       "role": "frozen-source"
     },
     {
       "path": "src/MobileApp.tsx",
-      "bytes": 21005,
-      "gitBlob": "c25160e973b6a12e919226685b72487bee351dd9",
-      "sha256": "c89afd79826d4a7cedcc66ca04329f1a4b174b21b62817b5aba05cf14341ec92",
-      "canonicalSha256": "c89afd79826d4a7cedcc66ca04329f1a4b174b21b62817b5aba05cf14341ec92",
+      "bytes": 27484,
+      "gitBlob": "2ce8d9ed5b5c0e902c9349de6b71c9298ea4af48",
+      "sha256": "097e1faa6711bf0824d29a09bf3b1e336b206a6abd8ec2a680772948f1b00d9f",
+      "canonicalSha256": "097e1faa6711bf0824d29a09bf3b1e336b206a6abd8ec2a680772948f1b00d9f",
       "role": "frozen-source"
     },
     {
       "path": "src/android-webview-bridge.ts",
-      "bytes": 4784,
-      "gitBlob": "ae57a91d778f933c91372f5d36a7c46af5dc0465",
-      "sha256": "f6c362090df59341dbe6e9ef85ffc2d0c1f8b03b8d120ca177a0966eb9321ecb",
-      "canonicalSha256": "f6c362090df59341dbe6e9ef85ffc2d0c1f8b03b8d120ca177a0966eb9321ecb",
+      "bytes": 5070,
+      "gitBlob": "603e951f699eede94103448aef403117eeae5957",
+      "sha256": "8e3057ff7ef885b607f7448c13991954ecd46096b2b6bcc47e5cf4a1710b4016",
+      "canonicalSha256": "8e3057ff7ef885b607f7448c13991954ecd46096b2b6bcc47e5cf4a1710b4016",
       "role": "frozen-source"
     },
     {
@@ -462,10 +475,10 @@
     },
     {
       "path": "src/answerActivity/activityStore.ts",
-      "bytes": 9082,
-      "gitBlob": "ec371609a07c74d6c8b2f007768db7184c5393d1",
-      "sha256": "5ce2e68866fa52cf4a888155740b51363f7d956440b1d44d4ee5f1867d9ad94e",
-      "canonicalSha256": "5ce2e68866fa52cf4a888155740b51363f7d956440b1d44d4ee5f1867d9ad94e",
+      "bytes": 9071,
+      "gitBlob": "9a638a681de3c14da482479e69f483d39a030ab0",
+      "sha256": "a62f6c01bc9e99a7efb9c232128feec90ca4d13dd4069c84ae9afc36f8b3eca3",
+      "canonicalSha256": "a62f6c01bc9e99a7efb9c232128feec90ca4d13dd4069c84ae9afc36f8b3eca3",
       "role": "frozen-source"
     },
     {
@@ -494,10 +507,10 @@
     },
     {
       "path": "src/components/AIPanel.tsx",
-      "bytes": 52802,
-      "gitBlob": "f5aade113e57d3b8bd738dc27f0a0f6df3f5b1ac",
-      "sha256": "21e88f1e6349c8a558761d1f534ced65eef87707b4a7ea7cc781792ec8b7f7b3",
-      "canonicalSha256": "21e88f1e6349c8a558761d1f534ced65eef87707b4a7ea7cc781792ec8b7f7b3",
+      "bytes": 55577,
+      "gitBlob": "b1cd16f075c0e44b7d07fce36bb8f209802ef075",
+      "sha256": "d7fb3daad37cbd38e9337550dfe75ddc88709f894548dfc5a7597cb48bab32e5",
+      "canonicalSha256": "d7fb3daad37cbd38e9337550dfe75ddc88709f894548dfc5a7597cb48bab32e5",
       "role": "frozen-source"
     },
     {
@@ -518,10 +531,10 @@
     },
     {
       "path": "src/components/BrowserPanel.tsx",
-      "bytes": 66940,
-      "gitBlob": "5e09cf69e2e56455dda494047c17d2512bd67538",
-      "sha256": "49dc460d3281846d33300bb52d5489b386f4155988378010631865d97a61c840",
-      "canonicalSha256": "49dc460d3281846d33300bb52d5489b386f4155988378010631865d97a61c840",
+      "bytes": 70826,
+      "gitBlob": "65b941d9b351756187756bb91ae27c7ea841df8a",
+      "sha256": "4ecc52967983cc00577f16e7023d3b5df2ea634c6b8e1c9aa135acb39749d932",
+      "canonicalSha256": "4ecc52967983cc00577f16e7023d3b5df2ea634c6b8e1c9aa135acb39749d932",
       "role": "frozen-source"
     },
     {
@@ -530,6 +543,14 @@
       "gitBlob": "6ab6389a5b38a16546148e64c4398d028752dff2",
       "sha256": "02eee67e92f36d14a2408bf28ee8dba2b783c987afd86331c5cfc46fcd55a57e",
       "canonicalSha256": "02eee67e92f36d14a2408bf28ee8dba2b783c987afd86331c5cfc46fcd55a57e",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/components/ChapterLearningPanel.tsx",
+      "bytes": 14451,
+      "gitBlob": "b38e97831d7fab007399afb96d99aa17b48058e9",
+      "sha256": "2607df036d08200bb43aff7cb2a00edb8eedd60ffffcf52dc547200d38ed7bea",
+      "canonicalSha256": "2607df036d08200bb43aff7cb2a00edb8eedd60ffffcf52dc547200d38ed7bea",
       "role": "frozen-source"
     },
     {
@@ -558,10 +579,10 @@
     },
     {
       "path": "src/components/MobileToolDock.tsx",
-      "bytes": 21843,
-      "gitBlob": "9927eee72335bd78c7f4032234a59c6ecdfc06f5",
-      "sha256": "3eaabe27e4f28e7b96c9fc4689172ec6250b11b8e06a0011528e376337a2d706",
-      "canonicalSha256": "3eaabe27e4f28e7b96c9fc4689172ec6250b11b8e06a0011528e376337a2d706",
+      "bytes": 21935,
+      "gitBlob": "dd8d6e5d06b856745e031a99a54c01f9a7b880bf",
+      "sha256": "a73c0cf21c84e648f605bc5027c39fda34ea7bb3a61611cbbac0c803c18b8e4f",
+      "canonicalSha256": "a73c0cf21c84e648f605bc5027c39fda34ea7bb3a61611cbbac0c803c18b8e4f",
       "role": "frozen-source"
     },
     {
@@ -630,10 +651,10 @@
     },
     {
       "path": "src/desktop-rust/guestTransport.ts",
-      "bytes": 11159,
-      "gitBlob": "5575c537b6c8dea069412c99b4532eca2d611fdf",
-      "sha256": "92eb51bfbf0590bc016e6c6a4d0365703e7ef8d54621168da7861c22add7c3fc",
-      "canonicalSha256": "92eb51bfbf0590bc016e6c6a4d0365703e7ef8d54621168da7861c22add7c3fc",
+      "bytes": 11341,
+      "gitBlob": "8878c1c0021fab37222869e2cf08ea07edaa8f3f",
+      "sha256": "5b72354717f4e8aed8b51daa1b80fcb878781fa277c1b9084c06255672694528",
+      "canonicalSha256": "5b72354717f4e8aed8b51daa1b80fcb878781fa277c1b9084c06255672694528",
       "role": "frozen-source"
     },
     {
@@ -870,10 +891,18 @@
     },
     {
       "path": "src/platform/capacitorBridge.ts",
-      "bytes": 9128,
-      "gitBlob": "0a1ff2731120a8992f75b8fa71d89598817178bd",
-      "sha256": "2633499c8332d1eab6a7238a5000c9a5f9c273cc534b6a1cc6f5ee80dddacc7d",
-      "canonicalSha256": "2633499c8332d1eab6a7238a5000c9a5f9c273cc534b6a1cc6f5ee80dddacc7d",
+      "bytes": 8032,
+      "gitBlob": "ffd60929947abaaa6664df0a87f085df4b668c03",
+      "sha256": "619415edaee131b5e57873aa2d169b6099e3b15a3f9e5921ab6c56a492071da8",
+      "canonicalSha256": "619415edaee131b5e57873aa2d169b6099e3b15a3f9e5921ab6c56a492071da8",
+      "role": "frozen-source"
+    },
+    {
+      "path": "src/platform/cloudQuestionBank.ts",
+      "bytes": 2267,
+      "gitBlob": "d1604817f3c8f4da41c9681b37a9d5e65dcbf598",
+      "sha256": "523d7e1b8e4a9e42aeeca172b36e620fb22ea51b2c61e3f7ca7336a89454505b",
+      "canonicalSha256": "523d7e1b8e4a9e42aeeca172b36e620fb22ea51b2c61e3f7ca7336a89454505b",
       "role": "frozen-source"
     },
     {
@@ -918,10 +947,10 @@
     },
     {
       "path": "src/store/appStore.ts",
-      "bytes": 63700,
-      "gitBlob": "210a515b88f2b34785900954ccbb46f1f57999a3",
-      "sha256": "8303cac7be5df963c965c960cf08cc7876cefc5707bcfe7305d08d46408048da",
-      "canonicalSha256": "8303cac7be5df963c965c960cf08cc7876cefc5707bcfe7305d08d46408048da",
+      "bytes": 65635,
+      "gitBlob": "5336e3fdf90b4a91289e246f2bfc12c6247e96ef",
+      "sha256": "d1bd0489a0ec3b8f458a944b96e20082d25a74a23a790041e0e7e68b40c90789",
+      "canonicalSha256": "d1bd0489a0ec3b8f458a944b96e20082d25a74a23a790041e0e7e68b40c90789",
       "role": "frozen-source"
     },
     {
@@ -1094,10 +1123,10 @@
     },
     {
       "path": "tests/answer-activity.test.ts",
-      "bytes": 7360,
-      "gitBlob": "e33f22507d29f6ed0cd8fa66de0470e1fbc8b97f",
-      "sha256": "d5a44e6848124734b67ae54837b26b63c9ada88e799b246f90d73b895ba45c16",
-      "canonicalSha256": "d5a44e6848124734b67ae54837b26b63c9ada88e799b246f90d73b895ba45c16",
+      "bytes": 7790,
+      "gitBlob": "92eb3a013552879b78e88bbab6ae77a95c295847",
+      "sha256": "b7c66de606b2659f6c4fa4d6509f313a050eb1a4b5e81c3ec51237c88e0c36bc",
+      "canonicalSha256": "b7c66de606b2659f6c4fa4d6509f313a050eb1a4b5e81c3ec51237c88e0c36bc",
       "role": "existing-regression"
     },
     {
@@ -1126,10 +1155,10 @@
     },
     {
       "path": "tests/answer-matcher.test.ts",
-      "bytes": 3117,
-      "gitBlob": "268483ae2dff23e8f15bffb58b9c5f118c6a16c0",
-      "sha256": "f1069d53715a45ce2384ccdbc997cfdd1b96f1d5f249141fa55a4428882935d3",
-      "canonicalSha256": "f1069d53715a45ce2384ccdbc997cfdd1b96f1d5f249141fa55a4428882935d3",
+      "bytes": 3523,
+      "gitBlob": "4f23315561ee2dc684d9cedb738a15dde05f9821",
+      "sha256": "406ace495578161e367db56bd2d6d56c0b87e11c594407e3138a6550e572cdea",
+      "canonicalSha256": "406ace495578161e367db56bd2d6d56c0b87e11c594407e3138a6550e572cdea",
       "role": "existing-regression"
     },
     {
@@ -1149,19 +1178,35 @@
       "role": "existing-regression"
     },
     {
+      "path": "tests/chaoxing-chapter-api.test.ts",
+      "bytes": 2300,
+      "gitBlob": "8a0372719ba2a1ae84b54e1a25e92098462c1343",
+      "sha256": "500a5998f894f9ff42132f93896443ae5d5b19e2f14bed8b39280c128d188b28",
+      "canonicalSha256": "500a5998f894f9ff42132f93896443ae5d5b19e2f14bed8b39280c128d188b28",
+      "role": "existing-regression"
+    },
+    {
+      "path": "tests/cloud-question-bank.test.ts",
+      "bytes": 1938,
+      "gitBlob": "02af6ebe9e3a77711f18b85d29ea33867da78c86",
+      "sha256": "2dc52305cfcbb7ab648500e41ff70371c61504206a315f70173333542904f108",
+      "canonicalSha256": "2dc52305cfcbb7ab648500e41ff70371c61504206a315f70173333542904f108",
+      "role": "existing-regression"
+    },
+    {
       "path": "tests/contracts/core-freeze.test.ts",
-      "bytes": 19505,
-      "gitBlob": "60d35e7c0a90cb156f9f3f7b74a8ca390f717887",
-      "sha256": "99f83502ed691b20c75d9f10fc645b19e73ef63b99cd8b3465206312a9f7ec1d",
-      "canonicalSha256": "99f83502ed691b20c75d9f10fc645b19e73ef63b99cd8b3465206312a9f7ec1d",
+      "bytes": 19567,
+      "gitBlob": "98c404a28961837001bf72895db691fe12cdfccc",
+      "sha256": "e6e6e81999623dee63d649e1b44a5c393d23782665621709c2d0c7297257ee49",
+      "canonicalSha256": "e6e6e81999623dee63d649e1b44a5c393d23782665621709c2d0c7297257ee49",
       "role": "existing-regression"
     },
     {
       "path": "tests/contracts/guest-bridge.test.ts",
-      "bytes": 13756,
-      "gitBlob": "63ab27139282a4e3f52e2a5e90ed159310217a9a",
-      "sha256": "69033e51c9ef5a408a78c3224cf0726be884ad9f3ef48d178c1829f6be106721",
-      "canonicalSha256": "69033e51c9ef5a408a78c3224cf0726be884ad9f3ef48d178c1829f6be106721",
+      "bytes": 15863,
+      "gitBlob": "29266bb9eac3c9afd8c27e2d37c6722d7a1bba6d",
+      "sha256": "d7d5f43a80aac950d8d9ef0fa44a3f599bfc7cb250aa3f04a8341cf3085f86cc",
+      "canonicalSha256": "d7d5f43a80aac950d8d9ef0fa44a3f599bfc7cb250aa3f04a8341cf3085f86cc",
       "role": "existing-regression"
     },
     {
@@ -1515,6 +1560,11 @@
     },
     {
       "from": "electron/preload-webview.ts",
+      "specifier": "./preload-webview/chapter-learning",
+      "to": "electron/preload-webview/chapter-learning.ts"
+    },
+    {
+      "from": "electron/preload-webview.ts",
       "specifier": "./preload-webview/dom-utils",
       "to": "electron/preload-webview/dom-utils.ts"
     },
@@ -1610,8 +1660,38 @@
     },
     {
       "from": "electron/preload-webview/chaoxing-chapter-api.ts",
+      "specifier": "./bridge",
+      "to": "electron/preload-webview/bridge.ts"
+    },
+    {
+      "from": "electron/preload-webview/chaoxing-chapter-api.ts",
       "specifier": "./page-bridge",
       "to": "electron/preload-webview/page-bridge.ts"
+    },
+    {
+      "from": "electron/preload-webview/chapter-learning.ts",
+      "specifier": "./bridge",
+      "to": "electron/preload-webview/bridge.ts"
+    },
+    {
+      "from": "electron/preload-webview/chapter-learning.ts",
+      "specifier": "./chaoxing-chapter-api",
+      "to": "electron/preload-webview/chaoxing-chapter-api.ts"
+    },
+    {
+      "from": "electron/preload-webview/chapter-learning.ts",
+      "specifier": "./dom-utils",
+      "to": "electron/preload-webview/dom-utils.ts"
+    },
+    {
+      "from": "electron/preload-webview/chapter-learning.ts",
+      "specifier": "./page-bridge",
+      "to": "electron/preload-webview/page-bridge.ts"
+    },
+    {
+      "from": "electron/preload-webview/chapter-learning.ts",
+      "specifier": "./types",
+      "to": "electron/preload-webview/types.ts"
     },
     {
       "from": "electron/preload-webview/exam-flow.ts",
@@ -1775,6 +1855,11 @@
     },
     {
       "from": "src/App.tsx",
+      "specifier": "./components/ChapterLearningPanel",
+      "to": "src/components/ChapterLearningPanel.tsx"
+    },
+    {
+      "from": "src/App.tsx",
       "specifier": "./components/HistoryPanel",
       "to": "src/components/HistoryPanel.tsx"
     },
@@ -1857,6 +1942,11 @@
       "from": "src/MobileApp.tsx",
       "specifier": "./components/BugReportPanel",
       "to": "src/components/BugReportPanel.tsx"
+    },
+    {
+      "from": "src/MobileApp.tsx",
+      "specifier": "./components/ChapterLearningPanel",
+      "to": "src/components/ChapterLearningPanel.tsx"
     },
     {
       "from": "src/MobileApp.tsx",
@@ -1950,8 +2040,18 @@
     },
     {
       "from": "src/android-webview-bridge.ts",
+      "specifier": "../electron/preload-webview/chapter-learning",
+      "to": "electron/preload-webview/chapter-learning.ts"
+    },
+    {
+      "from": "src/android-webview-bridge.ts",
       "specifier": "../electron/preload-webview/exam-flow",
       "to": "electron/preload-webview/exam-flow.ts"
+    },
+    {
+      "from": "src/android-webview-bridge.ts",
+      "specifier": "../electron/preload-webview/page-bridge",
+      "to": "electron/preload-webview/page-bridge.ts"
     },
     {
       "from": "src/android-webview-bridge.ts",
@@ -2060,6 +2160,11 @@
     },
     {
       "from": "src/components/BugReportPanel.tsx",
+      "specifier": "../store/appStore",
+      "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "src/components/ChapterLearningPanel.tsx",
       "specifier": "../store/appStore",
       "to": "src/store/appStore.ts"
     },
@@ -2440,6 +2545,11 @@
     },
     {
       "from": "src/platform/capacitorBridge.ts",
+      "specifier": "./cloudQuestionBank",
+      "to": "src/platform/cloudQuestionBank.ts"
+    },
+    {
+      "from": "src/platform/capacitorBridge.ts",
       "specifier": "./nativeWebViewPlugin",
       "to": "src/platform/nativeWebViewPlugin.ts"
     },
@@ -2767,6 +2877,16 @@
       "from": "tests/appstore.test.ts",
       "specifier": "../src/store/appStore",
       "to": "src/store/appStore.ts"
+    },
+    {
+      "from": "tests/chaoxing-chapter-api.test.ts",
+      "specifier": "../electron/preload-webview/chaoxing-chapter-api",
+      "to": "electron/preload-webview/chaoxing-chapter-api.ts"
+    },
+    {
+      "from": "tests/cloud-question-bank.test.ts",
+      "specifier": "../src/platform/cloudQuestionBank",
+      "to": "src/platform/cloudQuestionBank.ts"
     },
     {
       "from": "tests/contracts/core-freeze.test.ts",
@@ -3180,6 +3300,7 @@
     "node:module",
     "node:os",
     "node:path",
+    "node:string_decoder",
     "node:test",
     "node:url",
     "node:util",
@@ -3190,6 +3311,7 @@
     "react",
     "react-dom",
     "react-dom/client",
+    "string_decoder",
     "typescript",
     "url",
     "vite",
@@ -3204,7 +3326,7 @@
       "output": "dist-rust-policies/policies.ts",
       "generator": "scripts/build-rust-host-policies-net.mjs",
       "input": "electron/main.ts",
-      "inputSha256": "a5356f5bcb690cfd1a35ca1c1814fb46e455742f433f97e2a0bded6f169538aa"
+      "inputSha256": "eedf0080b8b67e3fb1a52e92f6b505d2d044d3768b7a6bac98a440581ca3a853"
     }
   ]
 }

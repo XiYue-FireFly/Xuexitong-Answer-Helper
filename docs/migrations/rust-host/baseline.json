@@ -1,27 +1,69 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
-  "baselineParent": "d5d5f74a98f49fa1a157498fbb4d827b19e82a06",
-  "applicationVersion": "1.5.3",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit f97bc15d5742656afd27cc97fc91c48a3656909a. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "baselineCommit": "33703582c82b98f1f557f6b3cde59f964cb4e639",
+  "baselineParent": "1b50e71829e04777d364dd14d9f9cd3a0beeaa86",
+  "applicationVersion": "1.5.4",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 33703582c82b98f1f557f6b3cde59f964cb4e639. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
-      "path": "src/ui/useAdaptiveDock.ts",
-      "sha256": "c8675348c900fc4fba186ed597f90249124295657615ee11f10c6fdaaa6062a0",
-      "bytes": 2842
+      "path": "electron/preload-webview.ts",
+      "sha256": "f3456814fbd63b7f1665ab4a810e708ceb7381d7ae2ea20044c2e6791ab5d183",
+      "bytes": 7516
+    },
+    {
+      "status": "M",
+      "path": "scripts/build-rust-page-bridge.mjs",
+      "sha256": "b6f9f33840368ee8063d077166d3897b6fcf8f54e498af59bec65ffbc5b2de4f",
+      "bytes": 8956
+    },
+    {
+      "status": "M",
+      "path": "scripts/freeze-core.mjs",
+      "sha256": "966e79d4016ce1b1746bcfdbda50b6b06e070ccf92f3ae15de8c01504fd26cb1",
+      "bytes": 41686
+    },
+    {
+      "status": "M",
+      "path": "src-tauri/src/desktop/browser.rs",
+      "sha256": "1f06fc9a0c03e1aef20903becf7bfc1636381123466e1516284bb5acf04f83a6",
+      "bytes": 33004
+    },
+    {
+      "status": "M",
+      "path": "src/components/BrowserPanel.tsx",
+      "sha256": "4ecc52967983cc00577f16e7023d3b5df2ea634c6b8e1c9aa135acb39749d932",
+      "bytes": 70826
+    },
+    {
+      "status": "M",
+      "path": "src/desktop-rust/guestTransport.ts",
+      "sha256": "5b72354717f4e8aed8b51daa1b80fcb878781fa277c1b9084c06255672694528",
+      "bytes": 11341
+    },
+    {
+      "status": "M",
+      "path": "tests/contracts/core-freeze.test.ts",
+      "sha256": "e6e6e81999623dee63d649e1b44a5c393d23782665621709c2d0c7297257ee49",
+      "bytes": 19567
+    },
+    {
+      "status": "M",
+      "path": "tests/contracts/guest-bridge.test.ts",
+      "sha256": "d7d5f43a80aac950d8d9ef0fa44a3f599bfc7cb250aa3f04a8341cf3085f86cc",
+      "bytes": 15863
     }
   ],
   "buildInputs": [
     {
       "path": "package.json",
-      "sha256": "79f5a01efd4b770eb67dd80ac7e33c57e1078ba1cbf07f62e595f4e479131bb6",
-      "canonicalSha256": "79f5a01efd4b770eb67dd80ac7e33c57e1078ba1cbf07f62e595f4e479131bb6"
+      "sha256": "bafe1c94535ea7d0c2e4e20a0e6d15307cead94e6268b78ef68da7d35aea479c",
+      "canonicalSha256": "bafe1c94535ea7d0c2e4e20a0e6d15307cead94e6268b78ef68da7d35aea479c"
     },
     {
       "path": "package-lock.json",
-      "sha256": "e1c318d41cb25e35be7cb88c9a26e4e0b9ebcd71a8acdec9d5f8c642a5dde569",
-      "canonicalSha256": "e1c318d41cb25e35be7cb88c9a26e4e0b9ebcd71a8acdec9d5f8c642a5dde569"
+      "sha256": "b770db2458cdddf0dab4b645ba5e35282810d0a0bb6d21a552156e8542d234fa",
+      "canonicalSha256": "b770db2458cdddf0dab4b645ba5e35282810d0a0bb6d21a552156e8542d234fa"
     },
     {
       "path": "tsconfig.json",
@@ -102,8 +144,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "62ab76fc16dfbbec1587029a6719a4aa45b8148b426c853bacbaf241ed11fc5b",
-    "symbolBoundary": "26eb082b38c97915bfe73ae11c1115854385923e1caed6e04546d25cac900590",
-    "apiContract": "d6578ef08f6e928acb8a447f0e3e3856eaeff28c4cec9f60ce5c3e727bffc38b"
+    "coreManifest": "252b78c26b613a9ac6afbdd6a917587ba85f55e66cbdeaf7bd61ad430f9f99b6",
+    "symbolBoundary": "ba252b0bf2bdff99f991348e8be68280bf5659cb58fb363fb38122f563496c97",
+    "apiContract": "857e1454a86cee6b91b938d5c6825df4d6df8f9edbf25e4ea828aa273e766bf5"
   }
 }
