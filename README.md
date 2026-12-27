@@ -49,6 +49,18 @@ npm test -- --maxWorkers=1
 
 准备 Rust stable MSVC、Visual Studio 2022 Build Tools 的“使用 C++ 的桌面开发”及 Windows SDK。源码必须包含完整 Git 历史，以验证固定核心基线。
 
+在较深的 Windows 工作树中，如果编译 Tauri 时 `rustc` 长时间停在 `Initialized` 且 CPU 时间为零，可在单独的 PowerShell 窗口缩短构建路径，减少重复依赖路径占用的命令行长度。先按上节生成契约资源，再运行：
+
+```powershell
+node scripts/verify-core-freeze.mjs
+if ($LASTEXITCODE) { throw 'Rust core freeze verification failed' }
+$env:CARGO_TARGET_DIR = Join-Path $env:TEMP 'wisp-test'
+$env:CARGO_PROFILE_DEV_DEBUG = '0'
+cargo test --manifest-path src-tauri/Cargo.toml --locked -j 6
+```
+
+测试结束后关闭该窗口，在原环境中打包，以使用安装脚本预期的输出目录。
+
 ```powershell
 # 常规安装包，缺少运行时时联网安装
 ./scripts/build-rust-installer.ps1
