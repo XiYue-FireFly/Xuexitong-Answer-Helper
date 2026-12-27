@@ -159,4 +159,8 @@ ipcRenderer.on('studypilot:chapter-learning', async (_, command: ChapterLearning
   }
 });
 
+ipcRenderer.on('studypilot:chapter-auto-answer-result', (_, detail: unknown) => {
+  window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer-result', { detail }));
+});
+
 console.log('[StudyPilot] Authorized web automation bridge loaded.');

@@ -85,7 +85,7 @@ describe('reviewed Rust host core freeze', () => {
     const { verifyCoreFreeze } = await loadVerifier();
     expect(verifyCoreFreeze(root)).toMatchObject({ ok: true, errors: [] });
     const api = JSON.parse(readFileSync(path.join(root, documentRoot, 'api-contract.json'), 'utf8'));
-    expect(api.counts).toEqual({ preloadMethods: 34, requestHandlers: 25, oneWayEvents: 5, pageRequests: 7 });
+    expect(api.counts).toEqual({ preloadMethods: 34, requestHandlers: 25, oneWayEvents: 5, pageRequests: 9 });
     expect(api.methods.every((method: any) => method.release && method.bindings.length)).toBe(true);
     expect(api.requestHandlers.every((handler: any) => handler.release && !handler.release.startsWith('Unclassified'))).toBe(true);
     const chat = api.requestHandlers.find((handler: any) => handler.channel === 'ai:chat');

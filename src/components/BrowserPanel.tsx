@@ -691,6 +691,22 @@ export function BrowserPanel() {
       return;
     }
 
+    if (event.channel === 'studypilot:chapter-open-next') {
+      const next = event.args[0] || {};
+      if (next.clickedInPage || typeof next.url !== 'string') return;
+      let nextUrl: URL;
+      try {
+        nextUrl = new URL(next.url);
+      } catch {
+        return;
+      }
+      if (!['http:', 'https:'].includes(nextUrl.protocol)) return;
+      const webview = webviewRefs.current[tabId];
+      const load = safeWebviewRead(() => webview?.loadURL?.(nextUrl.href), undefined as Promise<void> | undefined);
+      load?.catch((error: any) => appStore.addLog('warn', `打开下一章节失败：${error?.message || nextUrl.href}`));
+      return;
+    }
+
     if (event.channel === 'studypilot:chapter-learning-result') {
       const result = event.args[0] || {};
       if (result.success === false) {

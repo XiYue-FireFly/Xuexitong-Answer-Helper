@@ -12,6 +12,7 @@ const expectedChannels = [
   'studypilot:snapshot', 'studypilot:web-document-request', 'studypilot:web-cancel-operation',
   'studypilot:extract-question', 'studypilot:execute-plan', 'studypilot:apply-answer',
   'studypilot:exam-next-question',
+  'studypilot:chapter-learning', 'studypilot:chapter-auto-answer-result',
 ];
 const slash = value => value.split(path.sep).join('/');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');

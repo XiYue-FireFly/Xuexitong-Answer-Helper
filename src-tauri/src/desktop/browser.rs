@@ -10,6 +10,40 @@ use uuid::Uuid;
 use std::sync::Arc;
 
 const PAGE_FACTORY: &str = include_str!("../../../dist-rust-bridge/page-bridge.js");
+const PAGE_REQUEST_CHANNELS: &[&str] = &[
+    "studypilot:snapshot",
+    "studypilot:web-document-request",
+    "studypilot:web-cancel-operation",
+    "studypilot:extract-question",
+    "studypilot:execute-plan",
+    "studypilot:apply-answer",
+    "studypilot:exam-next-question",
+    "studypilot:chapter-learning",
+    "studypilot:chapter-auto-answer-result",
+];
+const PAGE_EVENT_CHANNELS: &[&str] = &[
+    "studypilot:web-document",
+    "studypilot:question-result",
+    "studypilot:apply-answer-result",
+    "studypilot:snapshot-result",
+    "studypilot:execute-result",
+    "studypilot:exam-next-question-result",
+    "studypilot:error-log",
+    "studypilot:click-debug",
+    "studypilot:open-tab",
+    "studypilot:chapter-learning-result",
+    "studypilot:chapter-auto-answer",
+    "studypilot:chapter-open-next",
+];
+
+fn page_request_channel_allowed(channel: &str) -> bool {
+    PAGE_REQUEST_CHANNELS.contains(&channel)
+}
+
+fn page_event_channel_allowed(channel: &str) -> bool {
+    PAGE_EVENT_CHANNELS.contains(&channel)
+}
+
 pub fn view(app: &AppHandle, guest: &Guest) -> Result<Webview, String> {
     app.get_webview(&guest.label)
         .ok_or_else(|| "网页已关闭。".into())
@@ -59,19 +93,7 @@ fn message(app: &AppHandle, id: u32, document: frames::BoundDocument, value: Val
         let Some(channel) = value["channel"].as_str() else {
             return;
         };
-        if ![
-            "studypilot:web-document",
-            "studypilot:question-result",
-            "studypilot:apply-answer-result",
-            "studypilot:snapshot-result",
-            "studypilot:execute-result",
-            "studypilot:exam-next-question-result",
-            "studypilot:error-log",
-            "studypilot:click-debug",
-            "studypilot:open-tab",
-        ]
-        .contains(&channel)
-        {
+        if !page_event_channel_allowed(channel) {
             return;
         }
         if !super::frame_requests::handle_message(
@@ -630,17 +652,7 @@ pub async fn action(app: &AppHandle, payload: Value) -> Result<Value, String> {
         }
         "send" => {
             let channel = arg.as_str().ok_or("Missing channel")?;
-            if ![
-                "studypilot:snapshot",
-                "studypilot:web-document-request",
-                "studypilot:web-cancel-operation",
-                "studypilot:extract-question",
-                "studypilot:execute-plan",
-                "studypilot:apply-answer",
-                "studypilot:exam-next-question",
-            ]
-            .contains(&channel)
-            {
+            if !page_request_channel_allowed(channel) {
                 return Err("Unknown page channel".into());
             }
             if super::frame_requests::send(app, &guest, channel, args[1..].to_vec()).await? {
@@ -835,4 +847,34 @@ async fn bound_script(
         })
         .map_err(|e| e.to_string())?;
     crate::pending::receive(receiver).await
+}
+
+#[cfg(test)]
+mod chapter_bridge_tests {
+    use super::{page_event_channel_allowed, page_request_channel_allowed};
+
+    #[test]
+    fn chapter_commands_are_allowed_only_on_the_reviewed_guest_request_boundary() {
+        assert!(page_request_channel_allowed("studypilot:chapter-learning"));
+        assert!(page_request_channel_allowed(
+            "studypilot:chapter-auto-answer-result"
+        ));
+        assert!(!page_request_channel_allowed(
+            "studypilot:chapter-learning-result"
+        ));
+        assert!(!page_request_channel_allowed("shell:execute"));
+    }
+
+    #[test]
+    fn chapter_page_events_are_forwarded_only_on_the_reviewed_host_boundary() {
+        assert!(page_event_channel_allowed(
+            "studypilot:chapter-learning-result"
+        ));
+        assert!(page_event_channel_allowed("studypilot:chapter-auto-answer"));
+        assert!(page_event_channel_allowed("studypilot:chapter-open-next"));
+        assert!(!page_event_channel_allowed(
+            "studypilot:chapter-auto-answer-result"
+        ));
+        assert!(!page_event_channel_allowed("shell:execute"));
+    }
 }
