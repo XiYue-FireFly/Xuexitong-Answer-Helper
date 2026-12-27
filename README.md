@@ -4,13 +4,13 @@ WISP 是 Windows 与 Android 学习辅助应用。WISP RS 使用 Rust、Tauri �
 
 ## 下载
 
-本轮发布版本为 WISP RS 0.2.2、Windows Electron 1.5.4 与 Android 1.4.4。各轨道的安装包与校验值见对应发布页。
+本轮发布版本为 WISP RS 0.2.2、Windows Electron 1.5.5 与 Android 1.4.4。各轨道的安装包与校验值见对应发布页。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | [Windows Rust 0.2.2](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.2) | `WISP-RS-0.2.2-windows-x64-setup.exe` | 常规预览包，复用系统 WebView2，缺少时联网安装 |
 | [Windows Rust 0.2.2 离线](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/wisp-rs-v0.2.2) | `WISP-RS-0.2.2-windows-x64-offline-setup.exe` | 内置完整 WebView2 运行时 |
-| [Windows Electron 1.5.4](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/v1.5.4) | `Xuexitong-Answer-Helper-v1.5.4-win-x64-setup.exe` | WISP，章节学习与题库协议修复 |
+| [Windows Electron 1.5.5](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/v1.5.5) | `Xuexitong-Answer-Helper-v1.5.5-win-x64-setup.exe` | WISP，章节学习与题库协议修复 |
 | [Android 1.4.4](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases/tag/android-v1.4.4) | `Xuexitong-Answer-Helper-android-v1.4.4.apk` | WISP，versionCode 9，Debug 测试签名 |
 
 所有下载文件均附 SHA-256 校验值。Rust 版是独立预览，保留原 Electron 安装与数据；正式稳定版仍可在 [Releases](https://github.com/XiYue-FireFly/Xuexitong-Answer-Helper/releases) 选择。Rust 版需要 Windows x64 与 WebView2 140.0.3485.0 或更新版本，预览的正式更新通道尚未启用。
