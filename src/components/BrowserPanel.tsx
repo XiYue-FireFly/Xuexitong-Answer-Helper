@@ -527,6 +527,37 @@ export function BrowserPanel() {
 
   const getActiveWebview = useCallback(() => webviewRefs.current[activeTabId], [activeTabId]);
 
+  useEffect(() => {
+    const handleChapterLearningAction = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      const webview = getActiveWebview();
+      if (!canUseRealWebview || !webview) {
+        appStore.setStatus('error', '章节学习需要先启用真实 WebView 并打开学习通页面。');
+        return;
+      }
+      const action = ['scan', 'start', 'pause', 'play', 'stop', 'set-options'].includes(detail.action)
+        ? detail.action
+        : null;
+      if (!action) return;
+      safeWebviewRun(() => webview.send?.('studypilot:chapter-learning', {
+        action,
+        options: detail.options || {}
+      }), '发送章节学习操作失败');
+    };
+    const handleChapterAutoAnswerComplete = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      const webview = detail.targetTabId ? webviewRefs.current[detail.targetTabId] : getActiveWebview();
+      if (!webview || (detail.url && webview.getURL?.() !== detail.url)) return;
+      safeWebviewRun(() => webview.send?.('studypilot:chapter-auto-answer-result', detail), '回传章节答题结果失败');
+    };
+    window.addEventListener('studypilot:chapter-learning-action', handleChapterLearningAction);
+    window.addEventListener('studypilot:chapter-auto-answer-complete', handleChapterAutoAnswerComplete);
+    return () => {
+      window.removeEventListener('studypilot:chapter-learning-action', handleChapterLearningAction);
+      window.removeEventListener('studypilot:chapter-auto-answer-complete', handleChapterAutoAnswerComplete);
+    };
+  }, [canUseRealWebview, getActiveWebview]);
+
   const openBrowserTab = useCallback((rawUrl: string, options: { title?: string; openerTabId?: string } = {}) => {
     const openerUrl = options.openerTabId
       ? webviewRefs.current[options.openerTabId]?.getURL?.() || tabsRef.current.find((tab) => tab.id === options.openerTabId)?.url
@@ -651,6 +682,38 @@ export function BrowserPanel() {
       } else {
         appStore.setStatus('error', result?.error || '题目抓取失败。');
       }
+    }
+
+    if (event.channel === 'studypilot:chapter-auto-answer') {
+      window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer', {
+        detail: { ...event.args[0], targetTabId: tabId }
+      }));
+      return;
+    }
+
+    if (event.channel === 'studypilot:chapter-learning-result') {
+      const result = event.args[0] || {};
+      if (result.success === false) {
+        appStore.setStatus('error', result.error || '章节学习操作失败。');
+        return;
+      }
+      appStore.setChapterLearning({
+        url: String(result.url || tabsRef.current.find((tab) => tab.id === tabId)?.url || ''),
+        title: String(result.title || tabsRef.current.find((tab) => tab.id === tabId)?.title || ''),
+        videos: Array.isArray(result.videos) ? result.videos : [],
+        audios: Array.isArray(result.audios) ? result.audios : [],
+        chapters: Array.isArray(result.chapters) ? result.chapters : [],
+        activeChapterIndex: Number.isFinite(result.activeChapterIndex) ? result.activeChapterIndex : -1,
+        nextChapter: result.nextChapter,
+        taskPoints: Array.isArray(result.taskPoints) ? result.taskPoints : [],
+        documentReaders: Number(result.documentReaders) || 0,
+        allTasksCompleted: Boolean(result.allTasksCompleted),
+        lastMessage: String(result.lastMessage || '已更新章节学习状态。'),
+        updatedAt: Number(result.updatedAt) || Date.now(),
+        running: Boolean(result.running)
+      });
+      appStore.setStatus('learning', String(result.lastMessage || '章节学习状态已更新。'));
+      return;
     }
 
     if (event.channel === 'studypilot:exam-next-question-result') {

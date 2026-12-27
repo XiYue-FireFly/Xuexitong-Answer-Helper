@@ -89,19 +89,13 @@ export function parseJudgementValueStable(text: string): 'true' | 'false' | null
   if (/^(true|t|1|yes|y|right|correct|ri)$/.test(value)) return 'true';
   if (/^(false|f|0|no|n|wrong|incorrect|wr|x)$/.test(value)) return 'false';
 
-  // 否定词优先：中文字符扫描前必须先排除“不正确/不对/不是”等否定表达，
-  // 否则“正”字会先于“不”命中导致答案方向反转
-  if (/(不正确|不对|不是|并非|无误|错误)/.test(raw)) return 'false';
+  if (/(对错|无法判断)/.test(raw)) return null;
+  if (/(不正确|不对|不是|并非|答案是错|是错的|为错|错误|错)$/.test(raw)) return 'false';
+  if (/(无误|正确|答案是对|是对的|为对)$/.test(raw)) return 'true';
 
-  for (const char of raw) {
-    const code = char.charCodeAt(0);
-    if (code === 0x6b63 || code === 0x5bf9 || code === 0x662f || code === 0x221a || code === 0x2713 || code === 0x2714) {
-      return 'true';
-    }
-    if (code === 0x9519 || code === 0x5426 || code === 0x00d7 || code === 0x2717 || code === 0x2718) {
-      return 'false';
-    }
-  }
+  const optionText = raw.replace(/^\s*[A-ZＡ-Ｚ]\s*[.、:：)）-]?\s*/i, '').trim();
+  if (/^(对|是|正|√|✓|✔)$/u.test(optionText)) return 'true';
+  if (/^(错|否|×|✗|✘)$/u.test(optionText)) return 'false';
 
   // 英文否定词优先于肯定词，避免“incorrectly”命中“correct”
   if (/\b(false|wrong|incorrect|untrue)\w*/i.test(raw)) return 'false';

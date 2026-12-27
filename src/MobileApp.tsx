@@ -7,6 +7,7 @@ import { KnowledgeBase } from './components/KnowledgeBase';
 import { SettingsPanel } from './components/SettingsPanel';
 import { TokenUsagePanel } from './components/TokenUsagePanel';
 import { TutorialPanel } from './components/TutorialPanel';
+import { ChapterLearningPanel } from './components/ChapterLearningPanel';
 import { MobileToolDock, DOCK_BOUNDS_CHANGED_EVENT, type MobileToolTab } from './components/MobileToolDock';
 import { useDockPreferences } from './ui/dockPreferences';
 import { useAdaptiveDock } from './ui/useAdaptiveDock';
@@ -42,9 +43,11 @@ export default function MobileApp() {
   // Keep mounted editors and their subscriptions, without rendering all seven
   // large trees again for each movement/selection of the floating controls.
   const toolPages = useMemo(() => ({ automation: <AIPanel />, snapshot: <KnowledgeBase />, tokens: <TokenUsagePanel />,
-    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, settings: <SettingsPanel /> }), []);
+    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, chapter: <ChapterLearningPanel />, settings: <SettingsPanel /> }), []);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelPresent, setPanelPresent] = useState(false);
+  const chapterPollingTabs = useRef(new Set<string>());
+  const chapterEventCursors = useRef(new Map<string, { url: string; id: number }>());
   const blockBrowser = panelOpen || panelPresent;
 
   const togglePanel = (open: boolean) => setPanelOpen(open);
@@ -265,6 +268,102 @@ export default function MobileApp() {
     }
   };
 
+  useEffect(() => {
+    const run = (event: string, resultChannel: string, detail: Record<string, unknown>, tabId = activeBrowserTab) =>
+      NativeWebView.dispatchBridgeEvent({ event, resultChannel, detail, tabId });
+    const onChapterAction = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      if (!['scan', 'start', 'pause', 'play', 'stop', 'set-options'].includes(detail.action)) return;
+      void run('studypilot:chapter-learning-command', 'studypilot:chapter-learning-command-result', detail)
+        .catch(error => appStore.setStatus('error', error.message));
+    };
+    const onExtract = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      void NativeWebView.getState(detail.targetTabId).then(state => {
+        if (detail.expectedUrl && state.url !== detail.expectedUrl) throw new Error('原题页面已跳转，请重新抓题。');
+        return run('studypilot:android-extract', 'studypilot:android-extract-result', {}, detail.targetTabId || activeBrowserTab);
+      })
+        .then(result => detail.onComplete?.(result))
+        .catch(error => detail.onComplete?.({ success: false, error: error.message }));
+    };
+    const onApply = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      void (async () => {
+        for (const item of detail.items || []) {
+          if (detail.expectedUrl && (await NativeWebView.getState(detail.targetTabId)).url !== detail.expectedUrl) {
+            throw new Error('原题页面已跳转，已停止填入。');
+          }
+          const result = await run('studypilot:android-apply', 'studypilot:android-apply-result', {
+            payload: { questionHash: item.question.hash, answer: item.answer.answer,
+              choiceLabels: item.answer.choiceLabels, matchedOptions: item.answer.matchedOptions, question: item.question }
+          }, detail.targetTabId || activeBrowserTab);
+          if (!result?.success) throw new Error(result?.error || '答案填入失败。');
+        }
+        detail.onComplete?.({ success: true, message: `已填入 ${detail.items?.length || 0} 道题。` });
+      })().catch(error => detail.onComplete?.({ success: false, error: error.message }));
+    };
+    const onExamNext = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      void run('studypilot:android-exam-next', 'studypilot:android-exam-next-result', {})
+        .then(result => detail.onComplete?.(result))
+        .catch(error => detail.onComplete?.({ success: false, error: error.message }));
+    };
+    const onChapterAutoAnswer = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      void NativeWebView.executeScript(`window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer-result',{detail:${JSON.stringify(detail)}}))`, detail.targetTabId || activeBrowserTab);
+    };
+    window.addEventListener('studypilot:chapter-learning-action', onChapterAction);
+    window.addEventListener('studypilot:extract-question-request', onExtract);
+    window.addEventListener('studypilot:apply-answers', onApply);
+    window.addEventListener('studypilot:exam-next-question', onExamNext);
+    window.addEventListener('studypilot:chapter-auto-answer-complete', onChapterAutoAnswer);
+    return () => {
+      window.removeEventListener('studypilot:chapter-learning-action', onChapterAction);
+      window.removeEventListener('studypilot:extract-question-request', onExtract);
+      window.removeEventListener('studypilot:apply-answers', onApply);
+      window.removeEventListener('studypilot:exam-next-question', onExamNext);
+      window.removeEventListener('studypilot:chapter-auto-answer-complete', onChapterAutoAnswer);
+    };
+  }, [activeBrowserTab]);
+
+  useEffect(() => {
+    let disposed = false;
+    chapterPollingTabs.current.add(activeBrowserTab);
+    const poll = async () => {
+      for (const tabId of chapterPollingTabs.current) {
+        try {
+          const result = await NativeWebView.executeScript(`({url:location.href,events:window.__studyPilotChapterEvents||[]})`, tabId);
+          const state = result?.result;
+          if (!state || disposed) continue;
+          const previous = chapterEventCursors.current.get(tabId);
+          const cursor = previous && previous.url === state.url ? previous.id : 0;
+          const events = (Array.isArray(state.events) ? state.events : []).filter((item: any) => Number(item.id) > cursor);
+          if (events.length) chapterEventCursors.current.set(tabId, { url: state.url, id: Math.max(...events.map((item: any) => Number(item.id) || 0)) });
+          else chapterEventCursors.current.set(tabId, { url: state.url, id: cursor });
+          for (const item of events) {
+          if (item.channel === 'studypilot:chapter-learning-result') {
+            const value = item.payload || {};
+            if (value.success === false) { appStore.setStatus('error', value.error || '章节学习操作失败。'); continue; }
+            appStore.setChapterLearning({ ...value, url: value.url || state.url, title: value.title || '', videos: value.videos || [],
+              audios: value.audios || [], chapters: value.chapters || [], activeChapterIndex: value.activeChapterIndex ?? -1,
+              taskPoints: value.taskPoints || [], documentReaders: Number(value.documentReaders) || 0,
+              allTasksCompleted: Boolean(value.allTasksCompleted), lastMessage: value.lastMessage || '章节学习状态已更新。',
+              updatedAt: Number(value.updatedAt) || Date.now(), running: Boolean(value.running) });
+          } else if (item.channel === 'studypilot:chapter-auto-answer') {
+            window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer', {
+              detail: { ...item.payload, targetTabId: tabId }
+            }));
+          }
+          }
+        } catch { /* A tab may close while native navigation updates. */ }
+        if (disposed) return;
+      }
+    };
+    const timer = window.setInterval(() => { void poll(); }, 1000);
+    void poll();
+    return () => { disposed = true; window.clearInterval(timer); };
+  }, [activeBrowserTab]);
+
   const statusColor = status === 'error' ? '#ef4444' : status === 'done' ? '#10b981' : status === 'executing' ? '#f59e0b' : '#6366f1';
 
   return (
@@ -379,6 +478,7 @@ export default function MobileApp() {
           <div hidden={activeTab !== 'history'}>{toolPages.history}</div>
           <div hidden={activeTab !== 'bugs'}>{toolPages.bugs}</div>
           <div hidden={activeTab !== 'tutorial'}>{toolPages.tutorial}</div>
+          <div hidden={activeTab !== 'chapter'}>{toolPages.chapter}</div>
           <div hidden={activeTab !== 'settings'}>{toolPages.settings}</div>
 
           <div className="mobile-logs-toggle" onClick={() => setLogsExpanded(v => !v)}>

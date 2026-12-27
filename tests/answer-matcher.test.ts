@@ -42,6 +42,13 @@ describe('parseJudgementValueStable - 判断题答案解析', () => {
     expect(parseJudgementValueStable('属实')).toBe(null);
     expect(parseJudgementValueStable('')).toBe(null);
   });
+  it('处理判断结论短语而不被句中肯定词误导', () => {
+    expect(parseJudgementValueStable('无误')).toBe('true');
+    expect(parseJudgementValueStable('答案是错')).toBe('false');
+    expect(parseJudgementValueStable('该题是错的')).toBe('false');
+    expect(parseJudgementValueStable('对错')).toBe(null);
+    expect(parseJudgementValueStable('无法判断')).toBe(null);
+  });
 });
 
 describe('judgementValueFromText', () => {

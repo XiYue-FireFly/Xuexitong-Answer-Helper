@@ -1,4 +1,4 @@
-import { appliedAnswerFor } from './applied-answer-store';
+import { appliedAnswerFor, forgetAppliedAnswer } from './applied-answer-store';
 import { parseJudgementValueStable, parseStrictJudgementOption } from './answer-matcher';
 import { reportWebviewError } from './bridge';
 import { cleanText, cssEscape, dispatchInput, selectedClassHit, uniqueElements } from './dom-utils';
@@ -208,7 +208,20 @@ export function syncAnswersBeforeSave() {
 
   for (const item of questionRoots) {
     const { qid, root, hiddenAnswer, qtype } = item;
-    const appliedAnswer = appliedAnswerFor(qid);
+    let appliedAnswer = appliedAnswerFor(qid);
+    const optionElements = optionElementsForSubmit(root, qid);
+    const values = Array.from(new Set<string>(optionElements
+      .map(selectedOptionValue)
+      .map((value) => {
+        if (qtype === '3') return parseStrictJudgementOption(value) || parseJudgementValueStable(value) || value;
+        return /^[A-Z]$/i.test(value) ? value.toUpperCase() : value;
+      })
+      .filter(Boolean)));
+    const selectedValue = qtype === '1' || qtype === '21' ? values.slice().sort().join('') : values[0];
+    if (appliedAnswer && (hiddenAnswer.value !== appliedAnswer.answer || values.length > 0 && selectedValue !== appliedAnswer.answer)) {
+      forgetAppliedAnswer(qid);
+      appliedAnswer = null;
+    }
     if (appliedAnswer) {
       if (hiddenAnswer.value !== appliedAnswer.answer) {
         hiddenAnswer.value = appliedAnswer.answer;
@@ -224,18 +237,8 @@ export function syncAnswersBeforeSave() {
       });
       continue;
     }
-    const optionElements = optionElementsForSubmit(root, qid);
-    const values = Array.from(new Set<string>(optionElements
-      .map(selectedOptionValue)
-      .map((value) => {
-        if (qtype === '3') return parseStrictJudgementOption(value) || parseJudgementValueStable(value) || value;
-        return /^[A-Z]$/i.test(value) ? value.toUpperCase() : value;
-      })
-      .filter(Boolean)));
     if (values.length === 0) continue;
-    const nextValue = qtype === '1' || qtype === '21'
-      ? values.slice().sort().join('')
-      : values[0];
+    const nextValue = selectedValue;
     if (hiddenAnswer.value !== nextValue) {
       hiddenAnswer.value = nextValue;
       dispatchInput(hiddenAnswer);

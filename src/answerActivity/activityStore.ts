@@ -75,7 +75,7 @@ export const answerActivity = new AnswerActivityStore();
 type AppSnapshot = ReturnType<typeof appStore.getState>;
 type ApplyResult = { success?: boolean; skipped?: number; partial?: boolean; done?: boolean };
 const isSequential = (question?: QuestionItem | null) => Boolean(question &&
-  (/reVersionTestStartNew/i.test(question.pageUrl || '') || /singleQuestionDiv|fanyaMarking|questionLi/i.test(question.selector || '')));
+  (/reVersionTestStartNew/i.test(question.pageUrl || '') || /singleQuestionDiv|fanyaMarking/i.test(question.selector || '')));
 
 function validObservedAnswer(question: QuestionItem | undefined, answer: AIAnswerResult | undefined) {
   if (!question || !answer || answer.questionHash !== question.hash || typeof answer.answer !== 'string' ||

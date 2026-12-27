@@ -2,7 +2,8 @@ import { ipcRenderer, webFrame } from 'electron';
 import type {
   AnswerApplyPayload,
   AutomationPlan,
-  AutomationStep
+  AutomationStep,
+  ChapterLearningCommand
 } from './preload-webview/types';
 import { installBridgeErrorHandlers } from './preload-webview/bridge';
 import { dispatchInput } from './preload-webview/dom-utils';
@@ -13,10 +14,12 @@ import { clickNextExamQuestion } from './preload-webview/exam-flow';
 import { installBrowserNavigationPatch } from './preload-webview/navigation';
 import { applyAnswerV2 } from './preload-webview/answer-applier';
 import { loadFontMap } from './preload-webview/font-decode';
+import { handleChapterLearningCommand, installChapterFrameMessageHandler } from './preload-webview/chapter-learning';
 
 // 章节学习功能已移除：本 preload 只保留答题辅助相关的页面桥接。
 
 installBridgeErrorHandlers();
+if (typeof window !== 'undefined') installChapterFrameMessageHandler();
 installBrowserNavigationPatch(syncAnswersBeforeSave);
 // 超星字体反爬映射表预加载：抓题前异步拉取，extractQuestions 调用时同步命中
 void loadFontMap();
@@ -142,6 +145,17 @@ ipcRenderer.on('studypilot:exam-next-question', async () => {
     ipcRenderer.sendToHost('studypilot:exam-next-question-result', result);
   } catch (error: any) {
     ipcRenderer.sendToHost('studypilot:exam-next-question-result', { success: false, error: error.message });
+  }
+});
+
+ipcRenderer.on('studypilot:chapter-learning', async (_, command: ChapterLearningCommand) => {
+  try {
+    await handleChapterLearningCommand(command, () => extractQuestions({ webEnhanced: true }));
+  } catch (error: any) {
+    ipcRenderer.sendToHost('studypilot:chapter-learning-result', {
+      success: false,
+      error: error?.message || '章节学习操作失败。'
+    });
   }
 });
 

@@ -495,24 +495,67 @@ export function AIPanel() {
     }
   };
 
-  const applyAnswersToPage = (items: { question: QuestionItem; answer: AIAnswerResult }[], onComplete?: (result: any) => void) => {
+  const applyAnswersToPage = (items: { question: QuestionItem; answer: AIAnswerResult }[], onComplete?: (result: any) => void,
+    context: { targetTabId?: string; expectedUrl?: string } = {}) => {
     if (items.length === 0) {
       appStore.setStatus('error', '没有可填入网页的答案。');
       onComplete?.({ success: false, error: '没有可填入网页的答案。' });
       return;
     }
-    window.dispatchEvent(new CustomEvent('studypilot:apply-answers', { detail: { items, onComplete } }));
+    window.dispatchEvent(new CustomEvent('studypilot:apply-answers', { detail: { items, onComplete, ...context } }));
   };
 
-  const applyAnswerToPageAsync = (question: QuestionItem, answer: AIAnswerResult) => new Promise<any>((resolve) => {
-    applyAnswersToPage([{ question, answer }], resolve);
+  const applyAnswerToPageAsync = (question: QuestionItem, answer: AIAnswerResult,
+    context: { targetTabId?: string; expectedUrl?: string } = {}) => new Promise<any>((resolve) => {
+    applyAnswersToPage([{ question, answer }], resolve, context);
   });
 
-  const extractCurrentPageQuestionAsync = () => new Promise<any>((resolve) => {
+  const extractCurrentPageQuestionAsync = (expectedUrl?: string, targetTabId?: string) => new Promise<any>((resolve) => {
     window.dispatchEvent(new CustomEvent('studypilot:extract-question-request', {
-      detail: { onComplete: resolve }
+      detail: { expectedUrl, targetTabId, onComplete: resolve }
     }));
   });
+
+  const chapterAutoAnswerInFlight = useRef(new Set<string>());
+  const handleChapterAutoAnswer = async (detail: { requestId?: string; url?: string; targetTabId?: string }) => {
+    const requestId = String(detail.requestId || `chapter_${Date.now()}`);
+    if (chapterAutoAnswerInFlight.current.has(requestId)) return;
+    chapterAutoAnswerInFlight.current.add(requestId);
+    try {
+      const extracted = await extractCurrentPageQuestionAsync(detail.url, detail.targetTabId);
+      if (!extracted?.success) throw new Error(extracted?.error || '章节题目抓取失败。');
+      const question = (Array.isArray(extracted.questions) && extracted.questions[0]) || extracted.data;
+      if (!question) throw new Error('当前章节没有可处理的题目。');
+      if (detail.url && question.pageUrl && question.pageUrl !== detail.url) throw new Error('章节题目页面已变化，请重新扫描。');
+      appStore.setCurrentQuestion(question);
+      appStore.setStatus('calling_ai', `章节题目 ${question.index || 1}：正在解析。`);
+      const answer = await requestAIWithRetry(question);
+      appStore.setAnswerForQuestion(question, answer, true);
+      const applied = await applyAnswerToPageAsync(question, answer, { expectedUrl: detail.url, targetTabId: detail.targetTabId });
+      if (!applied?.success) throw new Error(applied?.error || '章节答案填入失败。');
+      appStore.addLog('success', `章节题目 ${question.index || 1} 已解析并填入；请检查后在课程页面提交。`);
+      window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer-complete', {
+        detail: { requestId, success: true, message: '答案已填入，请检查后手动提交。',
+          targetTabId: detail.targetTabId, url: detail.url }
+      }));
+    } catch (error: any) {
+      const message = error?.message || '章节自动答题失败。';
+      appStore.setStatus('error', message);
+      window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer-complete', {
+        detail: { requestId, success: false, error: message, targetTabId: detail.targetTabId, url: detail.url }
+      }));
+    } finally {
+      chapterAutoAnswerInFlight.current.delete(requestId);
+    }
+  };
+
+  useEffect(() => {
+    const listener = (event: Event) => {
+      void handleChapterAutoAnswer((event as CustomEvent).detail || {});
+    };
+    window.addEventListener('studypilot:chapter-auto-answer', listener);
+    return () => window.removeEventListener('studypilot:chapter-auto-answer', listener);
+  }, [handleChapterAutoAnswer]);
 
   const goNextExamQuestionAsync = () => new Promise<any>((resolve) => {
     window.dispatchEvent(new CustomEvent('studypilot:exam-next-question', {
@@ -523,7 +566,7 @@ export function AIPanel() {
   const isSequentialExamQuestion = (question?: QuestionItem | null) => {
     if (!question) return false;
     return /reVersionTestStartNew/i.test(question.pageUrl || '') ||
-      /singleQuestionDiv|fanyaMarking|questionLi/i.test(question.selector || '');
+      /singleQuestionDiv|fanyaMarking/i.test(question.selector || '');
   };
 
   const shouldUseSequentialExamAutomation = () =>

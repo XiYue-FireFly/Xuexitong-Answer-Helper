@@ -30,7 +30,8 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
+import org.json.JSONTokener
+import org.json.`JSONObject` as JsonObject
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.util.UUID
@@ -43,7 +44,96 @@ private data class AndroidTask(
     var byteCount: Long = 0L,
     val mediaCache: ConcurrentHashMap<String, StoredMedia> = ConcurrentHashMap()
 )
-private data class StoredMedia(val bytes: ByteArray, val mime: String, val digest: String)
+internal data class StoredMedia(val bytes: ByteArray, val mime: String, val digest: String)
+internal data class WebViewInspection(val sourceUrl: String?, val rect: WebViewRect?, val error: String?)
+internal data class WebViewRect(val x: Int, val y: Int, val width: Int, val height: Int)
+
+internal fun parseInspectionJson(raw: String?): WebViewInspection {
+    if (raw == null || raw == "null") return WebViewInspection(null, null, "图片校验失败")
+    return try {
+        val decoded = JSONTokener(raw).nextValue()
+        val json = if (decoded is String) JsonObject(decoded) else decoded as? JsonObject
+            ?: throw IllegalArgumentException("inspection payload is not an object")
+        val error = if (json.has("error")) json.getString("error") else null
+        if (error != null) return WebViewInspection(null, null, error)
+        val sourceUrl = if (json.has("sourceUrl") && !json.isNull("sourceUrl")) json.getString("sourceUrl") else null
+        val rect = if (json.has("rect") && !json.isNull("rect")) {
+            val value = json.getJSONObject("rect")
+            WebViewRect(value.getInt("x"), value.getInt("y"), value.getInt("width"), value.getInt("height"))
+        } else null
+        WebViewInspection(sourceUrl, rect, null)
+    } catch (_: Exception) {
+        WebViewInspection(null, null, "图片校验数据解析失败")
+    }
+}
+
+internal fun fetchViaPageJs(wv: WebView, url: String): StoredMedia? {
+    val requestId = UUID.randomUUID().toString()
+    val requestIdJson = JsonObject.quote(requestId)
+    val urlJson = JsonObject.quote(url)
+    val registry = "window.__studyPilotMediaFetchResults"
+    val startScript = """
+(function() {
+  var results = $registry = $registry || {};
+  results[$requestIdJson] = { ready: false };
+  fetch($urlJson).then(function(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var mime = (response.headers.get('content-type') || 'image/png').split(';')[0].trim();
+    return response.arrayBuffer().then(function(buffer) {
+      if (buffer.byteLength > 8388608) throw new Error('单张图片超过 8 MiB');
+      results[$requestIdJson] = { ready: true, mime: mime, bytes: Array.from(new Uint8Array(buffer)) };
+    });
+  }).catch(function(error) {
+    results[$requestIdJson] = { ready: true, error: String(error && error.message || error) };
+  });
+  return true;
+})()
+""".trimIndent()
+    val pollScript = """(function(){var r=window.__studyPilotMediaFetchResults;return r&&r[$requestIdJson]||null;})()"""
+    val cleanupScript = """(function(){var r=window.__studyPilotMediaFetchResults;if(r)delete r[$requestIdJson];})()"""
+    val result = java.util.concurrent.atomic.AtomicReference<StoredMedia?>(null)
+    val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+    val latch = java.util.concurrent.CountDownLatch(1)
+    val handler = Handler(Looper.getMainLooper())
+    lateinit var poll: Runnable
+    poll = object : Runnable {
+        override fun run() {
+            if (completed.get()) return
+            wv.evaluateJavascript(pollScript) { raw ->
+                try {
+                    val value = JSONTokener(raw ?: "null").nextValue() as? JsonObject
+                    if (value?.optBoolean("ready") == true) {
+                        if (!value.has("error")) {
+                            val array = value.getJSONArray("bytes")
+                            val bytes = ByteArray(array.length()) { index -> array.getInt(index).toByte() }
+                            result.set(StoredMedia(bytes, value.optString("mime", "image/png"), sha256ForMedia(bytes)))
+                        }
+                        if (completed.compareAndSet(false, true)) latch.countDown()
+                    } else {
+                        handler.postDelayed(poll, 50)
+                    }
+                } catch (_: Exception) {
+                    if (completed.compareAndSet(false, true)) latch.countDown()
+                }
+            }
+        }
+    }
+    wv.post {
+        wv.evaluateJavascript(startScript) {
+            if (!completed.get()) handler.post(poll)
+        }
+    }
+    val finished = latch.await(15, TimeUnit.SECONDS)
+    completed.set(true)
+    handler.post {
+        handler.removeCallbacks(poll)
+        wv.evaluateJavascript(cleanupScript, null)
+    }
+    return if (finished) result.get() else null
+}
+
+private fun sha256ForMedia(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+    .digest(bytes).joinToString("") { "%02x".format(it) }
 
 @CapacitorPlugin(name = "NativeWebView")
 class NativeWebViewPlugin : Plugin() {
@@ -528,7 +618,7 @@ class NativeWebViewPlugin : Plugin() {
     // evaluateJavascript returns immediately for Promises. Store each completed result by request ID.
     private fun evaluateAsync(view: WebView, code: String, call: PluginCall, unwrap: Boolean = false) {
         val id = UUID.randomUUID().toString()
-        val key = JSONObject.quote(id)
+        val key = JsonObject.quote(id)
         val wrapped = """
 (function() {
   var results = window.__spNativeResults || (window.__spNativeResults = {});
@@ -545,7 +635,7 @@ class NativeWebViewPlugin : Plugin() {
                     if (raw != null && raw != "null") {
                         view.evaluateJavascript("delete window.__spNativeResults[$key]", null)
                         try {
-                            val result = JSONObject(raw)
+                            val result = JsonObject(raw)
                             if (!result.optBoolean("ok")) call.reject(result.optString("error"))
                             else if (unwrap) call.resolve(JSObject(result.getJSONObject("value").toString()))
                             else call.resolve(JSObject().put("result", result.opt("value")))
@@ -580,14 +670,15 @@ class NativeWebViewPlugin : Plugin() {
         val channel = call.getString("resultChannel") ?: return call.reject("resultChannel required")
         val allowed = mapOf("studypilot:android-extract" to "studypilot:android-extract-result",
             "studypilot:android-apply" to "studypilot:android-apply-result",
-            "studypilot:android-exam-next" to "studypilot:android-exam-next-result")
+            "studypilot:android-exam-next" to "studypilot:android-exam-next-result",
+            "studypilot:chapter-learning-command" to "studypilot:chapter-learning-command-result")
         if (allowed[event] != channel) return call.reject("无效桥接事件。")
-        val detail = try { JSONObject(call.getString("detail") ?: "{}") } catch (error: Exception) { return call.reject("无效请求。") }
+        val detail = try { JsonObject(call.getString("detail") ?: "{}") } catch (error: Exception) { return call.reject("无效请求。") }
         val id = UUID.randomUUID().toString()
         detail.put("requestId", id)
-        val eventJson = JSONObject.quote(event)
-        val channelJson = JSONObject.quote(channel)
-        val idJson = JSONObject.quote(id)
+        val eventJson = JsonObject.quote(event)
+        val channelJson = JsonObject.quote(channel)
+        val idJson = JsonObject.quote(id)
         val code = """
 new Promise(function(resolve, reject) {
   var timer = setTimeout(function() { window.removeEventListener($channelJson, listener); reject(new Error('题目页面响应超时。')); }, 11000);
@@ -712,8 +803,8 @@ new Promise(function(resolve, reject) {
     // ──────────────── Helpers ────────────────
 
     private fun buildInspectJs(selector: String, sourceUrl: String?): String {
-        val selectorJson = JSONObject.quote(selector)
-        val sourceUrlJson = if (sourceUrl != null) JSONObject.quote(sourceUrl) else "null"
+        val selectorJson = JsonObject.quote(selector)
+        val sourceUrlJson = if (sourceUrl != null) JsonObject.quote(sourceUrl) else "null"
         // Inline version of Electron's inspectSourceMedia, adapted for Android
         return """
 (function() {
@@ -745,29 +836,7 @@ new Promise(function(resolve, reject) {
 """.trimIndent()
     }
 
-    private data class Inspection(val sourceUrl: String?, val rect: Rect?, val error: String?)
-    private data class Rect(val x: Int, val y: Int, val width: Int, val height: Int)
-
-    private fun parseInspection(raw: String?): Inspection {
-        if (raw == null || raw == "null") return Inspection(null, null, "图片校验失败")
-        return try {
-            // evaluateJavascript returns a JSON-encoded string — unwrap one level
-            val unquoted = if (raw.startsWith("\"")) JSONObject.quote("").let {
-                raw.substring(1, raw.length - 1).replace("\\\"", "\"").replace("\\\\", "\\")
-            } else raw
-            val json = JSONObject(unquoted)
-            val error = if (json.has("error")) json.getString("error") else null
-            if (error != null) return Inspection(null, null, error)
-            val sourceUrl = if (json.has("sourceUrl") && !json.isNull("sourceUrl")) json.getString("sourceUrl") else null
-            val rect = if (json.has("rect") && !json.isNull("rect")) {
-                val r = json.getJSONObject("rect")
-                Rect(r.getInt("x"), r.getInt("y"), r.getInt("width"), r.getInt("height"))
-            } else null
-            Inspection(sourceUrl, rect, null)
-        } catch (e: Exception) {
-            Inspection(null, null, "图片校验数据解析失败")
-        }
-    }
+    private fun parseInspection(raw: String?): WebViewInspection = parseInspectionJson(raw)
 
     private fun fetchWithCookies(url: String, referer: String): StoredMedia? {
         val cookies = CookieManager.getInstance().getCookie(url) ?: ""
@@ -785,41 +854,7 @@ new Promise(function(resolve, reject) {
         return StoredMedia(bytes, mime, sha256Hex(bytes))
     }
 
-    private fun fetchViaPageJs(wv: WebView, url: String): StoredMedia? {
-        val urlJson = JSONObject.quote(url)
-        val js = """
-(function() {
-  return fetch($urlJson).then(function(r) {
-    var mime = (r.headers.get('content-type')||'image/png').split(';')[0].trim();
-    return r.arrayBuffer().then(function(buf) {
-      var arr = Array.from(new Uint8Array(buf));
-      return JSON.stringify({bytes: arr, mime: mime});
-    });
-  }).catch(function(e) { return JSON.stringify({error: e.message}); });
-})()
-""".trimIndent()
-        var result: StoredMedia? = null
-        val latch = java.util.concurrent.CountDownLatch(1)
-        activity.runOnUiThread {
-            wv.evaluateJavascript(js) { raw ->
-                try {
-                    val unwrapped = unwrapJsonString(raw ?: "")
-                    val json = JSONObject(unwrapped)
-                    if (!json.has("error")) {
-                        val arr = json.getJSONArray("bytes")
-                        val bytes = ByteArray(arr.length()) { i -> arr.getInt(i).toByte() }
-                        val mime = json.getString("mime")
-                        result = StoredMedia(bytes, mime, sha256Hex(bytes))
-                    }
-                } catch (_: Exception) {}
-                latch.countDown()
-            }
-        }
-        latch.await(15, TimeUnit.SECONDS)
-        return result
-    }
-
-    private fun screenshotCrop(wv: WebView, rect: Rect): StoredMedia? {
+    private fun screenshotCrop(wv: WebView, rect: WebViewRect): StoredMedia? {
         if (rect.width <= 0 || rect.height <= 0) return null
         val scale = wv.scale
         val px = (rect.x * scale).toInt()
@@ -869,16 +904,4 @@ new Promise(function(resolve, reject) {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    private fun unwrapJsonString(raw: String): String {
-        // evaluateJavascript wraps Promise-resolved strings in an extra JSON string layer
-        return if (raw.startsWith("\"") && raw.endsWith("\"")) {
-            raw.substring(1, raw.length - 1)
-                .replace("\\\"", "\"")
-                .replace("\\\\", "\\")
-                .replace("\\/", "/")
-                .replace("\\n", "\n")
-                .replace("\\r", "\r")
-                .replace("\\t", "\t")
-        } else raw
-    }
 }

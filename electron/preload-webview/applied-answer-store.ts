@@ -27,3 +27,8 @@ export function appliedAnswerFor(qid: string) {
   if (Date.now() - record.updatedAt > 30 * 60 * 1000) return null;
   return record;
 }
+
+export function forgetAppliedAnswer(qid: string) {
+  if (!qid) return;
+  delete appliedAnswerStore()[qid];
+}

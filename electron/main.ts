@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as https from 'https';
+import { StringDecoder } from 'string_decoder';
 import { pathToFileURL } from 'url';
 import { registerWebAITaskResources } from './web-ai-task-resources';
 import { dockScrollChildScript } from '../src/ui/dockScrollBridge';
@@ -1499,15 +1500,20 @@ ipcMain.handle('ai:chat', async (event, payload: {
             });
             return;
           }
+          const decoder = new StringDecoder('utf8');
           res.on('data', (chunk) => {
             if (!sender.isDestroyed()) {
               sender.send('ai:chat-chunk', {
                 requestId,
-                chunk: (Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)).toString('utf8')
+                chunk: decoder.write(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
               });
             }
           });
-          res.on('end', () => finish({ success: true, statusCode, streamed: true }));
+          res.on('end', () => {
+            const tail = decoder.end();
+            if (tail && !sender.isDestroyed()) sender.send('ai:chat-chunk', { requestId, chunk: tail });
+            finish({ success: true, statusCode, streamed: true });
+          });
         }
         res.on('error', (error) => finish({ success: false, error: `响应读取失败：${error.message}` }));
       });

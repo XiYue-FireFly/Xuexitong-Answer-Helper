@@ -3,12 +3,23 @@ import { extractQuestions } from '../electron/preload-webview/question-extractor
 import { applyAnswerV2 } from '../electron/preload-webview/answer-applier';
 import { clickNextExamQuestion } from '../electron/preload-webview/exam-flow';
 import { installDockScrollChildBridge } from './ui/dockScrollBridge';
+import { installPageBridge } from '../electron/preload-webview/page-bridge';
+import { installAndroidChapterLearningBridge } from '../electron/preload-webview/chapter-learning';
 
 const STATE_KEY = '__studyPilotAndroidBridge';
 type FrameRequest = { kind: 'extract' | 'apply' | 'next'; payload?: any; path?: number[]; depth?: number };
 
 if (!(window as any)[STATE_KEY]) {
   (window as any)[STATE_KEY] = true;
+  installPageBridge();
+  installAndroidChapterLearningBridge(() => extractQuestions({ webEnhanced: true }));
+  const listen = (event: string, channel: string, makeRequest: (detail: any) => FrameRequest) => {
+    window.addEventListener(event, ev => {
+      const detail = (ev as CustomEvent).detail || {};
+      void run(makeRequest(detail)).then(result => window.dispatchEvent(new CustomEvent(channel, { detail: { ...result, requestId: detail.requestId } })))
+        .catch(error => window.dispatchEvent(new CustomEvent(channel, { detail: { requestId: detail.requestId, success: false, error: error.message } })));
+    });
+  };
   if (window.top && window.top !== window) installDockScrollChildBridge(window);
   const pending = new Map<string, { source: Window; complete: (value: any) => void }>();
   const frameCall = (target: Window, request: FrameRequest): Promise<any> => new Promise(resolve => {
@@ -67,13 +78,6 @@ if (!(window as any)[STATE_KEY]) {
         .catch(error => window.parent.postMessage({ studyPilotFrame: 'result', id: data.id, result: { success: false, error: error.message } }, '*'));
     }
   });
-  const listen = (event: string, channel: string, makeRequest: (detail: any) => FrameRequest) => {
-    window.addEventListener(event, ev => {
-      const detail = (ev as CustomEvent).detail || {};
-      void run(makeRequest(detail)).then(result => window.dispatchEvent(new CustomEvent(channel, { detail: { ...result, requestId: detail.requestId } })))
-        .catch(error => window.dispatchEvent(new CustomEvent(channel, { detail: { requestId: detail.requestId, success: false, error: error.message } })));
-    });
-  };
   listen('studypilot:android-extract', 'studypilot:android-extract-result', () => ({ kind: 'extract' }));
   listen('studypilot:android-apply', 'studypilot:android-apply-result', detail => ({ kind: 'apply', payload: detail.payload, path: detail.payload?.question?.androidFramePath }));
   listen('studypilot:android-exam-next', 'studypilot:android-exam-next-result', () => ({ kind: 'next' }));
