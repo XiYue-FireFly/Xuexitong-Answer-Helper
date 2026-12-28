@@ -10,12 +10,15 @@ export const GUEST_REQUEST_CHANNELS = [
   'studypilot:execute-plan',
   'studypilot:apply-answer',
   'studypilot:exam-next-question',
+  'studypilot:chapter-learning',
+  'studypilot:chapter-auto-answer-result',
 ] as const;
 
 const RESULT_CHANNELS = new Set([
   'studypilot:snapshot-result', 'studypilot:web-document', 'studypilot:question-result',
   'studypilot:execute-result', 'studypilot:apply-answer-result', 'studypilot:exam-next-question-result',
   'studypilot:error-log', 'studypilot:click-debug', 'studypilot:open-tab',
+  'studypilot:chapter-learning-result', 'studypilot:chapter-auto-answer', 'studypilot:chapter-open-next',
 ]);
 
 export type NativeBridgeConfig = {

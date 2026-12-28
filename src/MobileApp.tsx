@@ -7,6 +7,7 @@ import { KnowledgeBase } from './components/KnowledgeBase';
 import { SettingsPanel } from './components/SettingsPanel';
 import { TokenUsagePanel } from './components/TokenUsagePanel';
 import { TutorialPanel } from './components/TutorialPanel';
+import { ChapterLearningPanel } from './components/ChapterLearningPanel';
 import { MobileToolDock, DOCK_BOUNDS_CHANGED_EVENT, type MobileToolTab } from './components/MobileToolDock';
 import { useDockPreferences } from './ui/dockPreferences';
 import { useAdaptiveDock } from './ui/useAdaptiveDock';
@@ -19,6 +20,8 @@ import { getPlatformAPI } from './platform';
 import { startAndroidBrowser } from './platform/androidBrowser';
 import { webAISessions } from './webAI/WebAISessionManager';
 import { NativeWebView, type NativeBrowserState } from './platform/nativeWebViewPlugin';
+import { connectChapterPanel } from './platform/chapterLearning';
+import { isMobileMoreTool, mobileToolHeading } from './mobile/toolNavigation';
 import {
   ArrowLeft, ArrowRight, ChevronDown, ChevronUp,
   Globe, Moon, Plus, RefreshCw, Sun, X,
@@ -42,7 +45,7 @@ export default function MobileApp() {
   // Keep mounted editors and their subscriptions, without rendering all seven
   // large trees again for each movement/selection of the floating controls.
   const toolPages = useMemo(() => ({ automation: <AIPanel />, snapshot: <KnowledgeBase />, tokens: <TokenUsagePanel />,
-    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, settings: <SettingsPanel /> }), []);
+    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, chapter: <ChapterLearningPanel />, settings: <SettingsPanel /> }), []);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelPresent, setPanelPresent] = useState(false);
   const blockBrowser = panelOpen || panelPresent;
@@ -81,12 +84,12 @@ export default function MobileApp() {
   useEffect(() => {
     const openTool = (event: Event) => {
       const tab = (event as CustomEvent).detail as MobileToolTab;
-      if (!['tokens', 'history', 'bugs', 'tutorial', 'settings'].includes(tab)) return;
+      if (!isMobileMoreTool(tab)) return;
       toolMotion.cancel(); dock.expand(); setActiveTab(tab); setPanelOpen(true);
     };
     window.addEventListener('studypilot:open-tool', openTool);
     return () => window.removeEventListener('studypilot:open-tool', openTool);
-  }, []);
+  }, [dock.expand, toolMotion.cancel]);
   const urlInputRef = useRef<HTMLInputElement>(null);
   const outsideGesture = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
@@ -265,6 +268,18 @@ export default function MobileApp() {
     }
   };
 
+  const chapterDocumentId = browserTabs.find(tab => tab.tabId === activeBrowserTab)?.chapterDocumentId;
+  useEffect(() => connectChapterPanel(browserUrl, settings.allowRealPageAutomation ? chapterDocumentId : undefined,
+    async command => {
+      if (command.action !== 'stop' && command.action !== 'pause' && webAISessions.runningForTab(activeBrowserTab)) {
+        throw new Error('当前标签页有答题任务，请在任务结束后开始章节学习。');
+      }
+      return NativeWebView.dispatchBridgeEvent({
+        event: 'studypilot:chapter-learning-command', resultChannel: 'studypilot:chapter-learning-command-result',
+        tabId: activeBrowserTab, detail: { ...command }
+      });
+    }), [activeBrowserTab, browserUrl, chapterDocumentId, settings.allowRealPageAutomation]);
+
   const statusColor = status === 'error' ? '#ef4444' : status === 'done' ? '#10b981' : status === 'executing' ? '#f59e0b' : '#6366f1';
 
   return (
@@ -367,8 +382,8 @@ export default function MobileApp() {
         {backdrop && <img className="mobile-sheet__backdrop" src={backdrop} alt="" aria-hidden="true" />}
         <div className="mobile-sheet__tint" />
         <div className="mobile-sheet__handle" aria-hidden="true" />
-        {['tokens','history','bugs','tutorial'].includes(activeTab) && <div className="mobile-tool-heading">
-          <strong>{({ tokens: 'Token 用量', history: '运行记录', bugs: '错误报告', tutorial: '使用教程' } as Record<string,string>)[activeTab]}</strong>
+        {mobileToolHeading(activeTab) && <div className="mobile-tool-heading">
+          <strong>{mobileToolHeading(activeTab)}</strong>
           <button type="button" onClick={() => { toolMotion.cancel(); setActiveTab('settings'); }}><ArrowLeft size={16} />返回设置</button>
         </div>}
         <main className="mobile-main">
@@ -379,6 +394,7 @@ export default function MobileApp() {
           <div hidden={activeTab !== 'history'}>{toolPages.history}</div>
           <div hidden={activeTab !== 'bugs'}>{toolPages.bugs}</div>
           <div hidden={activeTab !== 'tutorial'}>{toolPages.tutorial}</div>
+          <div hidden={activeTab !== 'chapter'}>{toolPages.chapter}</div>
           <div hidden={activeTab !== 'settings'}>{toolPages.settings}</div>
 
           <div className="mobile-logs-toggle" onClick={() => setLogsExpanded(v => !v)}>

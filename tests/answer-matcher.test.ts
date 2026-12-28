@@ -33,6 +33,14 @@ describe('parseJudgementValueStable - 判断题答案解析', () => {
     expect(parseJudgementValueStable('incorrectly')).toBe('false');
   });
 
+  it.each(['并非正确', '不是正确', '不正确。', '该说法并不正确！', 'B. 不是正确的。', 'false B. 错误'])('完整否定结论 %s', text => {
+    expect(parseJudgementValueStable(text)).toBe('false');
+  });
+
+  it.each(['不一定正确', '无法判断是否正确', '并非不正确', '正确或错误', '正确？', 'false 正确', '可能无误'])('含义不明的结论 %s', text => {
+    expect(parseJudgementValueStable(text)).toBeNull();
+  });
+
   it('数字仅在整串精确匹配时才算判断值', () => {
     expect(parseJudgementValueStable('1')).toBe('true');
     expect(parseJudgementValueStable('0')).toBe('false');
@@ -41,6 +49,13 @@ describe('parseJudgementValueStable - 判断题答案解析', () => {
   it('无法解析时返回 null', () => {
     expect(parseJudgementValueStable('属实')).toBe(null);
     expect(parseJudgementValueStable('')).toBe(null);
+  });
+  it('处理判断结论短语而不被句中肯定词误导', () => {
+    expect(parseJudgementValueStable('无误')).toBe('true');
+    expect(parseJudgementValueStable('答案是错')).toBe('false');
+    expect(parseJudgementValueStable('该题是错的')).toBe('false');
+    expect(parseJudgementValueStable('对错')).toBe(null);
+    expect(parseJudgementValueStable('无法判断')).toBe(null);
   });
 });
 

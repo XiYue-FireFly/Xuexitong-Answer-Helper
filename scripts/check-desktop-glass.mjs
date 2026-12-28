@@ -57,7 +57,8 @@ try {
   }, { id: guestId, fn: fn.toString(), arg }) };
   assert.match(await source.evaluate(() => document.body.innerText), /网页保持完整宽度/);
   const dock = shell.locator('.mobile-tabs');
-  assert.equal(await dock.locator('.mobile-tab').count(), 7);
+  const tools = ['答题','题库','Token','记录','错误','教程','章节学习','设置'];
+  assert.equal(await dock.locator('.mobile-tab').count(), tools.length);
   const open = async name => {
     if (await dock.evaluate(element => element.classList.contains('is-collapsed'))) await dock.locator('.dock-answer').click();
     const tab = dock.getByRole('button', { name, exact: true });
@@ -154,11 +155,18 @@ try {
   report('held lens lifts and dragging outside the bar still selects the release destination', held);
   await close();
 
-  for (const name of ['答题','题库','Token','记录','错误','教程','设置']) {
+  for (const name of tools) {
     await open(name);
     assert.ok(await shell.locator('.side-panel-page:not([hidden])').isVisible());
+    if (name === '章节学习') {
+      assert.ok(await shell.getByRole('heading', { name: '章节学习辅助' }).isVisible());
+      await shell.getByRole('button', { name: '扫描章节', exact: true }).click();
+      await shell.getByText('页面：玻璃验证页面', { exact: true }).waitFor();
+      assert.equal(await source.evaluate(() => location.href), fixtureUrl);
+      report('chapter scan returns the active guest title without navigation');
+    }
   }
-  report('all seven pages remain usable');
+  report('all eight pages remain usable');
   const draft = shell.getByPlaceholder('输入任意测试消息，例如：请回复一句中文，确认配置可用。');
   await draft.click();
   await shell.waitForFunction(() => document.activeElement?.getAttribute('placeholder') === '输入任意测试消息，例如：请回复一句中文，确认配置可用。');

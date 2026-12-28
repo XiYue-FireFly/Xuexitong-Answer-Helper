@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writ
 import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
+import { StringDecoder } from 'node:string_decoder';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { execFileSync } from 'node:child_process';
@@ -57,7 +58,7 @@ describe('reviewed Rust host core freeze', () => {
         };
         return request;
       } };
-      const invoke = runInNewContext(script, { URL, Buffer, http: client, https: client, app: { getVersion: () => '1.5.1' } });
+      const invoke = runInNewContext(script, { URL, Buffer, StringDecoder, http: client, https: client, app: { getVersion: () => '1.5.1' } });
       const result = await invoke({ sender: { isDestroyed: () => destroyed, send: (_channel: string, payload: unknown) => sent.push(payload) } }, { baseUrl: 'https://fixture.test/v1/', stream: true, requestId: 'fixture-one', timeoutMs: 1, body: { model: 'fixture', messages: [] } });
       return { requestedUrl, timeoutMs, lifecycle, sent, result };
     }
@@ -67,7 +68,7 @@ describe('reviewed Rust host core freeze', () => {
     expect(sse).toMatchObject({ sent: [{ requestId: 'fixture-one', chunk: 'data: {"x":1}\n' }, { requestId: 'fixture-one', chunk: '\ndata: [DONE]\n\n' }], result: { success: true, statusCode: 200, streamed: true } });
     const bytes = Buffer.from('中');
     const splitUtf8 = await scenario('text/event-stream', [bytes.subarray(0, 1), bytes.subarray(1)]);
-    expect((splitUtf8.sent as any[]).map(item => item.chunk).join('')).toBe('���');
+    expect((splitUtf8.sent as any[]).map(item => item.chunk).join('')).toBe('中');
     const failed = await scenario('application/json', [Buffer.from('unavailable')], 503);
     expect(failed.result).toMatchObject({ success: false, statusCode: 503, error: '接口返回 503：unavailable' });
     const deadline = await scenario('text/event-stream', [], 200, true);
@@ -84,7 +85,7 @@ describe('reviewed Rust host core freeze', () => {
     const { verifyCoreFreeze } = await loadVerifier();
     expect(verifyCoreFreeze(root)).toMatchObject({ ok: true, errors: [] });
     const api = JSON.parse(readFileSync(path.join(root, documentRoot, 'api-contract.json'), 'utf8'));
-    expect(api.counts).toEqual({ preloadMethods: 34, requestHandlers: 25, oneWayEvents: 5, pageRequests: 7 });
+    expect(api.counts).toEqual({ preloadMethods: 34, requestHandlers: 25, oneWayEvents: 5, pageRequests: 9 });
     expect(api.methods.every((method: any) => method.release && method.bindings.length)).toBe(true);
     expect(api.requestHandlers.every((handler: any) => handler.release && !handler.release.startsWith('Unclassified'))).toBe(true);
     const chat = api.requestHandlers.find((handler: any) => handler.channel === 'ai:chat');

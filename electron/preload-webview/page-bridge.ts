@@ -5,12 +5,12 @@
 //
 // 请求体为字符串 JSON，结果统一回传 { requestId, ok, data?, error? }。
 //
-// 注：章节学习功能已移除，本桥仅保留答题填入同步与字体反爬解码所需的钩子。
-
 type PageBridgeAction =
   | { kind: 'syncCompletion'; qid: string; value: string }
   | { kind: 'syncJudgement'; qid: string; value: string }
   | { kind: 'syncChoice'; qid: string; values: string[] }
+  | { kind: 'cxGetCourseChapter'; courseId: string; clazzId: string }
+  | { kind: 'cxGetChapterList'; courseid: string; clazzid: string; nodes: string; userid: string; cpi: string }
   | { kind: 'cxReadTtfList'; urls: string[] };
 
 interface PageBridgeResult {
@@ -34,6 +34,19 @@ const PAGE_BRIDGE_SOURCE = `
     window.dispatchEvent(new CustomEvent('studypilot:page-bridge-result', {
       detail: { requestId: requestId, ok: ok, action: action || '', detail: detail || '' }
     }));
+  }
+  function cxText(url, options, reportData) {
+    if (window !== window.top || location.protocol !== 'https:' || !/(^|\\.)(chaoxing\\.com|xuexi365\\.com)$/i.test(location.hostname)) {
+      reportData(false, null, 'unsupported-origin'); return;
+    }
+    var controller = new AbortController();
+    function cancel() { controller.abort(); }
+    var timer = setTimeout(cancel, 11000);
+    window.addEventListener('pagehide', cancel, { once: true });
+    fetch(url, Object.assign({}, options, { credentials: 'same-origin', redirect: 'error', signal: controller.signal }))
+      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
+      .then(function (text) { reportData(true, text); }).catch(function (error) { reportData(false, null, String(error)); })
+      .finally(function () { clearTimeout(timer); window.removeEventListener('pagehide', cancel); });
   }
   window.addEventListener('studypilot:page-bridge-call', function (event) {
     var payload = event.detail || {};
@@ -92,6 +105,18 @@ const PAGE_BRIDGE_SOURCE = `
             try { window.answerContentChange(); cCalled.push('answerContentChange'); } catch (e) {}
           }
           report(requestId, cCalled.length > 0, 'syncChoice', cCalled.join(','));
+          break;
+        }
+        case 'cxGetCourseChapter': {
+          var courseDomain = location.origin;
+          var courseUrl = courseDomain + '/gas/clazz?id=' + encodeURIComponent(action.clazzId) + '&personid=' + encodeURIComponent(action.courseId) + '&fields=id,bbsid,classscore,isstart,allowdownload,chatid,name,state,isfiled,visiblescore,begindate,coursesetting.fields(id,courseid,hiddencoursecover,coursefacecheck),course.fields(id,name,infocontent,objectid,app,bulletformat,mappingcourseid,imageurl,teacherfactor,jobcount,knowledge.fields(id,name,indexOrder,parentnodeid,status,layer,label,jobcount,begintime,endtime,attachment.fields(id,type,objectid,extension).type(video)))&view=json';
+          cxText(courseUrl, { credentials: 'include' }, reportData);
+          break;
+        }
+        case 'cxGetChapterList': {
+          var listBody = new URLSearchParams();
+          listBody.set('view', 'json'); listBody.set('nodes', action.nodes); listBody.set('clazzid', action.clazzid); listBody.set('userid', action.userid); listBody.set('cpi', action.cpi); listBody.set('courseid', action.courseid); listBody.set('time', String(Date.now()));
+          cxText(location.origin + '/job/myjobsnodesmap', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: listBody.toString() }, reportData);
           break;
         }
         case 'cxReadTtfList': {

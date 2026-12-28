@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncEx
 import { AIPanel } from './components/AIPanel';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { BrowserPanel } from './components/BrowserPanel';
+import { ChapterLearningPanel } from './components/ChapterLearningPanel';
 import { BugReportPanel } from './components/BugReportPanel';
 import { HistoryPanel } from './components/HistoryPanel';
 import { KnowledgeBase } from './components/KnowledgeBase';
@@ -28,6 +29,7 @@ const statusLabels: Record<string, string> = {
   executing: '执行中',
   extracting_question: '抓题中',
   calling_ai: 'AI 解析中',
+  learning: '章节学习',
   done: '完成',
   error: '错误'
 };
@@ -35,7 +37,7 @@ const statusLabels: Record<string, string> = {
 const START_NOTICE_KEY = 'studypilot_start_notice_v2';
 
 export default function App() {
-  const { status, statusText, logs, settings, isElectron, liveRunning, batchRunning, livePaused } = useAppStore();
+  const { status, statusText, logs, settings, isElectron, liveRunning, batchRunning, livePaused, chapterLearning } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabId>('automation');
   const [logsExpanded, setLogsExpanded] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
@@ -61,9 +63,9 @@ export default function App() {
   const [panelPresent, setPanelPresent] = useState(false);
   const [visited, setVisited] = useState<TabId[]>(['automation']);
   const pages = useMemo(() => ({ automation: <AIPanel />, snapshot: <KnowledgeBase />, tokens: <TokenUsagePanel />,
-    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, settings: <SettingsPanel /> }), []);
+    history: <HistoryPanel />, bugs: <BugReportPanel />, tutorial: <TutorialPanel />, chapter: <ChapterLearningPanel />, settings: <SettingsPanel /> }), []);
   const dockPreferences = useDockPreferences();
-  const automaticRunning = (liveRunning && !livePaused) || batchRunning
+  const automaticRunning = (liveRunning && !livePaused) || batchRunning || Boolean(chapterLearning?.running)
     || (webTask.flow === 'automatic' && webTask.busy && !webTask.paused) || webSessions.sessions.some(session => {
     const task = session.controller.getSnapshot(); return task.flow === 'automatic' && task.busy && !task.paused;
   });
@@ -266,7 +268,7 @@ export default function App() {
           style={{ width: workbenchWidth, transition: resizingWorkbench ? 'none' : undefined }}>
           <div className="desktop-sheet__material" aria-hidden="true"><img ref={panelBackdrop} alt="" /></div>
           <div className="workbench-resizer" onPointerDown={startWorkbenchResize} role="separator" aria-orientation="vertical" aria-label="调整工具面板宽度" title="拖动调整工具面板宽度" />
-          <div className="desktop-sheet__heading"><span>{({ automation: '答题', snapshot: '本地题库', tokens: 'Token 用量', history: '运行记录', bugs: '错误报告', tutorial: '使用教程', settings: '设置' })[activeTab]}</span><span>再次点击当前工具收起</span></div>
+          <div className="desktop-sheet__heading"><span>{({ automation: '答题', snapshot: '本地题库', tokens: 'Token 用量', history: '运行记录', bugs: '错误报告', tutorial: '使用教程', chapter: '章节学习', settings: '设置' })[activeTab]}</span><span>再次点击当前工具收起</span></div>
           <AnnouncementBanner />
           <div className="desktop-tool-content side-panel-content">
             {visited.map(tab => <div key={tab} hidden={tab !== activeTab} className="side-panel-page">

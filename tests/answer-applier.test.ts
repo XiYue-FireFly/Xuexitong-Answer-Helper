@@ -40,6 +40,14 @@ function page(type: 'single' | 'multiple' = 'single', markerOnly = false) {
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+it('判断结论含糊或冲突时不回退到选项标签', async () => {
+  const { payload, hidden } = page();
+  const result = await applyAnswerV2({ ...payload, answer: '并非正确', matchedOptions: ['正确'],
+    question: { ...payload.question, type: 'judgement' } });
+  expect(result).toMatchObject({ success: false, error: '无法确定判断题答案，请手动核对。' });
+  expect(hidden.value).toBe('');
+});
+
 describe('文字题答案完整填入', () => {
   function textPage(type: 'completion' | 'essay', count = 1) {
     fixture.targets = [];

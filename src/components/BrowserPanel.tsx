@@ -18,6 +18,7 @@ import { applyWebAnswers, webPageRequests } from '../webAI/pageRequests';
 import { webAISessions } from '../webAI/WebAISessionManager';
 import { AnswerActivityLayer } from '../answerActivity/AnswerActivityLayer';
 import { apiActivity } from '../answerActivity/activityStore';
+import { connectChapterPanel } from '../platform/chapterLearning';
 
 const WEBVIEW_PARTITION = 'persist:studypilot-sites';
 const DEFAULT_BROWSER_URL = 'https://www.baidu.com';
@@ -42,6 +43,7 @@ type WebviewElement = HTMLElement & {
 
 interface BrowserTab {
   id: string;
+  chapterDocumentId?: string;
   initialUrl: string;
   url: string;
   title: string;
@@ -339,6 +341,7 @@ function BrowserTabView({ tab, active, preloadPath, registerWebview, onStateChan
     const invalidateDocument = (event: any) => {
       if (event?.isMainFrame === false) return;
       webPageRequests.cancelTab(tab.id, '原题目页面正在重新加载。');
+      onStateChange(tab.id, { chapterDocumentId: undefined });
     };
     const handleLoadStop = () => syncState({ loading: false });
     const handleFailLoad = (event: any) => {
@@ -350,6 +353,7 @@ function BrowserTabView({ tab, active, preloadPath, registerWebview, onStateChan
     const handleInPageNavigate = (event: any) => {
       if (event?.isMainFrame === false) return;
       webPageRequests.cancelTab(tab.id, '原题目页面正在切换。');
+      onStateChange(tab.id, { chapterDocumentId: undefined });
       webview.send?.('studypilot:web-document-request', true);
       syncState();
     };
@@ -527,6 +531,21 @@ export function BrowserPanel() {
 
   const getActiveWebview = useCallback(() => webviewRefs.current[activeTabId], [activeTabId]);
 
+  const chapterDocumentId = canUseRealWebview ? activeTab?.chapterDocumentId : undefined;
+  useEffect(() => connectChapterPanel(currentBrowserUrl, chapterDocumentId, async (command, cancelled) => {
+    const webview = webviewRefs.current[activeTabId];
+    if (!webview?.send || webPageRequests.documentFor(activeTabId) !== chapterDocumentId ||
+        safeWebviewRead(() => webview.getURL?.(), '') !== currentBrowserUrl) throw new Error('原章节页面已切换。');
+    if (command.action !== 'stop' && command.action !== 'pause' && webAISessions.runningForTab(activeTabId)) {
+      throw new Error('当前标签页有答题任务，请在任务结束后开始章节学习。');
+    }
+    return webPageRequests.request(activeTabId, 'chapter', 'studypilot:chapter-learning-result', { ...command }, payload => {
+      void Promise.resolve(webview.send!('studypilot:chapter-learning', payload)).catch(error => {
+        webPageRequests.resolve(activeTabId, 'studypilot:chapter-learning-result', { ...payload, success: false, error: error.message });
+      });
+    }, cancelled, 5000);
+  }), [activeTabId, currentBrowserUrl, chapterDocumentId]);
+
   const openBrowserTab = useCallback((rawUrl: string, options: { title?: string; openerTabId?: string } = {}) => {
     const openerUrl = options.openerTabId
       ? webviewRefs.current[options.openerTabId]?.getURL?.() || tabsRef.current.find((tab) => tab.id === options.openerTabId)?.url
@@ -571,10 +590,14 @@ export function BrowserPanel() {
   }, [initialBrowserUrl]);
 
   const handleWebviewIpc = useCallback((event: any, tabId: string) => {
+    if (event.currentTarget !== webviewRefs.current[tabId] || !Array.isArray(event.args)) return;
     if (event.channel === 'studypilot:web-document') {
-      webPageRequests.setDocument(tabId, String(event.args[0]));
+      if (typeof event.args[0] !== 'string' || !event.args[0]) return;
+      webPageRequests.setDocument(tabId, event.args[0]);
+      handleTabStateChange(tabId, { chapterDocumentId: event.args[0] });
       return;
     }
+    if (event.channel === 'studypilot:chapter-learning-result' && tabId !== activeTabIdRef.current) return;
     if (event.args[0]?.operationId) {
       webPageRequests.resolve(tabId, event.channel, event.args[0]);
       return;

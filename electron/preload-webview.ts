@@ -2,7 +2,8 @@ import { ipcRenderer, webFrame } from 'electron';
 import type {
   AnswerApplyPayload,
   AutomationPlan,
-  AutomationStep
+  AutomationStep,
+  ChapterLearningCommand
 } from './preload-webview/types';
 import { installBridgeErrorHandlers } from './preload-webview/bridge';
 import { dispatchInput } from './preload-webview/dom-utils';
@@ -13,8 +14,7 @@ import { clickNextExamQuestion } from './preload-webview/exam-flow';
 import { installBrowserNavigationPatch } from './preload-webview/navigation';
 import { applyAnswerV2 } from './preload-webview/answer-applier';
 import { loadFontMap } from './preload-webview/font-decode';
-
-// 章节学习功能已移除：本 preload 只保留答题辅助相关的页面桥接。
+import { handleChapterLearningCommand, stopChapterLearning } from './preload-webview/chapter-learning';
 
 installBridgeErrorHandlers();
 installBrowserNavigationPatch(syncAnswersBeforeSave);
@@ -87,7 +87,10 @@ ipcRenderer.on('studypilot:snapshot', () => {
 
 let webDocumentId = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
 ipcRenderer.on('studypilot:web-document-request', (_, renew?: boolean) => {
-  if (renew) webDocumentId = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
+  if (renew) {
+    stopChapterLearning('原章节页面已切换。');
+    webDocumentId = `${Date.now()}:${Math.random().toString(36).slice(2)}`;
+  }
   ipcRenderer.sendToHost('studypilot:web-document', webDocumentId);
 });
 let webApplyQueue: Promise<unknown> = Promise.resolve();
@@ -143,6 +146,23 @@ ipcRenderer.on('studypilot:exam-next-question', async () => {
   } catch (error: any) {
     ipcRenderer.sendToHost('studypilot:exam-next-question-result', { success: false, error: error.message });
   }
+});
+
+ipcRenderer.on('studypilot:chapter-learning', (_, command: ChapterLearningCommand) => {
+  if (window.top !== window || !command?.documentId || command.documentId !== webDocumentId) return;
+  try {
+    const result = handleChapterLearningCommand(command);
+    ipcRenderer.sendToHost('studypilot:chapter-learning-result', webReply(command, result));
+  } catch (error: any) {
+    ipcRenderer.sendToHost('studypilot:chapter-learning-result', webReply(command, {
+      success: false,
+      error: error?.message || '章节学习操作失败。'
+    }));
+  }
+});
+
+ipcRenderer.on('studypilot:chapter-auto-answer-result', (_, detail: unknown) => {
+  window.dispatchEvent(new CustomEvent('studypilot:chapter-auto-answer-result', { detail }));
 });
 
 console.log('[StudyPilot] Authorized web automation bridge loaded.');

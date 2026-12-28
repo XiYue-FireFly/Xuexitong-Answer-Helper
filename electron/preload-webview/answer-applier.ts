@@ -190,7 +190,7 @@ function answerOptionContainer(element: HTMLElement) {
 
 function pickJudgementTargets(payload: AnswerApplyPayload, targets: QuestionOptionTarget[]) {
   const answerValue = parseJudgementValueStable(`${payload.answer || ''} ${(payload.matchedOptions || []).join(' ')}`);
-  if (!answerValue) return [];
+  if (!answerValue) throw new Error('无法确定判断题答案，请手动核对。');
 
   const semantic = targets.filter((target) => judgementValueFromOptionTarget(target) === answerValue);
   if (semantic.length > 0) return semantic.slice(0, 1);

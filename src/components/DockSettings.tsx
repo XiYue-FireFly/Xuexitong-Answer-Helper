@@ -1,6 +1,6 @@
 import {
   ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUpToLine,
-  BookOpen, Bug, Coins, History, RotateCcw,
+  RotateCcw,
 } from 'lucide-react';
 import {
   resetDockCollapsePosition,
@@ -10,6 +10,7 @@ import {
   type DockEdge,
 } from '../ui/dockPreferences';
 import { anchorToCollapseOffset } from '../ui/dockState';
+import { MOBILE_MORE_TOOLS, openMobileTool } from '../mobile/toolNavigation';
 
 const COLLAPSE_ANCHOR_OPTIONS: readonly [DockCollapseAnchor, string][] = [
   ['auto', '跟随抽屉'],
@@ -142,8 +143,8 @@ export function DockSettings() {
 
     <p>收起后点击“答题”或按回车键展开工具栏，也可直接按住“答题”悬浮球拖动摆放自定义位置；再次点击可打开答题页。系统开启“减少动态效果”时缩短过渡。</p>
     {mobile && <><h5>更多工具</h5><div className="dock-settings__edges" role="group" aria-label="更多工具">
-      {([['tokens', 'Token 用量', Coins], ['history', '运行记录', History], ['bugs', '错误报告', Bug], ['tutorial', '使用教程', BookOpen]] as const)
-        .map(([tab, label, Icon]) => <button type="button" key={tab} onClick={() => window.dispatchEvent(new CustomEvent('studypilot:open-tool', { detail: tab }))}>
+      {MOBILE_MORE_TOOLS
+        .map(([tab, label, Icon]) => <button type="button" key={tab} onClick={() => openMobileTool(tab)}>
           <Icon size={19} aria-hidden="true" /><span>{label}</span></button>)}
     </div></>}
   </section>;

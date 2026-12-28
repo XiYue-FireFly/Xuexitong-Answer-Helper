@@ -109,6 +109,12 @@ describe('read-only API activity observation', () => {
       expect(store.getSnapshot().task?.outcome).toBe(terminal ? 'completed' : 'partial');
     }
   });
+  it('does not classify ordinary multi-question questionLi pages as sequential exams', () => {
+    const store = new AnswerActivityStore(); const observer = new ApiActivityObserver(store);
+    const ordinary = { ...q, selector: '.questionLi' };
+    observer.observe({ ...state(), questions: [ordinary], currentQuestion: ordinary, liveRunning: true }, false);
+    expect(store.getSnapshot().task?.indeterminate).toBe(false);
+  });
   it('resets manual application counts on each task', () => {
     const store = new AnswerActivityStore(); const observer = new ApiActivityObserver(store);
     observer.beginApply(['one'], false); observer.applied('one'); observer.finishApply({ success: true });

@@ -22,6 +22,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import androidx.webkit.WebMessageCompat
 import com.getcapacitor.JSObject
 import com.getcapacitor.JSArray
 import com.getcapacitor.Plugin
@@ -30,7 +31,8 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
+import org.json.JSONTokener
+import org.json.`JSONObject` as JsonObject
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.util.UUID
@@ -43,13 +45,127 @@ private data class AndroidTask(
     var byteCount: Long = 0L,
     val mediaCache: ConcurrentHashMap<String, StoredMedia> = ConcurrentHashMap()
 )
-private data class StoredMedia(val bytes: ByteArray, val mime: String, val digest: String)
+internal data class StoredMedia(val bytes: ByteArray, val mime: String, val digest: String)
+internal data class WebViewInspection(val sourceUrl: String?, val rect: WebViewRect?, val error: String?)
+internal data class WebViewRect(val x: Int, val y: Int, val width: Int, val height: Int)
+
+internal fun parseInspectionJson(raw: String?): WebViewInspection {
+    if (raw == null || raw == "null") return WebViewInspection(null, null, "图片校验失败")
+    return try {
+        val decoded = JSONTokener(raw).nextValue()
+        val json = if (decoded is String) JsonObject(decoded) else decoded as? JsonObject
+            ?: throw IllegalArgumentException("inspection payload is not an object")
+        val error = if (json.has("error")) json.getString("error") else null
+        if (error != null) return WebViewInspection(null, null, error)
+        val sourceUrl = if (json.has("sourceUrl") && !json.isNull("sourceUrl")) json.getString("sourceUrl") else null
+        val rect = if (json.has("rect") && !json.isNull("rect")) {
+            val value = json.getJSONObject("rect")
+            WebViewRect(value.getInt("x"), value.getInt("y"), value.getInt("width"), value.getInt("height"))
+        } else null
+        WebViewInspection(sourceUrl, rect, null)
+    } catch (_: Exception) {
+        WebViewInspection(null, null, "图片校验数据解析失败")
+    }
+}
+
+internal fun fetchViaPageJs(wv: WebView, url: String): StoredMedia? {
+    val requestId = UUID.randomUUID().toString()
+    val requestIdJson = JsonObject.quote(requestId)
+    val urlJson = JsonObject.quote(url)
+    val registry = "window.__studyPilotMediaFetchResults"
+    val startScript = """
+(function() {
+  var results = $registry = $registry || {};
+  results[$requestIdJson] = { ready: false };
+  fetch($urlJson).then(function(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    var mime = (response.headers.get('content-type') || 'image/png').split(';')[0].trim();
+    return response.arrayBuffer().then(function(buffer) {
+      if (buffer.byteLength > 8388608) throw new Error('单张图片超过 8 MiB');
+      results[$requestIdJson] = { ready: true, mime: mime, bytes: Array.from(new Uint8Array(buffer)) };
+    });
+  }).catch(function(error) {
+    results[$requestIdJson] = { ready: true, error: String(error && error.message || error) };
+  });
+  return true;
+})()
+""".trimIndent()
+    val pollScript = """(function(){var r=window.__studyPilotMediaFetchResults;return r&&r[$requestIdJson]||null;})()"""
+    val cleanupScript = """(function(){var r=window.__studyPilotMediaFetchResults;if(r)delete r[$requestIdJson];})()"""
+    val result = java.util.concurrent.atomic.AtomicReference<StoredMedia?>(null)
+    val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+    val latch = java.util.concurrent.CountDownLatch(1)
+    val handler = Handler(Looper.getMainLooper())
+    lateinit var poll: Runnable
+    poll = object : Runnable {
+        override fun run() {
+            if (completed.get()) return
+            wv.evaluateJavascript(pollScript) { raw ->
+                try {
+                    val value = JSONTokener(raw ?: "null").nextValue() as? JsonObject
+                    if (value?.optBoolean("ready") == true) {
+                        if (!value.has("error")) {
+                            val array = value.getJSONArray("bytes")
+                            val bytes = ByteArray(array.length()) { index -> array.getInt(index).toByte() }
+                            result.set(StoredMedia(bytes, value.optString("mime", "image/png"), sha256ForMedia(bytes)))
+                        }
+                        if (completed.compareAndSet(false, true)) latch.countDown()
+                    } else {
+                        handler.postDelayed(poll, 50)
+                    }
+                } catch (_: Exception) {
+                    if (completed.compareAndSet(false, true)) latch.countDown()
+                }
+            }
+        }
+    }
+    wv.post {
+        wv.evaluateJavascript(startScript) {
+            if (!completed.get()) handler.post(poll)
+        }
+    }
+    val finished = latch.await(15, TimeUnit.SECONDS)
+    completed.set(true)
+    handler.post {
+        handler.removeCallbacks(poll)
+        wv.evaluateJavascript(cleanupScript, null)
+    }
+    return if (finished) result.get() else null
+}
+
+private fun sha256ForMedia(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+    .digest(bytes).joinToString("") { "%02x".format(it) }
+
+internal class ChapterHost {
+    private val binding = "__spChapter" + UUID.randomUUID().toString().replace("-", "")
+    private val authorization = UUID.randomUUID().toString()
+    private val historyKey = UUID.randomUUID().toString()
+    var documentId: String? = null
+    var ready = false
+
+    fun bootstrap(bridge: String) = """
+        const $binding = (() => {
+          "use strict";
+          $bridge
+          return __spBridge.createChapterHost("$authorization", "$historyKey");
+        })();
+    """.trimIndent()
+
+    fun historyChanged(message: String?) = documentId != null && message == historyKey + documentId
+
+    fun renew(url: String, next: String) =
+        "typeof $binding === 'object' && $binding?.renew('$authorization', ${JsonObject.quote(url)}, ${JsonObject.quote(next)})"
+
+    fun dispatch(detail: JsonObject) =
+        "typeof $binding === 'object' && $binding ? $binding.dispatch('$authorization', $detail) : null"
+}
 
 @CapacitorPlugin(name = "NativeWebView")
 class NativeWebViewPlugin : Plugin() {
     private var studyWebView: WebView? = null
     private var container: BrowserOverlayLayout? = null
     private val tabs = linkedMapOf<String, WebView>()
+    private val chapterHosts = mutableMapOf<String, ChapterHost>()
     private var activeTabId = "study"
     private var currentUrl = ""
     private var currentTitle = ""
@@ -90,9 +206,23 @@ class NativeWebViewPlugin : Plugin() {
 
     override fun handleOnDestroy() {
         foreground = false; captures.shutdown()
+        chapterHosts.clear()
         tasks.clear()
         tabs.values.forEach { view -> (view.parent as? ViewGroup)?.removeView(view); view.destroy() }
         tabs.clear(); studyWebView = null; container = null
+    }
+
+    private fun renewChapter(tabId: String, view: WebView, url: String) {
+        val host = chapterHosts[tabId] ?: return
+        if (tabs[tabId] !== view) return
+        val next = UUID.randomUUID().toString()
+        host.documentId = next
+        host.ready = false
+        view.evaluateJavascript(host.renew(url, next)) { result ->
+            if (tabs[tabId] !== view || host.documentId != next) return@evaluateJavascript
+            host.ready = result == "true" && view.url == url
+            notifyNavigation(tabId)
+        }
     }
 
     private fun createBrowser(tabId: String): WebView = WebView(context).apply {
@@ -113,19 +243,34 @@ class NativeWebViewPlugin : Plugin() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         setBackgroundColor(browserColor())
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(this, bridgeScript, setOf("*"))
+            val host = ChapterHost()
+            chapterHosts[tabId] = host
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                WebViewCompat.addWebMessageListener(this, "__studyPilotChapterHistory", setOf("*")) { view, message, origin, main, _ ->
+                    if (main && origin.scheme in setOf("http", "https") && message.type == WebMessageCompat.TYPE_STRING && host.historyChanged(message.data)) {
+                        view.url?.let { renewChapter(tabId, view, it) }
+                    }
+                }
+            }
+            WebViewCompat.addDocumentStartJavaScript(this, host.bootstrap(bridgeScript), setOf("*"))
         }
         webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                if (tabs[tabId] !== view) return
+                chapterHosts[tabId]?.apply { documentId = null; ready = false }
                 if (tabId == "study") { currentUrl = url; isLoading = true }
                 notifyNavigation(tabId, true)
             }
             override fun onPageFinished(view: WebView, url: String) {
+                if (tabs[tabId] !== view || view.url != url) return
                 if (tabId == "study") { currentUrl = url; currentTitle = view.title ?: ""; isLoading = false }
-                view.evaluateJavascript(bridgeScript, null)
+                if (chapterHosts.containsKey(tabId)) renewChapter(tabId, view, url)
+                else view.evaluateJavascript("(() => {\n$bridgeScript\n})();", null)
                 notifyNavigation(tabId, false)
             }
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                if (tabs[tabId] !== view) return
+                if (chapterHosts[tabId]?.documentId != null) renewChapter(tabId, view, url)
                 if (tabId == "study") currentUrl = url
                 notifyNavigation(tabId)
             }
@@ -257,6 +402,7 @@ class NativeWebViewPlugin : Plugin() {
         val view = tabs[tabId]
         return JSObject().apply {
             put("tabId", tabId); put("activeTabId", activeTabId)
+            put("chapterDocumentId", chapterHosts[tabId]?.takeIf { it.ready }?.documentId ?: "")
             put("url", view?.url ?: ""); put("title", view?.title ?: "")
             put("loading", loading ?: (if (tabId == "study") isLoading else (view?.progress ?: 0) < 100))
             put("canGoBack", view?.canGoBack() ?: false); put("canGoForward", view?.canGoForward() ?: false)
@@ -434,6 +580,7 @@ class NativeWebViewPlugin : Plugin() {
     }
     private fun focus(id: String) {
         val changed = activeTabId != id
+        if (changed) tabs[activeTabId]?.let { renewChapter(activeTabId, it, it.url.orEmpty()) }
         if (changed) tabs[activeTabId]?.clearFocus()
         activeTabId = id
         tabs.forEach { (key, view) -> view.visibility = if (key == id) View.VISIBLE else View.INVISIBLE }
@@ -459,6 +606,7 @@ class NativeWebViewPlugin : Plugin() {
         val ids = tabs.keys.toList()
         val index = ids.indexOf(id)
         val view = tabs.remove(id)!!
+        chapterHosts.remove(id)
         if (id == "study") studyWebView = null
         container?.removeView(view)
         view.stopLoading()
@@ -528,7 +676,7 @@ class NativeWebViewPlugin : Plugin() {
     // evaluateJavascript returns immediately for Promises. Store each completed result by request ID.
     private fun evaluateAsync(view: WebView, code: String, call: PluginCall, unwrap: Boolean = false) {
         val id = UUID.randomUUID().toString()
-        val key = JSONObject.quote(id)
+        val key = JsonObject.quote(id)
         val wrapped = """
 (function() {
   var results = window.__spNativeResults || (window.__spNativeResults = {});
@@ -545,7 +693,7 @@ class NativeWebViewPlugin : Plugin() {
                     if (raw != null && raw != "null") {
                         view.evaluateJavascript("delete window.__spNativeResults[$key]", null)
                         try {
-                            val result = JSONObject(raw)
+                            val result = JsonObject(raw)
                             if (!result.optBoolean("ok")) call.reject(result.optString("error"))
                             else if (unwrap) call.resolve(JSObject(result.getJSONObject("value").toString()))
                             else call.resolve(JSObject().put("result", result.opt("value")))
@@ -569,7 +717,7 @@ class NativeWebViewPlugin : Plugin() {
     @PluginMethod
     fun injectBridge(call: PluginCall) {
         activity.runOnUiThread {
-            target(call)?.evaluateJavascript(bridgeScript + "\n;Boolean(window.__studyPilotAndroidBridge)") { value ->
+            target(call)?.evaluateJavascript("(() => {\n$bridgeScript\n})(); Boolean(window.__studyPilotAndroidBridge)") { value ->
                 if (value == "true") call.resolve() else call.reject("题目页面桥接未能初始化。")
             }
         }
@@ -580,14 +728,19 @@ class NativeWebViewPlugin : Plugin() {
         val channel = call.getString("resultChannel") ?: return call.reject("resultChannel required")
         val allowed = mapOf("studypilot:android-extract" to "studypilot:android-extract-result",
             "studypilot:android-apply" to "studypilot:android-apply-result",
-            "studypilot:android-exam-next" to "studypilot:android-exam-next-result")
+            "studypilot:android-exam-next" to "studypilot:android-exam-next-result",
+            "studypilot:chapter-learning-command" to "studypilot:chapter-learning-command-result")
         if (allowed[event] != channel) return call.reject("无效桥接事件。")
-        val detail = try { JSONObject(call.getString("detail") ?: "{}") } catch (error: Exception) { return call.reject("无效请求。") }
+        val detail = try { JsonObject(call.getString("detail") ?: "{}") } catch (error: Exception) { return call.reject("无效请求。") }
+        if (event == "studypilot:chapter-learning-command") {
+            activity.runOnUiThread { dispatchChapter(call, detail) }
+            return
+        }
         val id = UUID.randomUUID().toString()
         detail.put("requestId", id)
-        val eventJson = JSONObject.quote(event)
-        val channelJson = JSONObject.quote(channel)
-        val idJson = JSONObject.quote(id)
+        val eventJson = JsonObject.quote(event)
+        val channelJson = JsonObject.quote(channel)
+        val idJson = JsonObject.quote(id)
         val code = """
 new Promise(function(resolve, reject) {
   var timer = setTimeout(function() { window.removeEventListener($channelJson, listener); reject(new Error('题目页面响应超时。')); }, 11000);
@@ -603,6 +756,32 @@ new Promise(function(resolve, reject) {
             target(call)?.let { view ->
                 evaluateAsync(view, code, call, true)
             }
+        }
+    }
+
+    private fun dispatchChapter(call: PluginCall, detail: JsonObject) {
+        val tabId = call.getString("tabId") ?: return call.reject("缺少章节标签页。")
+        val view = tabs[tabId] ?: return call.reject("章节标签页已关闭。")
+        val documentId = detail.optString("documentId")
+        val url = detail.optString("expectedUrl")
+        val host = chapterHosts[tabId] ?: return call.reject("当前 WebView 不支持安全的章节操作。")
+        fun current() = tabs[tabId] === view && activeTabId == tabId && host.ready && host.documentId == documentId && view.url == url
+        if (!current() || (!url.startsWith("https://") && !url.startsWith("http://"))) return call.reject("章节页面已切换。")
+        val script = host.dispatch(detail)
+        var settled = false
+        val timeout = Runnable {
+            if (!settled) {
+                settled = true
+                call.reject("章节页面响应超时。")
+            }
+        }
+        handler.postDelayed(timeout, 5000)
+        view.evaluateJavascript(script) { raw ->
+            if (settled) return@evaluateJavascript
+            settled = true
+            handler.removeCallbacks(timeout)
+            if (!current() || raw == null || raw == "null") call.reject("章节页面已切换或尚未就绪。")
+            else try { call.resolve(JSObject(raw)) } catch (_: Exception) { call.reject("章节状态解析失败。") }
         }
     }
 
@@ -712,8 +891,8 @@ new Promise(function(resolve, reject) {
     // ──────────────── Helpers ────────────────
 
     private fun buildInspectJs(selector: String, sourceUrl: String?): String {
-        val selectorJson = JSONObject.quote(selector)
-        val sourceUrlJson = if (sourceUrl != null) JSONObject.quote(sourceUrl) else "null"
+        val selectorJson = JsonObject.quote(selector)
+        val sourceUrlJson = if (sourceUrl != null) JsonObject.quote(sourceUrl) else "null"
         // Inline version of Electron's inspectSourceMedia, adapted for Android
         return """
 (function() {
@@ -745,29 +924,7 @@ new Promise(function(resolve, reject) {
 """.trimIndent()
     }
 
-    private data class Inspection(val sourceUrl: String?, val rect: Rect?, val error: String?)
-    private data class Rect(val x: Int, val y: Int, val width: Int, val height: Int)
-
-    private fun parseInspection(raw: String?): Inspection {
-        if (raw == null || raw == "null") return Inspection(null, null, "图片校验失败")
-        return try {
-            // evaluateJavascript returns a JSON-encoded string — unwrap one level
-            val unquoted = if (raw.startsWith("\"")) JSONObject.quote("").let {
-                raw.substring(1, raw.length - 1).replace("\\\"", "\"").replace("\\\\", "\\")
-            } else raw
-            val json = JSONObject(unquoted)
-            val error = if (json.has("error")) json.getString("error") else null
-            if (error != null) return Inspection(null, null, error)
-            val sourceUrl = if (json.has("sourceUrl") && !json.isNull("sourceUrl")) json.getString("sourceUrl") else null
-            val rect = if (json.has("rect") && !json.isNull("rect")) {
-                val r = json.getJSONObject("rect")
-                Rect(r.getInt("x"), r.getInt("y"), r.getInt("width"), r.getInt("height"))
-            } else null
-            Inspection(sourceUrl, rect, null)
-        } catch (e: Exception) {
-            Inspection(null, null, "图片校验数据解析失败")
-        }
-    }
+    private fun parseInspection(raw: String?): WebViewInspection = parseInspectionJson(raw)
 
     private fun fetchWithCookies(url: String, referer: String): StoredMedia? {
         val cookies = CookieManager.getInstance().getCookie(url) ?: ""
@@ -785,41 +942,7 @@ new Promise(function(resolve, reject) {
         return StoredMedia(bytes, mime, sha256Hex(bytes))
     }
 
-    private fun fetchViaPageJs(wv: WebView, url: String): StoredMedia? {
-        val urlJson = JSONObject.quote(url)
-        val js = """
-(function() {
-  return fetch($urlJson).then(function(r) {
-    var mime = (r.headers.get('content-type')||'image/png').split(';')[0].trim();
-    return r.arrayBuffer().then(function(buf) {
-      var arr = Array.from(new Uint8Array(buf));
-      return JSON.stringify({bytes: arr, mime: mime});
-    });
-  }).catch(function(e) { return JSON.stringify({error: e.message}); });
-})()
-""".trimIndent()
-        var result: StoredMedia? = null
-        val latch = java.util.concurrent.CountDownLatch(1)
-        activity.runOnUiThread {
-            wv.evaluateJavascript(js) { raw ->
-                try {
-                    val unwrapped = unwrapJsonString(raw ?: "")
-                    val json = JSONObject(unwrapped)
-                    if (!json.has("error")) {
-                        val arr = json.getJSONArray("bytes")
-                        val bytes = ByteArray(arr.length()) { i -> arr.getInt(i).toByte() }
-                        val mime = json.getString("mime")
-                        result = StoredMedia(bytes, mime, sha256Hex(bytes))
-                    }
-                } catch (_: Exception) {}
-                latch.countDown()
-            }
-        }
-        latch.await(15, TimeUnit.SECONDS)
-        return result
-    }
-
-    private fun screenshotCrop(wv: WebView, rect: Rect): StoredMedia? {
+    private fun screenshotCrop(wv: WebView, rect: WebViewRect): StoredMedia? {
         if (rect.width <= 0 || rect.height <= 0) return null
         val scale = wv.scale
         val px = (rect.x * scale).toInt()
@@ -869,16 +992,4 @@ new Promise(function(resolve, reject) {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
-    private fun unwrapJsonString(raw: String): String {
-        // evaluateJavascript wraps Promise-resolved strings in an extra JSON string layer
-        return if (raw.startsWith("\"") && raw.endsWith("\"")) {
-            raw.substring(1, raw.length - 1)
-                .replace("\\\"", "\"")
-                .replace("\\\\", "\\")
-                .replace("\\/", "/")
-                .replace("\\n", "\n")
-                .replace("\\r", "\r")
-                .replace("\\t", "\t")
-        } else raw
-    }
 }

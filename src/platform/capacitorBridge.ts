@@ -1,5 +1,6 @@
 import type { PlatformAPI } from './types';
 import { NativeWebView } from './nativeWebViewPlugin';
+import { downloadCloudQuestionBank, listCloudQuestionBanks } from './cloudQuestionBank';
 
 const DB_KEY = 'studypilot_settings_v1';
 
@@ -159,25 +160,8 @@ export function createCapacitorBridge(): PlatformAPI {
     getWebviewPreloadPath: async () => null,
     checkForUpdates: async () => ({ hasUpdate: false }),
 
-    listCloudQuestionBanks: async (source) => {
-      const repos: Record<string, any> = {
-        github: { owner: 'XiYue-FireFly', repo: 'Xuexitong-Answer-Helper-Question-bank', branch: 'main', rawBaseUrl: 'https://raw.githubusercontent.com/XiYue-FireFly/Xuexitong-Answer-Helper-Question-bank/main', contentsApiUrl: 'https://api.github.com/repos/XiYue-FireFly/Xuexitong-Answer-Helper-Question-bank/contents' },
-        gitee: { owner: 'SunandMoon-FireFly', repo: 'xuexitong-answer-helper-question-bank', branch: 'main', rawBaseUrl: 'https://gitee.com/SunandMoon-FireFly/xuexitong-answer-helper-question-bank/raw/main', contentsApiUrl: 'https://gitee.com/api/v5/repos/SunandMoon-FireFly/xuexitong-answer-helper-question-bank/contents' },
-      };
-      const repo = repos[source] ?? repos.github;
-      try {
-        const res = await fetch(`${repo.rawBaseUrl}/manifest.json`);
-        const manifest = await res.json();
-        return { success: true, files: manifest?.files ?? [], repo };
-      } catch { return { success: false, files: [] }; }
-    },
-    downloadCloudQuestionBank: async (payload) => {
-      try {
-        const res = await fetch(payload.url);
-        const text = await res.text();
-        return { success: true, content: text };
-      } catch (err: any) { return { success: false, error: err?.message }; }
-    },
+    listCloudQuestionBanks: (source) => listCloudQuestionBanks(source),
+    downloadCloudQuestionBank: (payload) => downloadCloudQuestionBank(payload),
     uploadCloudQuestionBank: async () => ({ success: false, error: '安卓端暂不支持上传题库到云端，请使用 Windows 端。' }),
 
     leaseWebAITask: async (payload) => {

@@ -83,30 +83,19 @@ export function judgementValueFromElement(element: HTMLElement | null) {
 }
 
 export function parseJudgementValueStable(text: string): 'true' | 'false' | null {
-  const raw = String(text || '').trim();
-  const value = raw.toLowerCase().replace(/\s+/g, '');
-  if (!value) return null;
-  if (/^(true|t|1|yes|y|right|correct|ri)$/.test(value)) return 'true';
-  if (/^(false|f|0|no|n|wrong|incorrect|wr|x)$/.test(value)) return 'false';
-
-  // 否定词优先：中文字符扫描前必须先排除“不正确/不对/不是”等否定表达，
-  // 否则“正”字会先于“不”命中导致答案方向反转
-  if (/(不正确|不对|不是|并非|无误|错误)/.test(raw)) return 'false';
-
-  for (const char of raw) {
-    const code = char.charCodeAt(0);
-    if (code === 0x6b63 || code === 0x5bf9 || code === 0x662f || code === 0x221a || code === 0x2713 || code === 0x2714) {
-      return 'true';
-    }
-    if (code === 0x9519 || code === 0x5426 || code === 0x00d7 || code === 0x2717 || code === 0x2718) {
-      return 'false';
-    }
-  }
-
-  // 英文否定词优先于肯定词，避免“incorrectly”命中“correct”
-  if (/\b(false|wrong|incorrect|untrue)\w*/i.test(raw)) return 'false';
-  if (/\b(true|yes|right|correct)\b/i.test(raw)) return 'true';
-  return null;
+  const raw = String(text || '').trim().toLowerCase().replace(/[。.!！,，;；]+$/u, '')
+    .replace(/(?:^|\s)[a-zａ-ｚ][.．、:：)）-]\s*/gu, ' ').trim();
+  const conclusion = (value: string) => {
+    const phrase = value.replace(/^(?:答案|该题|本题|该说法|此说法|该表述|结论)(?:是|为|[:：])?/, '');
+    if (/^(?:不|并不|并非|不是|并不是|非)(?:正确|对)(?:的)?$|^不是$/.test(phrase)) return 'false';
+    if (/^(?:false|f|0|no|n|wrong|incorrect|incorrectly|untrue|wr|x|否|×|✗|✘|(?:是|为)?(?:错|错误)的?)$/.test(phrase)) return 'false';
+    if (/^(?:true|t|1|yes|y|right|correct|ri|是|正|√|✓|✔|(?:是|为)?(?:对|正确|无误)的?)$/.test(phrase)) return 'true';
+    return null;
+  };
+  const direct = conclusion(raw.replace(/\s+/g, ''));
+  if (direct) return direct;
+  const values = raw.split(/\s+/).map(conclusion);
+  return values.every(value => value === values[0]) ? values[0] : null;
 }
 
 export function clearMatchString(text: string) {

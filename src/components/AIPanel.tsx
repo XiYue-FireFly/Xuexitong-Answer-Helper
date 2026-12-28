@@ -523,7 +523,7 @@ export function AIPanel() {
   const isSequentialExamQuestion = (question?: QuestionItem | null) => {
     if (!question) return false;
     return /reVersionTestStartNew/i.test(question.pageUrl || '') ||
-      /singleQuestionDiv|fanyaMarking|questionLi/i.test(question.selector || '');
+      /singleQuestionDiv|fanyaMarking/i.test(question.selector || '');
   };
 
   const shouldUseSequentialExamAutomation = () =>

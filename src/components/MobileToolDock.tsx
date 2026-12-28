@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import {
-  BookOpen, Bug, Coins, History, LibraryBig, SlidersHorizontal, Sparkles,
+  BookOpen, Bug, Coins, GraduationCap, History, LibraryBig, SlidersHorizontal, Sparkles,
 } from 'lucide-react';
 import { useDockGlass, type DockGlassSource } from '../mobile/useDockGlass';
 import { releaseIndex, rubberBand } from '../mobile/dockPhysics';
@@ -16,7 +16,7 @@ import { updateDockPreferences, useDockPreferences } from '../ui/dockPreferences
 import './dockAdaptive.css';
 import { NativeWebView } from '../platform/nativeWebViewPlugin';
 
-export type MobileToolTab = 'automation' | 'snapshot' | 'tokens' | 'history' | 'bugs' | 'tutorial' | 'settings';
+export type MobileToolTab = 'automation' | 'snapshot' | 'tokens' | 'history' | 'bugs' | 'tutorial' | 'chapter' | 'settings';
 
 /** Pointer movement beyond this distance (CSS px) enters collapsed-capsule drag repositioning and suppresses expand click. */
 export const COLLAPSE_DRAG_THRESHOLD_PX = 8;
@@ -31,6 +31,7 @@ const tabs: { id: MobileToolTab; label: string; icon: typeof Sparkles }[] = [
   { id: 'history', label: '记录', icon: History },
   { id: 'bugs', label: '错误', icon: Bug },
   { id: 'tutorial', label: '教程', icon: BookOpen },
+  { id: 'chapter', label: '章节学习', icon: GraduationCap },
   { id: 'settings', label: '设置', icon: SlidersHorizontal },
 ];
 

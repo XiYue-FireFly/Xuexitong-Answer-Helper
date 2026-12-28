@@ -28,20 +28,53 @@ describe('Rust guest transport', () => {
     expect(JSON.parse(wire)).toMatchObject({ protocol: 'studypilot-rust-page-v1', kind: 'event',
       documentGeneration: 7, documentToken: configuration.documentToken, payload: ['legacy-document'] });
   });
-  it('keeps all seven legacy channels and sendToHost argument order without trusting payload identity', () => {
+  it('keeps every legacy and chapter command channel without trusting payload identity', () => {
     const { sent, transport, dispatch } = harness();
     const received: unknown[][] = [];
     for (const channel of GUEST_REQUEST_CHANNELS) {
       transport.ipcRenderer.on(channel, (_event, ...args) => { received.push([channel, ...args]); });
       expect(dispatch({ kind: 'ipc', channel, args: [{ frameId: 'forged', documentGeneration: 999 }, false, null] })).toBe(true);
     }
-    expect(received).toHaveLength(7);
+    expect(received).toHaveLength(9);
+    expect(GUEST_REQUEST_CHANNELS).toContain('studypilot:chapter-learning');
+    expect(GUEST_REQUEST_CHANNELS).toContain('studypilot:chapter-auto-answer-result');
     transport.ipcRenderer.sendToHost('studypilot:web-document', 'legacy-document', undefined);
     expect(sent[0]).toMatchObject({ kind: 'event', documentGeneration: 7, documentToken: configuration.documentToken, channel: 'studypilot:web-document', payload: ['legacy-document', null] });
     expect(sent[0]).not.toHaveProperty('frameId');
     expect(sent[0]).not.toHaveProperty('guestId');
     expect(Object.keys(transport.ipcRenderer).sort()).toEqual(['on', 'sendToHost']);
     expect(transport.webFrame).toEqual({});
+  });
+
+  it('forwards only reviewed chapter events to the native host', () => {
+    const { sent, transport } = harness();
+    for (const channel of [
+      'studypilot:chapter-learning-result',
+      'studypilot:chapter-auto-answer',
+      'studypilot:chapter-open-next',
+    ]) transport.ipcRenderer.sendToHost(channel, { requestId: 'request-1' });
+    expect(sent.map(message => message.channel)).toEqual([
+      'studypilot:chapter-learning-result',
+      'studypilot:chapter-auto-answer',
+      'studypilot:chapter-open-next',
+    ]);
+    expect(() => transport.ipcRenderer.sendToHost('studypilot:chapter-unreviewed', {})).toThrow(/Unsupported guest result channel/);
+  });
+
+  it('keeps Rust request and event allowlists aligned with the page transport contract', async () => {
+    const source = await readFile(path.resolve('src-tauri/src/desktop/browser.rs'), 'utf8');
+    const entries = (name: string) => {
+      const declaration = source.match(new RegExp(`const ${name}: &\\[&str\\] = &\\[([\\s\\S]*?)\\];`));
+      if (!declaration) throw new Error(`Missing Rust channel list: ${name}`);
+      return [...declaration[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+    };
+    expect(entries('PAGE_REQUEST_CHANNELS')).toEqual(GUEST_REQUEST_CHANNELS);
+    expect(entries('PAGE_EVENT_CHANNELS')).toEqual(expect.arrayContaining([
+      'studypilot:chapter-learning-result',
+      'studypilot:chapter-auto-answer',
+      'studypilot:chapter-open-next',
+    ]));
+    expect(entries('PAGE_EVENT_CHANNELS')).not.toContain('studypilot:chapter-unreviewed');
   });
 
   it('validates the native document token and captures it independently of configuration mutation', async () => {
@@ -167,12 +200,13 @@ describe('frozen page bridge build', () => {
     expect(built.factorySource).not.toMatch(/require\(["']electron["']\)/);
     const messages: GuestEnvelope[] = [];
     const listeners = new Map<string, Function[]>();
+    const pageEvents: any[] = [];
     const window: any = {
       location: { href: 'http://127.0.0.1/fixture', hostname: '127.0.0.1', pathname: '/fixture' },
       addEventListener: (name: string, listener: Function) => listeners.set(name, [...(listeners.get(name) || []), listener]),
       removeEventListener: vi.fn(), chrome: { webview: { postMessage: (message: string) => messages.push(JSON.parse(message)) } },
       open: vi.fn(), setTimeout: () => 1, clearTimeout() {},
-      dispatchEvent: () => true,
+      dispatchEvent: (event: unknown) => { pageEvents.push(event); return true; },
     };
     window.top = window;
     window.parent = window;
@@ -190,6 +224,8 @@ describe('frozen page bridge build', () => {
     expect(typeof hook).toBe('function');
     expect(Object.keys(window)).not.toContain(configuration.dispatchHook);
     expect(messages.find(message => message.kind === 'ready')?.payload).toMatchObject({ requestChannels: GUEST_REQUEST_CHANNELS });
+    hook({ kind: 'ipc', documentGeneration: 7, channel: 'studypilot:chapter-auto-answer-result', args: [{ requestId: 'chapter-7', success: true }] });
+    expect(pageEvents.at(-1)).toMatchObject({ type: 'studypilot:chapter-auto-answer-result', options: { detail: { requestId: 'chapter-7', success: true } } });
     hook({ kind: 'ipc', documentGeneration: 7, channel: 'studypilot:web-document-request', args: [] });
     const firstId = messages.at(-1)?.payload[0];
     hook({ kind: 'ipc', documentGeneration: 7, channel: 'studypilot:web-document-request', args: [false] });

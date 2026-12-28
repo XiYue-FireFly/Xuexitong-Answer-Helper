@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
+  "baselineCommit": "9a39bf4b8eeeb2eab8ae633290600e9459b1256e",
   "counts": {
     "preloadMethods": 34,
     "requestHandlers": 25,
     "oneWayEvents": 5,
-    "pageRequests": 7
+    "pageRequests": 9
   },
   "semantics": "Observed legacy behavior reference, not an implementation claim or an instruction to reproduce known defects. Source expressions preserve untyped payloads and lexically resolved transitive helper errors; missing a Rust implementation is never a successful empty result.",
   "compatibilityDecisions": {
@@ -567,8 +567,8 @@
     {
       "channel": "window:set-titlebar-theme",
       "file": "electron/main.ts",
-      "line": 894,
-      "endLine": 903,
+      "line": 895,
+      "endLine": 904,
       "astSha256": "74e324590d6f834ad7576f9de27aa926f182653139994516871b87fd5b9f9c06",
       "parameters": [
         "_event",
@@ -587,8 +587,8 @@
     {
       "channel": "settings:get",
       "file": "electron/main.ts",
-      "line": 906,
-      "endLine": 909,
+      "line": 907,
+      "endLine": 910,
       "astSha256": "ec5fdbc8d7561567ee9c1328ad6148b29c46ad4177ac6b61e22329289ad06ad9",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -601,11 +601,11 @@
       "deliveries": [],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:2674:3145",
+          "id": "electron/main.ts:2722:3193",
           "file": "electron/main.ts",
           "name": "readDB",
-          "line": 56,
-          "endLine": 73,
+          "line": 57,
+          "endLine": 74,
           "astSha256": "7f1c4cd9f244950c220446352e8fe3217717ad56a67a44d8870a780142aaa286"
         }
       ],
@@ -614,8 +614,8 @@
     {
       "channel": "settings:set",
       "file": "electron/main.ts",
-      "line": 911,
-      "endLine": 916,
+      "line": 912,
+      "endLine": 917,
       "astSha256": "85dedf043da7bf9c59be1b73c170747a959eae1ffed062882812cf5de6f2bed5",
       "parameters": [
         "_",
@@ -631,19 +631,19 @@
       "deliveries": [],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:2674:3145",
+          "id": "electron/main.ts:2722:3193",
           "file": "electron/main.ts",
           "name": "readDB",
-          "line": 56,
-          "endLine": 73,
+          "line": 57,
+          "endLine": 74,
           "astSha256": "7f1c4cd9f244950c220446352e8fe3217717ad56a67a44d8870a780142aaa286"
         },
         {
-          "id": "electron/main.ts:3145:3569",
+          "id": "electron/main.ts:3193:3617",
           "file": "electron/main.ts",
           "name": "writeDB",
-          "line": 75,
-          "endLine": 89,
+          "line": 76,
+          "endLine": 90,
           "astSha256": "6a660056e9d90c95e9716fd0cef54825dcf37c8bc7dc4257581c179df464170a"
         }
       ],
@@ -652,8 +652,8 @@
     {
       "channel": "settings:get-webview-preload",
       "file": "electron/main.ts",
-      "line": 918,
-      "endLine": 922,
+      "line": 919,
+      "endLine": 923,
       "astSha256": "ceebe8920df32e6633f421e621ac18651278ebc7fcdc594a345cb09f56529c37",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -668,8 +668,8 @@
     {
       "channel": "ai:discover-models",
       "file": "electron/main.ts",
-      "line": 1043,
-      "endLine": 1066,
+      "line": 1044,
+      "endLine": 1067,
       "astSha256": "137ae7b1f52c942548397b5b83c5189fe98301b0e0dbe3d5d1f5ccbcbfe64020",
       "parameters": [
         "_event",
@@ -788,43 +788,43 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:34905:35539",
+          "id": "electron/main.ts:34953:35587",
           "file": "electron/main.ts",
           "name": "modelDiscoveryUrl",
-          "line": 924,
-          "endLine": 943,
+          "line": 925,
+          "endLine": 944,
           "astSha256": "67ca2df4f349257736d000f86f3e2fb767e47b339568ccbe80f0b5a309f67f21"
         },
         {
-          "id": "electron/main.ts:38118:39155",
+          "id": "electron/main.ts:38166:39203",
           "file": "electron/main.ts",
           "name": "parseModelIds",
-          "line": 1014,
-          "endLine": 1041,
+          "line": 1015,
+          "endLine": 1042,
           "astSha256": "8eaedb3139d5df4e3600efefe0c742d40341623b64e828f9c7470fd14d2ec161"
         },
         {
-          "id": "electron/main.ts:59750:61674",
+          "id": "electron/main.ts:60019:61943",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1527,
-          "endLine": 1576,
+          "line": 1533,
+          "endLine": 1582,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:8164:8495",
+          "id": "electron/main.ts:8212:8543",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 240,
-          "endLine": 247,
+          "line": 241,
+          "endLine": 248,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8495:8739",
+          "id": "electron/main.ts:8543:8787",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 249,
-          "endLine": 256,
+          "line": 250,
+          "endLine": 257,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -833,8 +833,8 @@
     {
       "channel": "diagnostics:get-error-log-path",
       "file": "electron/main.ts",
-      "line": 1068,
-      "endLine": 1070,
+      "line": 1069,
+      "endLine": 1071,
       "astSha256": "9a9162b0d81fd0c0ea61f76229ec3eb59437b53918009e80434fbcb0b27bfe91",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -877,8 +877,8 @@
     {
       "channel": "diagnostics:get-recent-error-logs",
       "file": "electron/main.ts",
-      "line": 1072,
-      "endLine": 1079,
+      "line": 1073,
+      "endLine": 1080,
       "astSha256": "3854ff65488f04e9da6c775ccc55ea0897aff1d03807026257171634d15c816b",
       "parameters": [
         "_event",
@@ -964,11 +964,11 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:7537:8164",
+          "id": "electron/main.ts:7585:8212",
           "file": "electron/main.ts",
           "name": "readRecentErrorLogs",
-          "line": 218,
-          "endLine": 238,
+          "line": 219,
+          "endLine": 239,
           "astSha256": "df3e121dc8d241df5e048fac61ae065b1bc42ca6327e78f74e9e97e219a666cc"
         }
       ],
@@ -977,8 +977,8 @@
     {
       "channel": "app:check-update",
       "file": "electron/main.ts",
-      "line": 1081,
-      "endLine": 1133,
+      "line": 1082,
+      "endLine": 1134,
       "astSha256": "cfa78c68eff1f7dd173a44b2f0194f682458ee81d04c3cf5bf95dfdc1b595cea",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1071,59 +1071,59 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:5286:5768",
+          "id": "electron/main.ts:5334:5816",
           "file": "electron/main.ts",
           "name": "compareVersion",
-          "line": 158,
-          "endLine": 168,
+          "line": 159,
+          "endLine": 169,
           "astSha256": "a41828ed497fa7536d827f387ab3c99500133732c146092d317137f38700f9a6"
         },
         {
-          "id": "electron/main.ts:5358:5463",
+          "id": "electron/main.ts:5406:5511",
           "file": "electron/main.ts",
           "name": "clean",
-          "line": 159,
-          "endLine": 159,
+          "line": 160,
+          "endLine": 160,
           "astSha256": "9ae03a5be341ead4f0a29c7d38ce1c31231eaded4ceee6c13ee1a34fd511853d"
         },
         {
-          "id": "electron/main.ts:59750:61674",
+          "id": "electron/main.ts:60019:61943",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1527,
-          "endLine": 1576,
+          "line": 1533,
+          "endLine": 1582,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:61674:62093",
+          "id": "electron/main.ts:61943:62362",
           "file": "electron/main.ts",
           "name": "fetchJson",
-          "line": 1578,
-          "endLine": 1585,
+          "line": 1584,
+          "endLine": 1591,
           "astSha256": "d5ef3412bf5af6ab9de9dba3da0b05c3be7b07dff6974a4fb3b953b811ba4831"
         },
         {
-          "id": "electron/main.ts:7307:7537",
+          "id": "electron/main.ts:7355:7585",
           "file": "electron/main.ts",
           "name": "buildDownloadUrlForTag",
-          "line": 213,
-          "endLine": 216,
+          "line": 214,
+          "endLine": 217,
           "astSha256": "ec0e3745c8175b5a2f26cb0781caff4d3d5a9da0738e6a0c03ff2c71886a12cc"
         },
         {
-          "id": "electron/main.ts:8164:8495",
+          "id": "electron/main.ts:8212:8543",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 240,
-          "endLine": 247,
+          "line": 241,
+          "endLine": 248,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8495:8739",
+          "id": "electron/main.ts:8543:8787",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 249,
-          "endLine": 256,
+          "line": 250,
+          "endLine": 257,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1132,8 +1132,8 @@
     {
       "channel": "app:open-url",
       "file": "electron/main.ts",
-      "line": 1135,
-      "endLine": 1140,
+      "line": 1136,
+      "endLine": 1141,
       "astSha256": "1924fec028f83f945862b19154c7f97d946abf831964bdf97f7cac23fabc1efc",
       "parameters": [
         "_event",
@@ -1154,8 +1154,8 @@
     {
       "channel": "browser:open-internal-tab",
       "file": "electron/main.ts",
-      "line": 1142,
-      "endLine": 1149,
+      "line": 1143,
+      "endLine": 1150,
       "astSha256": "3022c7e09de7d0c05af2046be75ebb289d76fbaa30ef857bfea5e24da3b83a5f",
       "parameters": [
         "_event",
@@ -1179,11 +1179,11 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:3760:3872",
+          "id": "electron/main.ts:3808:3920",
           "file": "electron/main.ts",
           "name": "shouldBlockInternalTabUrl",
-          "line": 97,
-          "endLine": 99,
+          "line": 98,
+          "endLine": 100,
           "astSha256": "4f375aecf9050480fd3f8f2de58768b578b41cc348891e212d50a912eb1ebcfe"
         }
       ],
@@ -1192,8 +1192,8 @@
     {
       "channel": "cloud-bank:list",
       "file": "electron/main.ts",
-      "line": 1151,
-      "endLine": 1168,
+      "line": 1152,
+      "endLine": 1169,
       "astSha256": "61a4bd1252ca85c38288746d833945f33aaed259b42bdcfd355188871dc2b5c8",
       "parameters": [
         "_event",
@@ -1294,59 +1294,59 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:5768:6029",
+          "id": "electron/main.ts:5816:6077",
           "file": "electron/main.ts",
           "name": "maskDisplayName",
-          "line": 170,
-          "endLine": 176,
+          "line": 171,
+          "endLine": 177,
           "astSha256": "98ea98cc84468ca23dcf30bd3352fdad494a277bb835011b0d140848e63de9a6"
         },
         {
-          "id": "electron/main.ts:59750:61674",
+          "id": "electron/main.ts:60019:61943",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1527,
-          "endLine": 1576,
+          "line": 1533,
+          "endLine": 1582,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:6029:6281",
+          "id": "electron/main.ts:6077:6329",
           "file": "electron/main.ts",
           "name": "safeSlug",
-          "line": 178,
-          "endLine": 186,
+          "line": 179,
+          "endLine": 187,
           "astSha256": "b587c5903547abfde9e8bec62b5d4c548ca3b89da490ac8f743ed40eca58105c"
         },
         {
-          "id": "electron/main.ts:6281:7158",
+          "id": "electron/main.ts:6329:7206",
           "file": "electron/main.ts",
           "name": "normalizeCloudBankManifest",
-          "line": 188,
-          "endLine": 206,
+          "line": 189,
+          "endLine": 207,
           "astSha256": "a942cc20b51a57df66d9fbf73c234acd2579b842a69ad74f8fc464ab4134cf97"
         },
         {
-          "id": "electron/main.ts:7158:7307",
+          "id": "electron/main.ts:7206:7355",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 208,
-          "endLine": 211,
+          "line": 209,
+          "endLine": 212,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8164:8495",
+          "id": "electron/main.ts:8212:8543",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 240,
-          "endLine": 247,
+          "line": 241,
+          "endLine": 248,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8495:8739",
+          "id": "electron/main.ts:8543:8787",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 249,
-          "endLine": 256,
+          "line": 250,
+          "endLine": 257,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1355,8 +1355,8 @@
     {
       "channel": "cloud-bank:download",
       "file": "electron/main.ts",
-      "line": 1170,
-      "endLine": 1188,
+      "line": 1171,
+      "endLine": 1189,
       "astSha256": "6a17a428cc441159f471972ddae0b3fd96de6899824718a6a5b2740b58b864aa",
       "parameters": [
         "_event",
@@ -1463,35 +1463,35 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:59750:61674",
+          "id": "electron/main.ts:60019:61943",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1527,
-          "endLine": 1576,
+          "line": 1533,
+          "endLine": 1582,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:7158:7307",
+          "id": "electron/main.ts:7206:7355",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 208,
-          "endLine": 211,
+          "line": 209,
+          "endLine": 212,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8164:8495",
+          "id": "electron/main.ts:8212:8543",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 240,
-          "endLine": 247,
+          "line": 241,
+          "endLine": 248,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8495:8739",
+          "id": "electron/main.ts:8543:8787",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 249,
-          "endLine": 256,
+          "line": 250,
+          "endLine": 257,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1500,8 +1500,8 @@
     {
       "channel": "cloud-bank:upload",
       "file": "electron/main.ts",
-      "line": 1263,
-      "endLine": 1318,
+      "line": 1264,
+      "endLine": 1319,
       "astSha256": "e5f78e426640e3c7a616ae97c6bfbe742af7a526cf9330af75054a742a1697fb",
       "parameters": [
         "_event",
@@ -1627,83 +1627,83 @@
           "astSha256": "1fe0351ea7c356d199df49db16b21b12d2efb889ea690caa0c9f37b0907e99a2"
         },
         {
-          "id": "electron/main.ts:45707:46764",
+          "id": "electron/main.ts:45755:46812",
           "file": "electron/main.ts",
           "name": "fetchRepoContent",
-          "line": 1190,
-          "endLine": 1205,
+          "line": 1191,
+          "endLine": 1206,
           "astSha256": "849caf945d2c77742465b0d4ad88bb7c806984ab484e46662dda10d52450952d"
         },
         {
-          "id": "electron/main.ts:46764:48006",
+          "id": "electron/main.ts:46812:48054",
           "file": "electron/main.ts",
           "name": "requestJson",
-          "line": 1207,
-          "endLine": 1237,
+          "line": 1208,
+          "endLine": 1238,
           "astSha256": "3560b62a07366e926a2989a2c46091d197cdcf1c0dafb417cac61e77e6c1e695"
         },
         {
-          "id": "electron/main.ts:48006:48913",
+          "id": "electron/main.ts:48054:48961",
           "file": "electron/main.ts",
           "name": "writeRepoContent",
-          "line": 1239,
-          "endLine": 1261,
+          "line": 1240,
+          "endLine": 1262,
           "astSha256": "99617d11a18cebaf4bece76e0093f67a3624b52c97878c80f84b934645af5e8e"
         },
         {
-          "id": "electron/main.ts:5768:6029",
+          "id": "electron/main.ts:5816:6077",
           "file": "electron/main.ts",
           "name": "maskDisplayName",
-          "line": 170,
-          "endLine": 176,
+          "line": 171,
+          "endLine": 177,
           "astSha256": "98ea98cc84468ca23dcf30bd3352fdad494a277bb835011b0d140848e63de9a6"
         },
         {
-          "id": "electron/main.ts:59750:61674",
+          "id": "electron/main.ts:60019:61943",
           "file": "electron/main.ts",
           "name": "fetchText",
-          "line": 1527,
-          "endLine": 1576,
+          "line": 1533,
+          "endLine": 1582,
           "astSha256": "18fadce0e7063114490502d880b4408535a00179a6d4dc44162a563b56322bae"
         },
         {
-          "id": "electron/main.ts:6029:6281",
+          "id": "electron/main.ts:6077:6329",
           "file": "electron/main.ts",
           "name": "safeSlug",
-          "line": 178,
-          "endLine": 186,
+          "line": 179,
+          "endLine": 187,
           "astSha256": "b587c5903547abfde9e8bec62b5d4c548ca3b89da490ac8f743ed40eca58105c"
         },
         {
-          "id": "electron/main.ts:6281:7158",
+          "id": "electron/main.ts:6329:7206",
           "file": "electron/main.ts",
           "name": "normalizeCloudBankManifest",
-          "line": 188,
-          "endLine": 206,
+          "line": 189,
+          "endLine": 207,
           "astSha256": "a942cc20b51a57df66d9fbf73c234acd2579b842a69ad74f8fc464ab4134cf97"
         },
         {
-          "id": "electron/main.ts:7158:7307",
+          "id": "electron/main.ts:7206:7355",
           "file": "electron/main.ts",
           "name": "cloudRepo",
-          "line": 208,
-          "endLine": 211,
+          "line": 209,
+          "endLine": 212,
           "astSha256": "f946fa5a0dd74521f35e1fc625ec2622c8f3e202382f001aab7922d4f6c46a42"
         },
         {
-          "id": "electron/main.ts:8164:8495",
+          "id": "electron/main.ts:8212:8543",
           "file": "electron/main.ts",
           "name": "createRequestHeaders",
-          "line": 240,
-          "endLine": 247,
+          "line": 241,
+          "endLine": 248,
           "astSha256": "50dc4e3ce9264aa2a01becbfb27ece61113d3f2421400c2654ff7c7650bb7239"
         },
         {
-          "id": "electron/main.ts:8495:8739",
+          "id": "electron/main.ts:8543:8787",
           "file": "electron/main.ts",
           "name": "safeParseJson",
-          "line": 249,
-          "endLine": 256,
+          "line": 250,
+          "endLine": 257,
           "astSha256": "fbf98d704acd0e7d802ab9e0411c98717b15ff56db852649d6120824c799fe90"
         }
       ],
@@ -1712,8 +1712,8 @@
     {
       "channel": "app:notify",
       "file": "electron/main.ts",
-      "line": 1320,
-      "endLine": 1331,
+      "line": 1321,
+      "endLine": 1332,
       "astSha256": "da8a1e8f540f67003aba46cd80bc6b6492ec4d0da330a1ccb2fc5f5da30d2aeb",
       "parameters": [
         "_event",
@@ -1813,8 +1813,8 @@
     {
       "channel": "session:get-webview-state",
       "file": "electron/main.ts",
-      "line": 1333,
-      "endLine": 1346,
+      "line": 1334,
+      "endLine": 1347,
       "astSha256": "95a52418cad6295a35c0e2628ecd890eeb46b823a9878b27739088bc69192bd1",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1898,8 +1898,8 @@
     {
       "channel": "session:clear-webview-login",
       "file": "electron/main.ts",
-      "line": 1348,
-      "endLine": 1353,
+      "line": 1349,
+      "endLine": 1354,
       "astSha256": "33370d9682aff8a4ad96d0b040e41d444a0e3c21acf2d62b87b172bab83d8301",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -1914,8 +1914,8 @@
     {
       "channel": "browser:navigate",
       "file": "electron/main.ts",
-      "line": 1374,
-      "endLine": 1379,
+      "line": 1375,
+      "endLine": 1380,
       "astSha256": "a66afe391c115c2d39c3076e165c0cef2d701421e47c96e126d6705d194f1dc1",
       "parameters": [
         "_",
@@ -1936,8 +1936,8 @@
     {
       "channel": "glass:capture",
       "file": "electron/main.ts",
-      "line": 1382,
-      "endLine": 1399,
+      "line": 1383,
+      "endLine": 1400,
       "astSha256": "5b4a19b62f79bdbb4b05addd07827f7b8aabda3cf2721148200cb2d9d0725bac",
       "parameters": [
         "event",
@@ -1978,8 +1978,8 @@
     {
       "channel": "browser:screenshot",
       "file": "electron/main.ts",
-      "line": 1401,
-      "endLine": 1419,
+      "line": 1402,
+      "endLine": 1420,
       "astSha256": "56b0622398ac108751840ecba8b4c463f2c04430511e5a36aeb06ff9c3742296",
       "parameters": [
         "_",
@@ -2002,8 +2002,8 @@
     {
       "channel": "automation:snapshot",
       "file": "electron/main.ts",
-      "line": 1422,
-      "endLine": 1425,
+      "line": 1423,
+      "endLine": 1426,
       "astSha256": "1a95f6b34e6950e13651c73236f91da85b9ad3e1f1235f7c097ef01e2ff23c16",
       "parameters": [],
       "payloadAccessPaths": [],
@@ -2021,8 +2021,8 @@
     {
       "channel": "automation:execute-plan",
       "file": "electron/main.ts",
-      "line": 1428,
-      "endLine": 1431,
+      "line": 1429,
+      "endLine": 1432,
       "astSha256": "acdcd0b6a8be5fc728a7576e039fe237fd8dddf7801f9ffe08706cd7ddf28613",
       "parameters": [
         "_",
@@ -2043,9 +2043,9 @@
     {
       "channel": "ai:chat",
       "file": "electron/main.ts",
-      "line": 1436,
-      "endLine": 1524,
-      "astSha256": "0d15e3d714694326b4e84d7e6e625a96ff5499a16f7ae2da9813d8e058aae5df",
+      "line": 1437,
+      "endLine": 1530,
+      "astSha256": "2832aa26757eb2e89edaa368999635590d35347f4ba813348700a214bce0fe01",
       "parameters": [
         "event",
         "payload: {\n  baseUrl?: string;\n  headers?: Record<string, string>;\n  body?: Record<string, any>;\n  stream?: boolean;\n  requestId?: string;\n  timeoutMs?: number;\n}"
@@ -2080,15 +2080,16 @@
         "finish({ success: true, statusCode, text })",
         "finish({ success: true, statusCode, text: Buffer.concat(chunks).toString('utf8'), json: true })",
         "resolve(result)",
-        "sender.send('ai:chat-chunk', {\n                requestId,\n                chunk: (Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)).toString('utf8')\n              })"
+        "sender.send('ai:chat-chunk', {\n                requestId,\n                chunk: decoder.write(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))\n              })",
+        "sender.send('ai:chat-chunk', { requestId, chunk: tail })"
       ],
       "referencedFunctions": [
         {
-          "id": "electron/main.ts:56825:56922",
+          "id": "electron/main.ts:56873:56970",
           "file": "electron/main.ts",
           "name": "finish",
-          "line": 1455,
-          "endLine": 1459,
+          "line": 1456,
+          "endLine": 1460,
           "astSha256": "6cc9f0b6737fef0ba9017219a547d600409674620e5566ed01cf879e2a5c21b7"
         }
       ],
@@ -2576,8 +2577,8 @@
     {
       "channel": "window:minimize",
       "file": "electron/main.ts",
-      "line": 878,
-      "endLine": 880,
+      "line": 879,
+      "endLine": 881,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2589,8 +2590,8 @@
     {
       "channel": "window:maximize",
       "file": "electron/main.ts",
-      "line": 882,
-      "endLine": 888,
+      "line": 883,
+      "endLine": 889,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2602,8 +2603,8 @@
     {
       "channel": "window:close",
       "file": "electron/main.ts",
-      "line": 890,
-      "endLine": 892,
+      "line": 891,
+      "endLine": 893,
       "parameters": [],
       "payloadAccessPaths": [],
       "returnExpressions": [],
@@ -2615,8 +2616,8 @@
     {
       "channel": "system:log",
       "file": "electron/main.ts",
-      "line": 1356,
-      "endLine": 1358,
+      "line": 1357,
+      "endLine": 1359,
       "parameters": [
         "_",
         "payload: { level: string; message: string }"
@@ -2635,8 +2636,8 @@
     {
       "channel": "diagnostics:error-log",
       "file": "electron/main.ts",
-      "line": 1360,
-      "endLine": 1371,
+      "line": 1361,
+      "endLine": 1372,
       "parameters": [
         "_",
         "payload"
@@ -2718,8 +2719,8 @@
     {
       "channel": "studypilot:snapshot",
       "file": "electron/preload-webview.ts",
-      "line": 80,
-      "endLine": 86,
+      "line": 83,
+      "endLine": 89,
       "request": "none",
       "reply": "studypilot:snapshot-result",
       "response": "{success:true,data:PageSnapshot}|{success:false,error:string}",
@@ -2827,8 +2828,8 @@
     {
       "channel": "studypilot:web-document-request",
       "file": "electron/preload-webview.ts",
-      "line": 89,
-      "endLine": 92,
+      "line": 92,
+      "endLine": 95,
       "request": "renew?:boolean",
       "reply": "studypilot:web-document",
       "response": "documentId:string",
@@ -2848,8 +2849,8 @@
     {
       "channel": "studypilot:web-cancel-operation",
       "file": "electron/preload-webview.ts",
-      "line": 95,
-      "endLine": 98,
+      "line": 98,
+      "endLine": 101,
       "request": "operationId:string",
       "reply": null,
       "response": "none",
@@ -2867,8 +2868,8 @@
     {
       "channel": "studypilot:extract-question",
       "file": "electron/preload-webview.ts",
-      "line": 102,
-      "endLine": 114,
+      "line": 105,
+      "endLine": 117,
       "request": "payload?:{sessionId?:string,operationId?:string,targetTabId?:string,documentId?:string}",
       "reply": "studypilot:question-result",
       "response": "{success:true,data:QuestionPayload,questions:QuestionPayload[],...identity} | {success:false,error:string,...identity}",
@@ -3014,20 +3015,20 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/preload-webview.ts:3775:4025",
+          "id": "electron/preload-webview.ts:3991:4241",
           "file": "electron/preload-webview.ts",
           "name": "webReply",
-          "line": 99,
-          "endLine": 101,
+          "line": 102,
+          "endLine": 104,
           "astSha256": "92c676f31e61040671f9511ea5922d1a965f50a72ceb48a4cf8a4fd0f7c269b0"
         },
         {
-          "id": "electron/preload-webview/answer-matcher.ts:3461:4491",
+          "id": "electron/preload-webview/answer-matcher.ts:3461:4375",
           "file": "electron/preload-webview/answer-matcher.ts",
           "name": "parseJudgementValueStable",
           "line": 85,
-          "endLine": 110,
-          "astSha256": "f5e00bd4521629766a4bd8cc266fc3dd7d8bfe65ba13a6ffa501e370373aa981"
+          "endLine": 104,
+          "astSha256": "153c0cfc912f1cc40ee503b2c6afb7cb7c51c38b87204d9fdc01a35fd52977ce"
         },
         {
           "id": "electron/preload-webview/dom-utils.ts:0:163",
@@ -3666,8 +3667,8 @@
     {
       "channel": "studypilot:execute-plan",
       "file": "electron/preload-webview.ts",
-      "line": 116,
-      "endLine": 119,
+      "line": 119,
+      "endLine": 122,
       "request": "plan:AutomationPlan",
       "reply": "studypilot:execute-result",
       "response": "{success:true,message:string}|{success:false,error:string}",
@@ -3699,19 +3700,19 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/preload-webview.ts:1023:2516",
+          "id": "electron/preload-webview.ts:1239:2732",
           "file": "electron/preload-webview.ts",
           "name": "runStep",
-          "line": 27,
-          "endLine": 68,
+          "line": 30,
+          "endLine": 71,
           "astSha256": "fa0996263f9f68d4051411dd5a4facdab7175a25a3f5ec7bed460076be70613e"
         },
         {
-          "id": "electron/preload-webview.ts:2516:2895",
+          "id": "electron/preload-webview.ts:2732:3111",
           "file": "electron/preload-webview.ts",
           "name": "executePlan",
-          "line": 70,
-          "endLine": 78,
+          "line": 73,
+          "endLine": 81,
           "astSha256": "68d1d12086da337f0b0bc9edee97710b3b9f1a850537d944811996540fae6e54"
         },
         {
@@ -3727,8 +3728,8 @@
     {
       "channel": "studypilot:apply-answer",
       "file": "electron/preload-webview.ts",
-      "line": 121,
-      "endLine": 137,
+      "line": 124,
+      "endLine": 140,
       "request": "payload:AnswerApplyPayload & {operationId?:string,documentId?:string,expiresAt?:number,sessionId?:string,targetTabId?:string}",
       "reply": "studypilot:apply-answer-result",
       "response": "Inferred ReturnType<applyAnswerV2> from frozen source; optional identity {sessionId,operationId,targetTabId,documentId}; thrown error is {success:false,error:string}",
@@ -3926,19 +3927,19 @@
       ],
       "referencedFunctions": [
         {
-          "id": "electron/preload-webview.ts:3775:4025",
+          "id": "electron/preload-webview.ts:3991:4241",
           "file": "electron/preload-webview.ts",
           "name": "webReply",
-          "line": 99,
-          "endLine": 101,
+          "line": 102,
+          "endLine": 104,
           "astSha256": "92c676f31e61040671f9511ea5922d1a965f50a72ceb48a4cf8a4fd0f7c269b0"
         },
         {
-          "id": "electron/preload-webview.ts:5110:5796",
+          "id": "electron/preload-webview.ts:5326:6012",
           "file": "electron/preload-webview.ts",
           "name": "apply",
-          "line": 122,
-          "endLine": 132,
+          "line": 125,
+          "endLine": 135,
           "astSha256": "7d887592f8198cc344ba4ab18536d1cdd000591efbd28842e4a312785b481873"
         },
         {
@@ -4446,27 +4447,27 @@
           "astSha256": "3878b16771d752b0612a91e61468411c2ec091c5680dee0a5a9684c3a6067837"
         },
         {
-          "id": "electron/preload-webview/answer-matcher.ts:3461:4491",
+          "id": "electron/preload-webview/answer-matcher.ts:3461:4375",
           "file": "electron/preload-webview/answer-matcher.ts",
           "name": "parseJudgementValueStable",
           "line": 85,
-          "endLine": 110,
-          "astSha256": "f5e00bd4521629766a4bd8cc266fc3dd7d8bfe65ba13a6ffa501e370373aa981"
+          "endLine": 104,
+          "astSha256": "153c0cfc912f1cc40ee503b2c6afb7cb7c51c38b87204d9fdc01a35fd52977ce"
         },
         {
-          "id": "electron/preload-webview/answer-matcher.ts:4491:4711",
+          "id": "electron/preload-webview/answer-matcher.ts:4375:4595",
           "file": "electron/preload-webview/answer-matcher.ts",
           "name": "clearMatchString",
-          "line": 112,
-          "endLine": 118,
+          "line": 106,
+          "endLine": 112,
           "astSha256": "fdeabee74019a250daa5fa7d51b5b9b1c626cf6f8e00ef6d20b3cbb63dbff565"
         },
         {
-          "id": "electron/preload-webview/answer-matcher.ts:4711:5502",
+          "id": "electron/preload-webview/answer-matcher.ts:4595:5386",
           "file": "electron/preload-webview/answer-matcher.ts",
           "name": "compareTwoStrings",
-          "line": 120,
-          "endLine": 140,
+          "line": 114,
+          "endLine": 134,
           "astSha256": "31c659268ff1e43a135c40b6ff70b88d54d6e419c53f91075353f89ad5e5f4ba"
         },
         {
@@ -4686,27 +4687,27 @@
           "astSha256": "be11d87f6bb5dd2f9c6958df9c1d458a3e8622f1d115b679d869b6a3190ecc66"
         },
         {
-          "id": "electron/preload-webview/page-bridge.ts:4799:5096",
+          "id": "electron/preload-webview/page-bridge.ts:16833:17130",
           "file": "electron/preload-webview/page-bridge.ts",
           "name": "injectPageBridge",
-          "line": 122,
-          "endLine": 131,
+          "line": 262,
+          "endLine": 271,
           "astSha256": "266487d3657289f64d9ab2a2694ec94150c3b46b76cc14537f5088364b0c5de6"
         },
         {
-          "id": "electron/preload-webview/page-bridge.ts:5096:5716",
+          "id": "electron/preload-webview/page-bridge.ts:17130:17750",
           "file": "electron/preload-webview/page-bridge.ts",
           "name": "installPageBridge",
-          "line": 133,
-          "endLine": 147,
+          "line": 273,
+          "endLine": 287,
           "astSha256": "1f66d416cf8c14e420631b669a4a52300e6bfc854a9109474db8c5edc3b4b97f"
         },
         {
-          "id": "electron/preload-webview/page-bridge.ts:5716:6372",
+          "id": "electron/preload-webview/page-bridge.ts:17750:18406",
           "file": "electron/preload-webview/page-bridge.ts",
           "name": "callPageHook",
-          "line": 150,
-          "endLine": 166,
+          "line": 290,
+          "endLine": 306,
           "astSha256": "a27fadd61978204e7b0252ad1bb560d970bd7a51476972902e1226dce973ecab"
         },
         {
@@ -4810,8 +4811,8 @@
     {
       "channel": "studypilot:exam-next-question",
       "file": "electron/preload-webview.ts",
-      "line": 139,
-      "endLine": 146,
+      "line": 142,
+      "endLine": 149,
       "request": "none",
       "reply": "studypilot:exam-next-question-result",
       "response": "{success:boolean,done?:boolean,message?:string,error?:string}",
@@ -4967,6 +4968,1752 @@
           "astSha256": "be11d87f6bb5dd2f9c6958df9c1d458a3e8622f1d115b679d869b6a3190ecc66"
         }
       ]
+    },
+    {
+      "channel": "studypilot:chapter-learning",
+      "file": "electron/preload-webview.ts",
+      "line": 151,
+      "endLine": 160,
+      "request": "ChapterLearningCommand",
+      "reply": "studypilot:chapter-learning-result",
+      "response": "Chapter learning state or {success:false,error:string}",
+      "release": "Runs only the existing chapter command handler in the bound page document.",
+      "parameters": [
+        "_",
+        "command: ChapterLearningCommand"
+      ],
+      "payloadAccessPaths": [
+        "command.action",
+        "command.options"
+      ],
+      "returnExpressions": [
+        "!group || group === scope || group.contains(root)",
+        "!owner || owner === root || !root.contains(owner)",
+        "''",
+        "'chaoxing'",
+        "'completion'",
+        "'essay'",
+        "'false'",
+        "'generic'",
+        "'icourse163'",
+        "'icve'",
+        "'judgement'",
+        "'multiple'",
+        "'paused'",
+        "'single'",
+        "'true'",
+        "'unknown'",
+        "'unlock'",
+        "'yuketang'",
+        "'zhihuishu'",
+        "(!owner || owner === root) && (!group || group === scope || group.contains(root)) && !isQuestionContentHidden(node)",
+        "(label || input) as HTMLElement",
+        "(label || nearestClickableOption(input) || input) as HTMLElement",
+        "(window as any).CSS.escape(value)",
+        "/(addStudentWorkNewWeb|\\/mooc-ans\\/work\\/(?:addStudentWorkNewWeb|save|submit)|\\/work\\/(?:addStudentWorkNewWeb|save|submit)|(?:submit|save)StudentWork|submitWork|saveWork)/i.test(String(url || ''))",
+        "/(章节|任务点|视频|学习|第\\s*\\d+|chapter|knowledge|course|clazz|mooc|ans|jobid|courseid|clazzid)/i.test(haystack)",
+        "/^(?:单选题|多选题|判断题|填空题|问答题|简答题|论述题|资料题|材料题|综合题|作文题)(?:\\s*[,，:：]?\\s*\\d+(?:\\.\\d+)?\\s*分?)?$/i.test(text)",
+        "/^(continue|next|start|resume|ok|confirm|done)$/i.test(text)",
+        "/^(https?:|data:|blob:|file:)$/.test(url.protocol) ? url.href : undefined",
+        "/^(submit|confirm|ok|close|next|continue|done|继续|确定|提交|关闭|完成|下一题)$/i.test(text) ||\n          item.matches('.close-btn,.submit,.confirm,.el-button--primary')",
+        "/^[A-Z]$/.test(normalized) ? normalized.charCodeAt(0) - 65 : -1",
+        "/^[A-Z]$/.test(text) && isVisible(element)",
+        "/^[A-Z]$/i.test(cleanText(text))",
+        "/blank|fill|completion|cloze|填空/i.test(metadata)",
+        "/chaoxing\\.com|xuexi365\\.com|mooc1|mooc2/.test(location.hostname) || Boolean((window as any).ServerHost)",
+        "Array.from(candidates).map((element, index) => {\n    const option = options.find((item) => item.element === element || item.element.contains(element));\n    const role = option ? 'option' as const : materialRoots.some((scope) => scope === element || scope.contains(element)) ? 'material' as const : 'stem' as const;\n    const tag = element.tagName.toLowerCase();\n    const sourceUrl = tag === 'img' ? resolveQuestionMediaUrl(element) : undefined;\n    const image = element as HTMLImageElement;\n    const width = Number(image.naturalWidth || element.getAttribute('width')) || undefined;\n    const height = Number(image.naturalHeight || element.getAttribute('height')) || undefined;\n    const alt = cleanText(element.getAttribute('alt') || element.getAttribute('aria-label') || (tag === 'svg' ? element.querySelector('title')?.textContent : '') || '');\n    const caption = cleanText(element.closest('figure')?.querySelector('figcaption')?.textContent || element.getAttribute('title') || '');\n    return {\n      id: `media_${hashText(JSON.stringify([role, option?.label, sourceUrl || tag, alt, index]))}`,\n      role, ...(option ? { optionLabel: option.label } : {}), ...(sourceUrl ? { sourceUrl } : {}), alt,\n      ...(caption ? { caption } : {}), ...(width ? { width } : {}), ...(height ? { height } : {}),\n      status: 'discovered' as const,\n      ...(!sourceUrl ? { reason: tag === 'img' ? '图片源地址不可用，等待页面截图' : `${tag.toUpperCase()} 内容需要页面截图` } : {}),\n      selector: selectorFor(element)\n    };\n  })",
+        "Array.from(frame.document.querySelectorAll([\n          'a[href]',\n          '[onclick]',\n          '[chapterId]',\n          '[chapterid]',\n          '[knowledgeId]',\n          '[knowledgeid]',\n          '[data-chapterid]',\n          '[data-chapter-id]',\n          '[data-knowledgeid]',\n          '[data-url]',\n          '[data-href]',\n          '[data-leaf-id]',\n          '[data-unitid]',\n          '[data-lessonid]',\n          '[data-cell-id]',\n          '[data-courseware-id]',\n          '.chapter',\n          '.chapterItem',\n          '.catalog_item',\n          '.knowledge',\n          '.j-unitslist li',\n          '.chapter-list li',\n          '.s_point',\n          '.s_pointerct',\n          '.h_cells a'\n        ].join(','))) as HTMLElement[]",
+        "Array.from(scope.querySelectorAll<HTMLElement>(selector)).filter((node) => {\n    const owner = node.closest(QUESTION_SELECTOR);\n    const group = node.parentElement?.closest(GROUP_SELECTOR);\n    return (!owner || owner === root) && (!group || group === scope || group.contains(root)) && !isQuestionContentHidden(node);\n  })",
+        "Boolean(element.closest(ACTIVE_CHAPTER_SELECTOR))",
+        "Boolean(input?.checked)",
+        "JSON.parse(String(text || ''))",
+        "Math.abs(hash).toString(36)",
+        "Math.max(0, rect.width) * Math.max(0, rect.height)",
+        "Number.isFinite(media.currentTime) && media.currentTime > 0 ? media.currentTime : 0",
+        "Number.isFinite(media.duration) && media.duration > 0 ? media.duration : 0",
+        "String(chapterDetail || '').indexOf('章节未开放') !== -1",
+        "String(rawValue || '').split('#')[0]",
+        "String.fromCharCode(65 + index)",
+        "[]",
+        "`${(frame.url || window.location.href).split('#')[0]}#studypilot-chapter-${frame.depth}-${index}-${Math.abs(hash)}`",
+        "`${label.toUpperCase()}. ${body || label.toUpperCase()}`",
+        "`${selectorFor(parent)} > ${el.tagName.toLowerCase()}:nth-of-type(${index})`",
+        "`${url.origin}${url.pathname}?${url.searchParams.toString()}`.replace(/\\?$/, '').split('#')[0]",
+        "`web_${hashText(JSON.stringify([\n    reference?.groupKey || '', reference?.sourceQuestionId || '', reference ? '' : question.index || 0,\n    normalizeText(question.question), question.options.map(normalizeText),\n    normalizeText(reference?.material || question.context || ''),\n    (question.media || []).map((media) => [media.role, media.optionLabel || '', media.sourceUrl || '', media.alt, media.caption || ''])\n  ]))}`",
+        "acc.concat(item, children ? flattenChapterData(children) : [])",
+        "applyFontDecode([currentQuestion])",
+        "applyFontDecode(attachReadingContext(domCandidates, bodyText))",
+        "applyFontDecode(questions)",
+        "applyFontDecode(uniqueBy(clozeQuestions, (question) => question.hash))",
+        "applyFontDecode(uniqueBy(readingQuestions, (question) => question.hash))",
+        "applyFontDecode(uniqueBy(textQuestions, (question) => question.hash))",
+        "arr",
+        "arr.reduce<CxChapterNode[]>((acc, item) => {\n    const children = (item as any).children as CxChapterNode[] | undefined;\n    return acc.concat(item, children ? flattenChapterData(children) : []);\n  }, [])",
+        "await requestChapterAutoAnswer(window.location.href, requestId)",
+        "bridgeJson<any>({\n    kind: 'cxGetChapterList',\n    courseid: params.courseid, clazzid: params.clazzid,\n    nodes, userid: params.userid, cpi: params.cpi\n  })",
+        "bridgeJson<any>({ kind: 'cxDocStudy', jobid, knowledgeid, courseid, clazzid, jtoken })",
+        "bridgeJson<any>({ kind: 'cxGetChapterInfo', id, courseid })",
+        "bridgeJson<any>({ kind: 'cxGetCourseChapter', courseId, clazzId })",
+        "bridgeJson<any>({ kind: 'cxGetVideoConfig', objectId })",
+        "bridgeJson<any>({ kind: 'cxVideoStudy', reportUrl, dtoken, data })",
+        "bridgeText({ kind: 'cxGetChapterDetail', courseid, clazzid, knowledgeid, num, cpi })",
+        "bridgeText({ kind: 'cxUnlockChapter', courseid, clazzid, knowledgeid, userid, cpi })",
+        "bridgeText({ kind: 'cxUploadStudyLog', courseid, clazzid, knowledgeid, cpi })",
+        "chaoxingExamTargets.slice(0, 12)",
+        "cleanText(\n    anchor.innerText ||\n    anchor.textContent ||\n    anchor.getAttribute('title') ||\n    anchor.href\n  ).slice(0, 120)",
+        "cleanText(\n    element.innerText ||\n    element.textContent ||\n    element.getAttribute('title') ||\n    element.getAttribute('aria-label') ||\n    ''\n  ).slice(0, 120)",
+        "cleanText(\n    titleNode?.innerText ||\n    titleNode?.textContent ||\n    element.getAttribute('title') ||\n    element.getAttribute('aria-label') ||\n    element.innerText ||\n    element.textContent ||\n    ''\n  ).slice(0, 120)",
+        "cleanText(clone.textContent || '')",
+        "cleanText(context.slice(Math.max(0, index - 180), Math.min(context.length, index + 220)))",
+        "cleanText(text)\n    // 选项前缀剥离必须带标点分隔符（A. / A、 / B) 等），\n    // 否则会把“Apple”“B细胞”这类以 A-Z 字母开头的正常文本吃掉首字母\n    .replace(/^[A-ZＡ-Ｚ][.、．):：。]\\s*/i, '')\n    .replace(/[，。,.、；;：:\\s\"'“”‘’【】\\[\\]（）()]/g, '')\n    .toLowerCase()",
+        "cleanText(text).replace(/^\\s*\\d{1,3}\\s*[.、．)]\\s*/, '').trim()",
+        "cleanText(text.slice(Math.max(0, firstQuestionIndex - 5000), firstQuestionIndex))",
+        "clicked",
+        "clone",
+        "codeHits > Math.max(12, normalized.length / 20)",
+        "codeHits > Math.max(24, text.length / 20)",
+        "collectElementsAsChapterItems(\n    [\n      '.chapter-list li',\n      '.chapter-list [class*=\"leaf\"]',\n      '.study-content__container [class*=\"leaf\"]',\n      '.study-unit',\n      '.leaf-detail',\n      '.leaf-item',\n      '[class*=\"chapter\"]',\n      '[class*=\"leaf\"]',\n      '[data-leaf-id]'\n    ].join(','),\n    /(chapter|leaf|study|video|homework|exam|quiz|forum|finish|complete|schedule|current|active)/i,\n    'Yuketang'\n  )",
+        "collectElementsAsChapterItems(\n    [\n      '.clearfix.video',\n      '.resources-item',\n      '.resource-box',\n      '.current_play',\n      '.videoLi',\n      '.catalogue_item',\n      '.learning_catalogue_item',\n      '.file-item',\n      '.tree-node',\n      '.source-icon',\n      '.child-main'\n    ].join(','),\n    /(current_play|resources-item|video|resource|catalogue|file|tree|source|finish|complete|chapter|lesson)/i,\n    'Zhihuishu'\n  )",
+        "collectElementsAsChapterItems(\n    [\n      '.h_cells a',\n      '.s_point[itemtype]',\n      '.s_point',\n      '.s_pointerct',\n      '.tabsel',\n      '.tabsel.seled',\n      '.cells a',\n      '.directory a',\n      '.courseware-item',\n      '.courseware-list li',\n      '.res-item',\n      '[itemtype]',\n      '[data-cell-id]',\n      '[data-courseware-id]'\n    ].join(','),\n    /(s_point|s_pointerct|h_cells|courseware|directory|cell|itemtype|video|audio|doc|ppt|pdf|resource|learn|study|chapter|finish|complete)/i,\n    'ICVE'\n  )",
+        "collectElementsAsChapterItems(\n    [\n      '.j-unitslist li',\n      '.j-lesson',\n      '.j-unit',\n      '.unit-name',\n      '.j-up',\n      '.u-learnLesson',\n      '.f-cb',\n      '[data-unitid]',\n      '[data-lessonid]'\n    ].join(','),\n    /(j-unitslist|lesson|unit|u-icon-video|u-icon-doc|u-icon-discuss|u-icon-test|current|learn|video|doc|quiz|test|finish|complete)/i,\n    'iCourse'\n  )",
+        "collectIcourse163ChapterItems()",
+        "collectIcveChapterItems()",
+        "collectYuketangChapterItems()",
+        "collectZhihuishuChapterItems()",
+        "comparableChapterUrl(rawValue)",
+        "contexts",
+        "current.toString()",
+        "decodeFontText(text, fontMapCache ?? null)",
+        "direct",
+        "el.tagName.toLowerCase()",
+        "element.closest([\n    'label',\n    '[role=\"radio\"]',\n    '[role=\"checkbox\"]',\n    '[onclick]',\n    '[data][qid]',\n    '[data-option]',\n    '.choice',\n    '.choice-item',\n    '.choiceOption',\n    '.choice-option',\n    '.option',\n    '.optionItem',\n    '.option-item',\n    '.options-item',\n    '.optionBox',\n    '.option-box',\n    '.answerCon',\n    '.ans-item',\n    '.answerItem',\n    '.answer-item',\n    '.checkOption',\n    '.check-option',\n    '.radio',\n    '.radio-box',\n    'li'\n  ].join(',')) as HTMLElement | null",
+        "element.getAttribute('hidden') !== null || style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse'",
+        "element.hasAttribute('disabled') ||\n    element.getAttribute('aria-disabled') === 'true' ||\n    /(^|\\s)(disabled|is-disabled)(\\s|$)/i.test(String(element.className || ''))",
+        "elements\n    .map((element, index) => {\n      const anchor = optionSortAnchor(element);\n      const rect = anchor.getBoundingClientRect();\n      return {\n        element,\n        index,\n        top: rect.top,\n        left: rect.left,\n        height: rect.height\n      };\n    })\n    .filter((item) => isVisible(optionSortAnchor(item.element)) || isVisible(item.element))\n    .sort((left, right) => {\n      const rowTolerance = Math.max(6, Math.min(left.height || 0, right.height || 0) / 2);\n      if (Math.abs(left.top - right.top) > rowTolerance) return left.top - right.top;\n      if (Math.abs(left.left - right.left) > 1) return left.left - right.left;\n      return left.index - right.index;\n    })\n    .map((item) => item.element)",
+        "englishWords >= 30 || (value.length >= 220 && optionMarkers >= 4 && questionMarkers >= 2)",
+        "entries",
+        "entries.slice().sort((left, right) => mediaScore(right) - mediaScore(left))",
+        "exam.slice(0, 12)",
+        "explicitTypes[qtype]",
+        "extractWebEnhancedQuestions()",
+        "fallback ? applyFontDecode([fallback]) : []",
+        "false",
+        "heading ? cleanText(heading.getAttribute(attribute) || questionReferenceText(heading)) : ''",
+        "hits * 3 + replacementHits",
+        "id ? `chapter:${id}` : comparableChapterUrl(url.toString())",
+        "inlineUrl",
+        "inputItems.slice(0, 12)",
+        "inputTargets.slice(0, 12)",
+        "isLikelyReadingContext(context) ? context : ''",
+        "isNoiseText(text)",
+        "isVisible(clickable) ? clickable : element",
+        "items.slice(0, 12)",
+        "left.index - right.index",
+        "left.left - right.left",
+        "left.length - right.length",
+        "left.top - right.top",
+        "leftHasLabel ? -1 : 1",
+        "letterTargets.slice(0, 12)",
+        "match?.index ?? -1",
+        "matches.length === 1 && matches[0] === el ? selector : ''",
+        "matches.map((match, index) => {\n    const start = (match.index || 0) + match[0].length;\n    const end = index + 1 < matches.length ? matches[index + 1].index || text.length : text.length;\n    return {\n      number: Number(match[1]),\n      typeLabel: match[2] || '',\n      body: cleanText(text.slice(start, end))\n    };\n  }).filter((item) => item.body.length > 8 && !isNoiseText(item.body))",
+        "media.ended || (duration > 0 && mediaCurrentTime(media) >= duration - 0.8)",
+        "media.isConnected && (\n    isVisible(media) ||\n    isMediaInViewport(media) ||\n    !media.paused ||\n    (isMediaEnded(media) && mediaArea(media) > 0)\n  )",
+        "mojibakeScore(repaired) < mojibakeScore(value) ? repaired : value",
+        "new Promise((resolve) => {\n    const timeoutId = window.setTimeout(() => {\n      pending.delete(requestId);\n      resolve(null);\n    }, timeoutMs);\n    pending.set(requestId, (result) => {\n      window.clearTimeout(timeoutId);\n      resolve(result);\n    });\n    window.dispatchEvent(new CustomEvent('studypilot:page-bridge-call', {\n      detail: { requestId, action }\n    }));\n  })",
+        "new Promise<boolean>((resolve) => {\n    const listener = (event: Event) => {\n      const detail = (event as CustomEvent).detail || {};\n      if (detail.requestId !== requestId) return;\n      window.clearTimeout(timeout);\n      window.removeEventListener('studypilot:chapter-auto-answer-result', listener);\n      resolve(Boolean(detail.success));\n    };\n    const timeout = window.setTimeout(() => {\n      window.removeEventListener('studypilot:chapter-auto-answer-result', listener);\n      resolve(false);\n    }, 120000);\n    window.addEventListener('studypilot:chapter-auto-answer-result', listener);\n    sendChapterHost('studypilot:chapter-auto-answer', { url, requestId });\n  })",
+        "normalizeChapterCandidateUrl(direct)",
+        "normalizeChapterCandidateUrl(element.href || element.getAttribute('href') || '')",
+        "null",
+        "optionClass || hasControl || hasLetterPrefix",
+        "parsed as T",
+        "previousEntry",
+        "questions",
+        "questions.map((question) => ({\n    ...question,\n    context,\n    hash: hashText(`${question.index || ''}\\n${context}\\n${question.question}\\n${question.options.join('\\n')}`)\n  }))",
+        "r ? unescape(r[2]) : null",
+        "readers",
+        "recovered",
+        "rect.bottom > 0 &&\n    rect.right > 0 &&\n    rect.top < window.innerHeight &&\n    rect.left < window.innerWidth",
+        "rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none'",
+        "repairMojibakeText(String(text || ''))\n    .replace(/ /g, ' ')\n    .replace(/\\s+/g, ' ')\n    // 行首编号剥离：顿号/括号类分隔符可直接剥离；点号分隔符要求后跟非数字，\n    // 避免把小数“1.5倍速”“3.14”剥成“5倍速”“14”\n    .replace(/^\\s*\\d{1,3}\\s*(?:[、．)]|\\.(?!\\d))/, '')\n    .trim()",
+        "res.data",
+        "result",
+        "results",
+        "score",
+        "selector",
+        "sortMediaEntries(visibleEntries)[0] ||\n      sortMediaEntries(entries.filter((entry) => isUsablePrimaryMedia(entry.audio)))[0] ||\n      sortMediaEntries(entries)[0]",
+        "sortMediaEntries(visibleEntries)[0] ||\n      sortMediaEntries(entries.filter((entry) => isUsablePrimaryMedia(entry.video)))[0] ||\n      sortMediaEntries(entries)[0]",
+        "sortMediaEntries(visibleEntries.filter((entry) => !isMediaEnded(entry.audio)))[0] ||\n    sortMediaEntries(visibleEntries)[0] ||\n    sortMediaEntries(entries.filter((entry) => !isMediaEnded(entry.audio)))[0] ||\n    sortMediaEntries(entries)[0]",
+        "sortMediaEntries(visibleEntries.filter((entry) => !isMediaEnded(entry.video)))[0] ||\n    sortMediaEntries(visibleEntries)[0] ||\n    sortMediaEntries(entries.filter((entry) => !isMediaEnded(entry.video)))[0] ||\n    sortMediaEntries(entries)[0]",
+        "sortOptionElementsByVisualOrder(elements)\n    .map((element, index) => optionTargetFromElement(element, index))",
+        "sortOptionTargetsByLabelOrder(dedupeOptionTargets(targets))",
+        "targets",
+        "targets.map((target) => items.find((item) => item.target === target)!)",
+        "targets.slice().sort((left, right) => optionLabelRank(left.label) - optionLabelRank(right.label))",
+        "targets.slice(0, 12)",
+        "taskPoints",
+        "taskPoints.every(point => point.completed)",
+        "text",
+        "text.length > 0 && text.length <= 160 && !isNoiseText(target.text)",
+        "titles.size <= 1",
+        "true",
+        "typeof res.data === 'string' ? res.data : String(res.data ?? '')",
+        "undefined",
+        "uniqueBy(items, (item) => item.url).slice(0, 120)",
+        "uniqueBy(targets, (target) => `${target.label}:${normalizeText(target.text)}`)\n    .filter((target) => {\n      const text = normalizeText(target.text);\n      return text.length > 0 && text.length <= 160 && !isNoiseText(target.text);\n    })",
+        "url",
+        "useful[0] || label",
+        "value",
+        "value.replace(/[\"\\\\]/g, '\\\\$&')",
+        "values",
+        "values.filter((value) => {\n    const itemKey = key(value);\n    if (!itemKey || seen.has(itemKey)) return false;\n    seen.add(itemKey);\n    return true;\n  })",
+        "{\n          title: text || url,\n          url,\n          active\n        }",
+        "{\n        element,\n        index,\n        top: rect.top,\n        left: rect.left,\n        height: rect.height\n      }",
+        "{\n      id: `media_${hashText(JSON.stringify([role, option?.label, sourceUrl || tag, alt, index]))}`,\n      role, ...(option ? { optionLabel: option.label } : {}), ...(sourceUrl ? { sourceUrl } : {}), alt,\n      ...(caption ? { caption } : {}), ...(width ? { width } : {}), ...(height ? { height } : {}),\n      status: 'discovered' as const,\n      ...(!sourceUrl ? { reason: tag === 'img' ? '图片源地址不可用，等待页面截图' : `${tag.toUpperCase()} 内容需要页面截图` } : {}),\n      selector: selectorFor(element)\n    }",
+        "{\n      number: Number(match[1]),\n      typeLabel: match[2] || '',\n      body: cleanText(text.slice(start, end))\n    }",
+        "{\n    autoNext: pageAny.__studyPilotChapterOptions?.autoNext ?? true,\n    autoPlay: pageAny.__studyPilotChapterOptions?.autoPlay ?? true,\n    muted: pageAny.__studyPilotChapterOptions?.muted ?? false,\n    playbackRate: pageAny.__studyPilotChapterOptions?.playbackRate ?? 1,\n    autoReadDocument: pageAny.__studyPilotChapterOptions?.autoReadDocument ?? true,\n    autoAnswerQuestions: pageAny.__studyPilotChapterOptions?.autoAnswerQuestions ?? false,\n    restudy: pageAny.__studyPilotChapterOptions?.restudy ?? false,\n    unlockMode: pageAny.__studyPilotChapterOptions?.unlockMode ?? true,\n    faceRecognition: pageAny.__studyPilotChapterOptions?.faceRecognition ?? true,\n    rateHack: pageAny.__studyPilotChapterOptions?.rateHack ?? true\n  }",
+        "{\n    id: `q_${Date.now()}_${index}`,\n    hash: hashText(`${question}\\n${options.join('\\n')}`),\n    question,\n    options,\n    optionTargets,\n    type: isLikelyCompletion ? 'completion' : inferredType,\n    source: 'webview',\n    pageUrl: window.location.href,\n    pageTitle: cleanText(document.title) || window.location.href,\n    capturedAt: Date.now(),\n    index,\n    selector: selectorFor(root)\n  }",
+        "{\n    id: `q_${Date.now()}_${index}`, hash: '', question, options, optionTargets, type: inferredType,\n    source: 'webview', pageUrl: window.location.href,\n    pageTitle: cleanText(document.title) || window.location.href, capturedAt: Date.now(), index,\n    selector: selectorFor(root), webReference: reference, media,\n    ...(reference.material ? { context: reference.material } : {})\n  }",
+        "{\n    id: `q_${Date.now()}_${segment.number}`,\n    hash: hashText(`${segment.number}\\n${question}\\n${options.join('\\n')}`),\n    question,\n    options,\n    optionTargets: [],\n    type: inferTypeFromText(`${segment.typeLabel} ${segment.body}`, options),\n    source: 'webview',\n    pageUrl: window.location.href,\n    pageTitle: cleanText(document.title) || window.location.href,\n    capturedAt: Date.now(),\n    index: segment.number\n  }",
+        "{\n    index,\n    duration: Number.isFinite(audio.duration) ? audio.duration : 0,\n    currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,\n    paused: audio.paused,\n    muted: audio.muted,\n    playbackRate: audio.playbackRate,\n    ended: audio.ended,\n    src: audio.currentSrc || audio.src || undefined,\n    frame: frameLabel || undefined\n  }",
+        "{\n    index,\n    duration: Number.isFinite(video.duration) ? video.duration : 0,\n    currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,\n    paused: video.paused,\n    muted: video.muted,\n    playbackRate: video.playbackRate,\n    ended: video.ended,\n    src: video.currentSrc || video.src || undefined,\n    frame: frameLabel || undefined\n  }",
+        "{\n    label,\n    text: optionLabel(label, displayText || rawText || label),\n    selector: selectorFor(element),\n    inputSelector: input ? selectorFor(input) : undefined,\n    clickSelector: clickTarget !== element ? selectorFor(clickTarget) : undefined,\n    value: dataValue || undefined\n  }",
+        "{\n    links: links.map((item) => ({ title: item.title, url: item.url, active: item.active })),\n    activeChapterIndex,\n    nextChapter: nextChapter ? { title: nextChapter.title, url: nextChapter.url, active: nextChapter.active } : undefined\n  }",
+        "{\n    pageTitle: cleanText(root.ownerDocument?.title || document.title),\n    ...(scope.chapterTitle ? { chapterTitle: scope.chapterTitle } : {}),\n    ...(scope.sectionTitle ? { sectionTitle: scope.sectionTitle } : {}),\n    groupKey: `group_${hashText(JSON.stringify([groupIdentity, groupOccurrence]))}`,\n    sourceQuestionId: questionId,\n    ...(material ? { material } : {}),\n    filledValues: readFilledValues(root)\n  }",
+        "{\n    qtype: cleanText(directQtype || typedValue || fallbackType),\n    typeName: cleanText(typedName || fallbackTypeName || (heading ? visibleText(heading) : '')),\n    qid\n  }",
+        "{\n    success: true,\n    data: {\n      url: window.location.href,\n      title: document.title || window.location.href,\n      videos,\n      audios,\n      chapters: chapterData.links,\n      activeChapterIndex: chapterData.activeChapterIndex,\n      nextChapter: chapterData.nextChapter,\n      taskPoints: taskPoints.map(point => ({\n        type: point.type,\n        title: point.title,\n        completed: point.completed\n      })),\n      documentReaders: readers.length,\n      allTasksCompleted: isAllTaskPointsCompleted(),\n      lastMessage: message,\n      updatedAt: Date.now(),\n      running: Boolean((window as any).__studyPilotChapterRunning)\n    }\n  }",
+        "{ chapterTitle, sectionTitle, group, materialRoots }",
+        "{ courseid: String(courseid), clazzid: String(clazzid), cpi: String(cpi), userid: String(userid || '') }",
+        "{ defaults: mArg.defaults || {}, attachments: Array.isArray(mArg.attachments) ? mArg.attachments : [] }",
+        "{ element: clickable, target: { ...target, text: `${target.label}. ${text}` }, hasContent: Boolean(text) }",
+        "{ found: foundDialog, handled }",
+        "{ found: true, handled: false }",
+        "{ question: cleanText(body), options: [] as string[] }",
+        "{ question: question || cleanText(body), options: uniqueBy(options, normalizeText) }",
+        "{ success: false, action: 'none' }",
+        "{ success: true, action: 'finish' }",
+        "{ success: true, action: 'finish-job' }",
+        "{ success: true, action: 'next-page' }",
+        "{ success: true, action: 'ppt-next' }",
+        "{ success: true, action: 'read-goto' }",
+        "{ success: true, action: 'scroll' }",
+        "{ videoEntries, audioEntries, primaryVideo, primaryAudio, played }",
+        "{ videoEntries, audioEntries, primaryVideo, primaryAudio, played: 0 }"
+      ],
+      "errorExpressions": [
+        "error?.message || '章节学习操作失败。'"
+      ],
+      "deliveries": [
+        "ipcRenderer.sendToHost('studypilot:chapter-learning-result', {\n      success: false,\n      error: error?.message || '章节学习操作失败。'\n    })",
+        "ipcRenderer.sendToHost('studypilot:error-log', {\n      source,\n      level: 'error',\n      ...nextPayload,\n      url: nextPayload.url || window.location.href,\n      title: document.title\n    })",
+        "ipcRenderer.sendToHost(channel, payload)",
+        "resolve()",
+        "resolve(Boolean(detail.success))",
+        "resolve(false)",
+        "resolve(null)",
+        "resolve(result)"
+      ],
+      "referencedFunctions": [
+        {
+          "id": "electron/preload-webview/answer-matcher.ts:3461:4375",
+          "file": "electron/preload-webview/answer-matcher.ts",
+          "name": "parseJudgementValueStable",
+          "line": 85,
+          "endLine": 104,
+          "astSha256": "153c0cfc912f1cc40ee503b2c6afb7cb7c51c38b87204d9fdc01a35fd52977ce"
+        },
+        {
+          "id": "electron/preload-webview/bridge.ts:593:973",
+          "file": "electron/preload-webview/bridge.ts",
+          "name": "reportWebviewError",
+          "line": 22,
+          "endLine": 35,
+          "astSha256": "9c31425493ecc394941099a961c38b02f10c42328ffb358fcf48696bb43ec7f1"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:1029:1161",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "safeJsonParse",
+          "line": 48,
+          "endLine": 54,
+          "astSha256": "742017b17b1865d70aa3abf0b94e19e1fbbc24a79d661cf5edab57c3a4f17f68"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:10467:12273",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "finishAttachment",
+          "line": 297,
+          "endLine": 349,
+          "astSha256": "89290c9fdabdd7d7e45a9a3f6a45c07d1bc3e649fdd74da472b713e715378b99"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:1161:1412",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "bridgeText",
+          "line": 56,
+          "endLine": 60,
+          "astSha256": "a618bb7905278b8e6f0f15a1e5b6f43244d51fe0eb19cfe7179f029a012585b7"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:12273:14740",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "reportVideoProgress",
+          "line": 355,
+          "endLine": 422,
+          "astSha256": "7e040c8f6e4e4b8f26241191c1b77e0c575b765d91daa59a60acce7cc2f1bb8f"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:1412:1648",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "bridgeJson",
+          "line": 62,
+          "endLine": 67,
+          "astSha256": "0560dd79ba041930c9b6f2cd51714635e8c3676f16850646ecf781f8e416f44e"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:1648:1845",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getCourseChapter",
+          "line": 70,
+          "endLine": 72,
+          "astSha256": "d9b9d21bed1f01b15a340449bd23335b781cc8c4f309ee1bca04cc7ed0b524a5"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:1845:2121",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getChapterList",
+          "line": 75,
+          "endLine": 81,
+          "astSha256": "883591eab68878eb88f3f9e23e84cc94aca8c7d6f652d86127bcf6a504f299cd"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:2121:2287",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getChapterInfo",
+          "line": 84,
+          "endLine": 86,
+          "astSha256": "bd814f8a1c5f448e848d93bad826fb16273a04f33e3dad4515023434375a46dd"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:2287:2551",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getChapterDetail",
+          "line": 89,
+          "endLine": 91,
+          "astSha256": "e8d855c48982ad8af5f4ad9435c6bd11c192ca8c95e1ca456a87557d68a5b0fa"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:2551:2776",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "uploadStudyLog",
+          "line": 94,
+          "endLine": 96,
+          "astSha256": "a3374de11638e4c4d0195956a03549ad1fefcc613e77c5443c800a3e61aae4bc"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:2776:3010",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "docStudy",
+          "line": 99,
+          "endLine": 101,
+          "astSha256": "a9be8b62c21dff28e4432ea0a7586043e9bf255a1a8d136da2c8e74c99dd687c"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:3010:3222",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "videoStudy",
+          "line": 104,
+          "endLine": 106,
+          "astSha256": "8a30277adf101102e78d3c21f97a8b6b5cd54af13a2e61ac8b9f3ffafca08c9d"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:3222:3389",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getVideoConfig",
+          "line": 109,
+          "endLine": 111,
+          "astSha256": "3ba1a8e933f1ca06d426bfa207c01f860f3c75f57fa8aa6db275e2194e6e1b22"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:3389:3624",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "unlockChapter",
+          "line": 114,
+          "endLine": 116,
+          "astSha256": "a31b04d42657af2556f06a561220b4f13b86ac36f46e262668d4f0720408d7c5"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:3624:4006",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "getVideoEnc",
+          "line": 119,
+          "endLine": 123,
+          "astSha256": "620ad8d388eca5a131d1ebaf00bf296f242d6473dea9ea5240bba790aa6eb8d4"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:4267:4701",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "sortChapterData",
+          "line": 133,
+          "endLine": 145,
+          "astSha256": "973c3ac178c0a430d4e161a99218a5beee93016b9551a2e873cfde2660b74edb"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:4701:5035",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "flattenChapterData",
+          "line": 148,
+          "endLine": 153,
+          "astSha256": "e7e7bc09c4da68637d71988bfbdeb81de24212ad1c615bf5bc963c367db369eb"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:5035:5525",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "extractMArg",
+          "line": 156,
+          "endLine": 165,
+          "astSha256": "c2952ed83289c095ec3752d56b3a9388c50f4e30695172ac296c1917eaddd08f"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:5525:5657",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "chapterNotOpened",
+          "line": 167,
+          "endLine": 169,
+          "astSha256": "00c87172f462523d9d594a50aec140a77bdd941537a8b008d0fd4103d55bda3b"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:6044:10467",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "runChaoxingMainTask",
+          "line": 185,
+          "endLine": 294,
+          "astSha256": "6ea7ccc4abd6bfe14b239c3c2da6129b44e2ed5a4f94084dc166508aa70089e7"
+        },
+        {
+          "id": "electron/preload-webview/chaoxing-chapter-api.ts:7855:9781",
+          "file": "electron/preload-webview/chaoxing-chapter-api.ts",
+          "name": "doTask",
+          "line": 221,
+          "endLine": 269,
+          "astSha256": "8904a0d0c55a421a5b668d8ed323e4e83a851fd886391e1a9c0b2ca99a81a163"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:10564:10838",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "rememberPrimaryMedia",
+          "line": 274,
+          "endLine": 278,
+          "astSha256": "973a3db6136c3bf5c44d577bc8aed29e46d55cc66daa73c083cc3ec98e01e813"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:10838:11261",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "pauseNonPrimaryMedia",
+          "line": 280,
+          "endLine": 289,
+          "astSha256": "ac2665841a543f71dbcd346aca7c72b947ba7b064d60b053d3c23847f80cd5d5"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:11261:11718",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "audioInfo",
+          "line": 291,
+          "endLine": 303,
+          "astSha256": "c94bdb9b6749c8de3a6e1bab6b99bf87cd73bc97a29cd5790357179e723a4391"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:1169:1932",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "requestChapterAutoAnswer",
+          "line": 22,
+          "endLine": 38,
+          "astSha256": "f090d6f68cbcefbf273e82c89b675fa74964256ae2f7aafb96ac72124115c466"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:11718:12699",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "broadcastChapterFrameCommand",
+          "line": 305,
+          "endLine": 335,
+          "astSha256": "96bc219f6d3b9c49e64a9eb0df3bd97d60e6d710474112a972a3f7248622a25c"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:11953:12097",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "post",
+          "line": 307,
+          "endLine": 313,
+          "astSha256": "51a2a58dc3a4c2476d1928f11107ef306d3f7b9aca6e518c6e8b8f877fa3201c"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:12129:12680",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "walk",
+          "line": 315,
+          "endLine": 333,
+          "astSha256": "0a046d3242c3535717e739bb856bf5baf503cb96b84eeed017b4ee7fe8417e32"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:12699:13156",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "videoInfo",
+          "line": 337,
+          "endLine": 349,
+          "astSha256": "b8f27a8dd459a6ebe63d73e93f5552c70bddbf11a7a0e65e3e94b672b47178d8"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:1304:1599",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "listener",
+          "line": 24,
+          "endLine": 30,
+          "astSha256": "ff6d545a6bca53c596b54ef2a8d0e78ec912a153b16ed5cb8ac4af95e783399d"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:13156:13354",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "chapterLinkText",
+          "line": 351,
+          "endLine": 358,
+          "astSha256": "2ba47f3c188939a266f5f8de5ebb7eacf7dfd77ef97ef9f374c9672b52294e88"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:13354:13583",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "elementLinkText",
+          "line": 360,
+          "endLine": 368,
+          "astSha256": "e65e991643ea8e9309e5d9f97963b7fd28aef918cf44013f4e4e8ddbfcb16769"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:13583:13957",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "normalizeChapterCandidateUrl",
+          "line": 370,
+          "endLine": 380,
+          "astSha256": "59da8d415781f7d7dd31c0153d82a6f6314fe6dd74f6409992e0cc4fb7ae4160"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:13957:14333",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "comparableChapterUrl",
+          "line": 382,
+          "endLine": 390,
+          "astSha256": "c2e4858cb363b28eecee683eeba7db4ba1edb349f5c4acd90709b1a9733cdaaf"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:14333:15092",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "chapterIdentity",
+          "line": 392,
+          "endLine": 411,
+          "astSha256": "a7476659690ba6616083f765f2784607de53d16c7d5b7e3d3b7537df074edba8"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:15092:15789",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "urlFromInlineHandler",
+          "line": 413,
+          "endLine": 429,
+          "astSha256": "0c62ae8da52877fef99ffb5395701c166590ff4e01ad0757da372dc57cf3b2da"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:15789:17021",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "chapterUrlFromElement",
+          "line": 431,
+          "endLine": 472,
+          "astSha256": "5ca5b251da49cbddd0d68953ab7c58c233646e51ef3b56f79bfc2c9e86cafb02"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:17021:17331",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isElementActiveChapter",
+          "line": 474,
+          "endLine": 478,
+          "astSha256": "3eeeaa610d54bf5d39ec73dded040a3e29fb9c96a352609bef467af436b1bbdc"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:17331:18066",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isElementCompletedChapter",
+          "line": 480,
+          "endLine": 490,
+          "astSha256": "72a1ace932419b8bc6bbb607375b837e9ec095d6a8b52055dbb6abfa9ba82b41"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:18066:18522",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "titleFromChapterElement",
+          "line": 492,
+          "endLine": 503,
+          "astSha256": "6ff9c9df686174cb6b26e4f62b3ecee273d63110004ea9e708782ebe50789a8a"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:18522:18969",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "generatedChapterNodeUrl",
+          "line": 505,
+          "endLine": 510,
+          "astSha256": "b9bf4c8a186c1f92e01a6ec72cb11db8e8a75ab5080a948616dadba8c987ca14"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:18969:19640",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "detectChapterPlatform",
+          "line": 512,
+          "endLine": 521,
+          "astSha256": "bd193141cb629f683e3acdfb79b049f5de6f4b4376656945ec0b1b662f5d1404"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:19640:19874",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "registerChapterElement",
+          "line": 523,
+          "endLine": 527,
+          "astSha256": "fa49c4324f4772b3256a92fe10766eb331911e625ff13bc9042998f8e0f83102"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:19874:21358",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectElementsAsChapterItems",
+          "line": 529,
+          "endLine": 560,
+          "astSha256": "03d65f352871afe7aa2e20fa0cfb76a1cb99d08503d951c97f94aaeda79b55d8"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:21358:21934",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectIcveChapterItems",
+          "line": 562,
+          "endLine": 583,
+          "astSha256": "6768a7ed14ba5423fb07a45f5b50ae206c0b96220e7dca7784b5200337c01cde"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:21934:22379",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectIcourse163ChapterItems",
+          "line": 585,
+          "endLine": 601,
+          "astSha256": "b63f00d25e5e6189cef4fcc1d93afa3e3aa22ac4ead905283b5fd4ef0e63d1a6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:22379:22861",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectYuketangChapterItems",
+          "line": 603,
+          "endLine": 619,
+          "astSha256": "117d39e10c54600a6d64a6b6f004271edbbf7baa60143e1c5feebc3b2893c423"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:22861:23356",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectZhihuishuChapterItems",
+          "line": 621,
+          "endLine": 639,
+          "astSha256": "412b4256539451d98b8e7e1b713e249ba6a6abfd38c926e84c6fb9af8fea1a98"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:23356:23721",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectPlatformChapterItems",
+          "line": 641,
+          "endLine": 647,
+          "astSha256": "89276cf26391b8ecffc4316fff3f1ee7b75d604d56736754e890143cd23cff1a"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:23721:25196",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectChaoxingChapterItems",
+          "line": 649,
+          "endLine": 683,
+          "astSha256": "cc18775f2c60b1a20143b44265b4b050780bdb0575542386adf206d4aafe3a43"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:25196:25690",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isLikelyChapterAnchor",
+          "line": 685,
+          "endLine": 691,
+          "astSha256": "e3d2969dc0306b79a6e48326ba112bca40699561b8c9d74544b6c35ad3d04d58"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:25690:28997",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectChapterLinks",
+          "line": 693,
+          "endLine": 775,
+          "astSha256": "fc6ca75d55f864d641bfa00c0e10b8ffda347888955e6bf58f35d54cc1bae0b6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:28997:31734",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectTaskPoints",
+          "line": 777,
+          "endLine": 848,
+          "astSha256": "ab336c630586ed6c23c7e2d759838670fd82a2a43fadb9be55b1df404e72a3f9"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:31734:33520",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "findDocumentReaders",
+          "line": 850,
+          "endLine": 894,
+          "astSha256": "10ff8371286fb4a9002937c6c1165a9810904983cf47ee42af453785419b6635"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:3263:4120",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "chapterLearningOptions",
+          "line": 79,
+          "endLine": 93,
+          "astSha256": "eeb15fee3b356b5b6baeac61f2e4ad934f8d7c00f21b18d028b7d2ac53174a25"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:33520:33902",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isSelectedQuizOption",
+          "line": 896,
+          "endLine": 901,
+          "astSha256": "1aa485d662d1d0de7bc62f7e84b78593a0fc685eb3d15fc80daf7ae4707391ce"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:33902:34138",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isDisabledElement",
+          "line": 903,
+          "endLine": 907,
+          "astSha256": "6dbace00d3bf91032bdd80621910045560824fcd51fcd65afd1528e45bb521d6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:34138:37142",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "handleChapterTestDialogs",
+          "line": 909,
+          "endLine": 969,
+          "astSha256": "5e9f3a2cb2fc3a378cca5e860b54cb1b5e818b6288dede0812bc43af58e65c92"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:37142:37332",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isAllTaskPointsCompleted",
+          "line": 971,
+          "endLine": 975,
+          "astSha256": "fb2649b77893d38e5fb5dd17b93a7d2b430042396b1ed678d435c2e49b3dbb40"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:37332:37631",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "applyChapterVideoOptions",
+          "line": 977,
+          "endLine": 986,
+          "astSha256": "268f9919d6b8d65e1332a4b00ee5b7bae63d8f96f8a4162dcfa6c2f21472168d"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:37631:37930",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "applyChapterAudioOptions",
+          "line": 988,
+          "endLine": 997,
+          "astSha256": "de9944e28d7e60968d903ede5ffb5eadb69b788fdb414a74329bf9f582ea24ea"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:37930:38941",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "handlePlatformContinueButtons",
+          "line": 999,
+          "endLine": 1028,
+          "astSha256": "110fc0fc3043679e91cc0fb9dceaba5a38570a53a2b42543f405fafc3b1e5572"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:38941:39474",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "resumeMediaIfNeeded",
+          "line": 1030,
+          "endLine": 1042,
+          "astSha256": "398699a5290419ffcf4293f0635e18aafd73731e146d041595514af2ffe1e811"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:39474:40634",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "captureChapterLearningState",
+          "line": 1044,
+          "endLine": 1075,
+          "astSha256": "304d90896eb6712612618dbe4c283406887f84a261080c8a1cfe052cb0fe61ef"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:40634:40786",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "sendChapterLearningState",
+          "line": 1077,
+          "endLine": 1079,
+          "astSha256": "14ea8ee80bb746529d31136aca0c9fc06503dd5f776566875feaff4c0df4ecd1"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:40786:41832",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "attachPrimaryChapterVideoWatchers",
+          "line": 1081,
+          "endLine": 1101,
+          "astSha256": "73e3c33590d9119e187d0fe25c4104d996f58f439415a8dda85eac3c3bb9575b"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:4120:4329",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "setChapterLearningOptions",
+          "line": 95,
+          "endLine": 101,
+          "astSha256": "95b6dd4a58bb13886ae82d6084ee9386a210714df3a1ce2e7e80ac4569bf4e67"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:417:675",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isBlockedInternalTabUrl",
+          "line": 10,
+          "endLine": 12,
+          "astSha256": "4001ec9031aa34bbe2c01834f89fe3f19ee733a9798bf88f2ac2d52710bbbd8b"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:41832:43628",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "openNextChapterIfAvailableDeep",
+          "line": 1103,
+          "endLine": 1147,
+          "astSha256": "be05e883d57eeae8c1830f1f63e9f6b792bc9ef91f6a6c6baa3fad9509b26f9b"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:4329:5503",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "safeFrameContexts",
+          "line": 103,
+          "endLine": 138,
+          "astSha256": "60eabc4ed5c1f594f3c5776085f4104e9303119fd7d9b9524a2fb6bf29b98f52"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:43628:43898",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "stopChapterLearningLoop",
+          "line": 1149,
+          "endLine": 1156,
+          "astSha256": "07cdbec85c50995ccc5f575b100c36571a0d8b71d0651f5735cda85e4493406f"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:43898:45495",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "playPrimaryChapterMedia",
+          "line": 1158,
+          "endLine": 1201,
+          "astSha256": "59c071a50c970c0062eca3acf6827a57016bf492ac221804c06bf0c985a1ccb5"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:45495:45737",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "applyRateHack",
+          "line": 1204,
+          "endLine": 1208,
+          "astSha256": "43fb25e8da016ac1a44faeef72b18d13a5fd282f549ca53af0091efd0a02d143"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:45737:46403",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "hasFaceRecognition",
+          "line": 1211,
+          "endLine": 1230,
+          "astSha256": "edec347ecdfc237f3f1d0f1d0ca8d34d4c8ba983e6f2b88d7b60b4f14c5c9926"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:46403:47269",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "waitForFaceRecognition",
+          "line": 1234,
+          "endLine": 1256,
+          "astSha256": "d60aa214c834869fc7f67b0edfa63c570ba520a3e4631b2a4830120e31dea8ab"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:47269:49271",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "handleVideoQuizDialog",
+          "line": 1259,
+          "endLine": 1309,
+          "astSha256": "e09ebaa407d1e0c2ad0bda042fda53fcac7b416d2c21d92256aca0a31575d7f6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:49271:50357",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "tryUnlockChapter",
+          "line": 1312,
+          "endLine": 1334,
+          "astSha256": "b0a8ee95aae59d7bbc9eed638a7303f02d89b98b4f8cf2ed8e7233c53f108fd6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:50357:50870",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "tryChaoxingNextChapter",
+          "line": 1337,
+          "endLine": 1353,
+          "astSha256": "232c4972a74e31b2ab655983e0ecbed66f7d2c6cb36412c14d640c4044dbf8b6"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:50870:52934",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "enhancedDocumentRead",
+          "line": 1356,
+          "endLine": 1408,
+          "astSha256": "c64e79378679d178b4a069aaa1f4e6ad5d3112f38368f7bd2313beef7121d1eb"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:52934:58576",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "startChapterLearningLoop",
+          "line": 1410,
+          "endLine": 1548,
+          "astSha256": "d209c4db6fcf2fd5c598ac582105bed6070ddf960359129a417c0e4513dadd74"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:53216:58505",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "tick",
+          "line": 1415,
+          "endLine": 1546,
+          "astSha256": "da68d29b076adbd8fba154c0345a1217e738a4a66607b7da1f410623102ec222"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:53600:53650",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "stillRunning",
+          "line": 1426,
+          "endLine": 1426,
+          "astSha256": "360ab6f8c88dfd0e28a198908c038c775d77eb93f0d58899e54ae7e0d2b94ff9"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:5503:6136",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectChapterVideos",
+          "line": 140,
+          "endLine": 158,
+          "astSha256": "8368cc6d2327191beac90f6afb7ac1ab76e70a5e447fa388e1a587de084fec44"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:58576:60606",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "checkIfShouldProceedToNext",
+          "line": 1550,
+          "endLine": 1600,
+          "astSha256": "d35416b6c522d9d30ee4a25a64833ee1e1d2d7b1a1f77ea4e0d52c5545702c2c"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:60606:61973",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "resolveChaoxingRuntimeParams",
+          "line": 1603,
+          "endLine": 1627,
+          "astSha256": "1b7b5f0d8e37e7b513bc0893d255076d59cebbc49d9393305c6f5c52c180ee01"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:60807:61005",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "getUrlParam",
+          "line": 1605,
+          "endLine": 1609,
+          "astSha256": "5581cfd9a932f323e8c19ba14be44f1fceda85f38d178f2b671da224d1abeb6f"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:6136:6769",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "collectChapterAudios",
+          "line": 160,
+          "endLine": 178,
+          "astSha256": "b0d407e1f347b906a57a1fed6b03564615be4a27506f20c41301b51b811b503b"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:61973:62128",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isChaoxingPage",
+          "line": 1629,
+          "endLine": 1631,
+          "astSha256": "5fe7498368977e643d1fe4ff53e569444f8a17a428cfea8f1c29f33d82d148b5"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:62128:65552",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "runChapterLearningScriptFirst",
+          "line": 1638,
+          "endLine": 1709,
+          "astSha256": "53d3518544c3a1f68e8990595e3be1b774ebc5e27143b7847933bd96ef77b253"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:65552:67530",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "handleChapterLearningCommand",
+          "line": 1711,
+          "endLine": 1760,
+          "astSha256": "4f45727771fd5a6a349d86ad0016916bade6ebc0570ffa2bd29b744c1b2e4f5d"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:675:1169",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "sendChapterHost",
+          "line": 13,
+          "endLine": 20,
+          "astSha256": "b15acc57a0b63747e66fc76f3c1bafeb58bce3f2ca7ff660f5b51a234652f06b"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:6769:6910",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "mediaDuration",
+          "line": 180,
+          "endLine": 182,
+          "astSha256": "7b71dc6fb4e6725ade38c8747e36d0bfdf7268e7738beea2d4f3206b9af860bf"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:6910:7063",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "mediaCurrentTime",
+          "line": 184,
+          "endLine": 186,
+          "astSha256": "0e0ddb1cae0e9ba90d17cef268f3cc5c6d3f3d495bc9a6f22d9b5232fad31957"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:7063:7244",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isMediaEnded",
+          "line": 188,
+          "endLine": 191,
+          "astSha256": "044536052ad4dbdeeef7eb51480abf72cd751d5a828d51107102038d0ba7e11e"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:7244:7403",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "mediaArea",
+          "line": 193,
+          "endLine": 196,
+          "astSha256": "7f80bcbc8cdcc020b66faa659cbdca32f7fedaed269b042031ea2330076ecbc3"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:7403:7631",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isMediaInViewport",
+          "line": 198,
+          "endLine": 204,
+          "astSha256": "67306497a4b41ce9272a267c61ad07408ca79d93c43dfbcef15aca771ed81417"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:7631:8267",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "mediaScore",
+          "line": 206,
+          "endLine": 222,
+          "astSha256": "76b5ad13a597b305102b3cd3152efb0eef42810e5d5a847e7105cffb69e10062"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:8267:8494",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "isUsablePrimaryMedia",
+          "line": 224,
+          "endLine": 231,
+          "astSha256": "8b82e5a011b8ba6338af6eac4649a12b43089a8dfab5b4bdf83e88054bbec41d"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:8494:8654",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "sortMediaEntries",
+          "line": 233,
+          "endLine": 235,
+          "astSha256": "5b5db79b0287b2b6be049ec1b82f5a8e33ec19847c13ea3b4924202f1c68d2fa"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:8654:9620",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "selectPrimaryVideo",
+          "line": 237,
+          "endLine": 254,
+          "astSha256": "fd43b76ba7c2e78e3abb4d95b560058151bfaa3a8425202815341d2cb3724751"
+        },
+        {
+          "id": "electron/preload-webview/chapter-learning.ts:9620:10564",
+          "file": "electron/preload-webview/chapter-learning.ts",
+          "name": "selectPrimaryAudio",
+          "line": 256,
+          "endLine": 272,
+          "astSha256": "09cec239e7f5d5777b3a34e87dc9ac2ddcd977aeac8a71b756885158544dc0e1"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:0:163",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "cssEscape",
+          "line": 1,
+          "endLine": 4,
+          "astSha256": "0311548f0e1fdc3e9d7cfb6b211450ad25d47155f276910804b93f6ed2b5b11c"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:163:2300",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "selectorFor",
+          "line": 6,
+          "endLine": 51,
+          "astSha256": "091f7a5b639aff58bdc0ebac4f1025b80371fcca82f3510c1e7287869a0acadd"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:2300:2478",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "removeNoise",
+          "line": 53,
+          "endLine": 55,
+          "astSha256": "3d63c1852b4762a9b28f4ae0ab1a7d52d01628c839e5c48a2f4751eba7ef4680"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:2478:2952",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "mojibakeScore",
+          "line": 57,
+          "endLine": 62,
+          "astSha256": "eb40bfc0d2bbc4c7fb7cc70cebf25037b48f93262a74442a9d60ad61974d6dcd"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:274:492",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "unique",
+          "line": 8,
+          "endLine": 15,
+          "astSha256": "0a27a6a2168781af30698c4fb246073ee3ee8f82f311388aebc719888d6a1879"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:2952:3402",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "repairMojibakeText",
+          "line": 64,
+          "endLine": 75,
+          "astSha256": "e5fcf68db974b1c6fb0486ff148ba3a60d3e1ce993f3aab89802ba79dfe0991e"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:3402:3691",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "cleanText",
+          "line": 77,
+          "endLine": 85,
+          "astSha256": "4df4c2f2b7bfe32e997161184a3e03207aa3c90d91494464c833580141b38e8e"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:3691:3865",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "visibleText",
+          "line": 87,
+          "endLine": 91,
+          "astSha256": "ddffde7324bc91c766d17492bba78d600d57ab836c64a292f5f1619292055ca4"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:3865:4138",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "normalizeText",
+          "line": 93,
+          "endLine": 100,
+          "astSha256": "d65e0bc461a8c3ebec30103ba0b69cf813c9ceff2c7377e2d566e6835ebce3f9"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:4138:4394",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "isVisible",
+          "line": 102,
+          "endLine": 106,
+          "astSha256": "621af1f412fc844380d76224acb3a4a1457c743fbb07cb7010743e99cfddbe38"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:4394:4615",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "hashText",
+          "line": 108,
+          "endLine": 114,
+          "astSha256": "2fd9d87de2a225d1e07d8fd6b7a9c2e13d8b7ed661d9853e3d6a58ef585b0475"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:4615:4888",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "uniqueBy",
+          "line": 116,
+          "endLine": 124,
+          "astSha256": "e739179d9e67009da787c96449ab1743a6e3cfd738d3e4de671d7f9f731a9e76"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:4888:4979",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "optionLetter",
+          "line": 126,
+          "endLine": 128,
+          "astSha256": "d71c97811fb53b1dfd41fcd6686c36a17a66c45d00a1ce6f43903579947d6a23"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:5085:5284",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "optionLabel",
+          "line": 134,
+          "endLine": 137,
+          "astSha256": "8c5097bb3ab6f27227adbcc6eeee375b125e429b4c71d3d350cc5175c15d8594"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:5284:5381",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "isOnlyOptionMarker",
+          "line": 139,
+          "endLine": 141,
+          "astSha256": "a0ebb8c4aae8a352e4e7e180c3064b7b60dc15fd013fba5e56223ab8a890da30"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:5381:6749",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "optionTextCandidate",
+          "line": 143,
+          "endLine": 173,
+          "astSha256": "8ffec480c534eb2f84d74cb8acf251a6e464d7dcf1360725d4ac6ca4bf5a0140"
+        },
+        {
+          "id": "electron/preload-webview/dom-utils.ts:5506:5648",
+          "file": "electron/preload-webview/dom-utils.ts",
+          "name": "add",
+          "line": 145,
+          "endLine": 148,
+          "astSha256": "94e2b54b80a014dc070b8862f5bb680ce2ebfd9f36bee317fb778514eec330bf"
+        },
+        {
+          "id": "electron/preload-webview/font-decode.ts:1740:1901",
+          "file": "electron/preload-webview/font-decode.ts",
+          "name": "decodeFontTextSync",
+          "line": 54,
+          "endLine": 56,
+          "astSha256": "7a0f00b19475c65e0f1d2822f065eed1284ea97569390ccd041992e2883a4071"
+        },
+        {
+          "id": "electron/preload-webview/font-decode.ts:989:1740",
+          "file": "electron/preload-webview/font-decode.ts",
+          "name": "decodeFontText",
+          "line": 32,
+          "endLine": 51,
+          "astSha256": "02ffce2b3c7a25ef387a9d3839f1440f4ba58bf3d6a946b8b3b515ad53b9a19f"
+        },
+        {
+          "id": "electron/preload-webview/page-bridge.ts:16833:17130",
+          "file": "electron/preload-webview/page-bridge.ts",
+          "name": "injectPageBridge",
+          "line": 262,
+          "endLine": 271,
+          "astSha256": "266487d3657289f64d9ab2a2694ec94150c3b46b76cc14537f5088364b0c5de6"
+        },
+        {
+          "id": "electron/preload-webview/page-bridge.ts:17130:17750",
+          "file": "electron/preload-webview/page-bridge.ts",
+          "name": "installPageBridge",
+          "line": 273,
+          "endLine": 287,
+          "astSha256": "1f66d416cf8c14e420631b669a4a52300e6bfc854a9109474db8c5edc3b4b97f"
+        },
+        {
+          "id": "electron/preload-webview/page-bridge.ts:17750:18406",
+          "file": "electron/preload-webview/page-bridge.ts",
+          "name": "callPageHook",
+          "line": 290,
+          "endLine": 306,
+          "astSha256": "a27fadd61978204e7b0252ad1bb560d970bd7a51476972902e1226dce973ecab"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:10799:10969",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "optionSortAnchor",
+          "line": 261,
+          "endLine": 264,
+          "astSha256": "df3a7bc3851a4e3f34df309474db3b79142a156eae31e60d366c7f4666845d65"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:10969:11797",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "sortOptionElementsByVisualOrder",
+          "line": 266,
+          "endLine": 287,
+          "astSha256": "1acfe7b71693ed2cdcec55321bf97e63ec55f0b3e4f63940cc33885e9c6441d2"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:11797:11984",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "optionTargetsFromElements",
+          "line": 289,
+          "endLine": 292,
+          "astSha256": "fd088e39205b8d60f8e17ff9081f42bcb5160a76806f2b02bda0e93ffe450592"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:11984:12166",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "optionLabelRank",
+          "line": 294,
+          "endLine": 297,
+          "astSha256": "c1bd0039fdbea526787e978c50d8285e33f97f902bc9ffa8c1ab41b8c8e7be4a"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:12166:12592",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "sortOptionTargetsByLabelOrder",
+          "line": 299,
+          "endLine": 306,
+          "astSha256": "41b881963c289596b84376565a97bf03abf232ea9dd34a6ff0a3a0fd84563ff8"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:12592:12732",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "normalizeOptionTargets",
+          "line": 308,
+          "endLine": 310,
+          "astSha256": "32a70da3b4615586a9c9080fd709143d0cd57a05dc7580c4a89daf8515cdfbda"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:12732:14453",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "optionTargetFromElement",
+          "line": 312,
+          "endLine": 346,
+          "astSha256": "b1be05366581c8c1b3f2ecd6914aa9791f9082af16b8484c7526c0fe39e1d0e9"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:14453:14777",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "dedupeOptionTargets",
+          "line": 348,
+          "endLine": 354,
+          "astSha256": "0df0269e4cef5425edf9385036cbe7b3f45f9e07efc0c5df2e9b4098d2017540"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:14777:15296",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isLikelyOptionListItem",
+          "line": 356,
+          "endLine": 363,
+          "astSha256": "979d18aef9cd143d1adc3fe94b359a9c195bc2c1517d93ec1a08897edced98de"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:15296:16949",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "extractOptionTargets",
+          "line": 365,
+          "endLine": 393,
+          "astSha256": "2c50ac9e8ed09b1bbee088c9938819e2c4c3362ec5ebded41c2453e2b8ddde49"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:16949:17513",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "extractOptionsFromText",
+          "line": 395,
+          "endLine": 403,
+          "astSha256": "b8d54abfae69e5cb54cf32a93188752800f41f57216cd1cce6a17b59b90b0585"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:17513:19536",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "findQuestionText",
+          "line": 405,
+          "endLine": 446,
+          "astSha256": "a289637448711900c3803b65d342a2314a3a884c88bf3c7eb189a28c6fd404b6"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:19536:21493",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "questionFromRoot",
+          "line": 448,
+          "endLine": 482,
+          "astSha256": "cd10a0e25a94f539b87c5e7b860ae7fd288159e6b8e0ce5131e655a7a1a73ec7"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:21493:23773",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "extractDetachedCompletionQuestions",
+          "line": 484,
+          "endLine": 525,
+          "astSha256": "41ab116a51de84c8a9f69f0e20136b0280fdc6c077370807c09a7a4738aed160"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:2300:3789",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "readQuestionTypeHint",
+          "line": 90,
+          "endLine": 118,
+          "astSha256": "1dd5196f33f7bf1bc70b25930e2537e78f9b280235fd97f23df89ba53ca88126"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:23773:24497",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "splitContinuousText",
+          "line": 527,
+          "endLine": 543,
+          "astSha256": "385baad51225735789db0cc39fc58c18bb2df87d471b2900cb2b5a928befc56a"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:24497:25259",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "questionFromSegment",
+          "line": 545,
+          "endLine": 563,
+          "astSha256": "d7db153fe8681aaa9292fd78139c37ab165fb7a0a91cf1b8d3ca63d393fc07fc"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:25259:25431",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "textBeforeFirstQuestion",
+          "line": 565,
+          "endLine": 567,
+          "astSha256": "6b63fd35c583e7bd77b4058a1bae0ccf1d06eabec2e8b6abd300ebad5c693abf"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:25431:27311",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "splitReadingQuestions",
+          "line": 569,
+          "endLine": 611,
+          "astSha256": "faea2871829fdcfca1aaafb7f78c6c44c7362a8c08118c32cb5458c37e0013b8"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:27311:27909",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "contextAroundBlank",
+          "line": 613,
+          "endLine": 628,
+          "astSha256": "f1bc64129cd92714cb4a796a7b3dc2d5d0c0992777bae075a56095c2fe484624"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:27909:29807",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "splitClozeOptionQuestions",
+          "line": 630,
+          "endLine": 674,
+          "astSha256": "13481756cd9439906f20c260d5f35e9e468b1b8a869d66f59394e94d73ce91cd"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:2817:2899",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "inputValue",
+          "line": 99,
+          "endLine": 99,
+          "astSha256": "f4c02db4b37d77c09660aff6fe2a22d1768adc59c185be9a51472946e39d4147"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:29807:30197",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "sharedReadingContextFromText",
+          "line": 676,
+          "endLine": 683,
+          "astSha256": "a4f5fa5418321336286c168c3e5535e8e3c2b10e3ffa8400910d17adcb0bf7be"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:30197:30904",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "attachReadingContext",
+          "line": 685,
+          "endLine": 700,
+          "astSha256": "e9bc919eddbb0f8fc83e20befbd41cb5fc0ecb01f278b21c393982934ef81a73"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:30904:33745",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "extractQuestions",
+          "line": 702,
+          "endLine": 759,
+          "astSha256": "49228bfc5f9a79702550e04c7dce60467af4fdf796d06b8fb6db34c40a52e0bf"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:33745:36243",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "enhancedOptionTargets",
+          "line": 761,
+          "endLine": 794,
+          "astSha256": "f5b5d5523bac033dd51ed9470dc87b145638df69b19204d45345d006220a3b0d"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:33821:34650",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "fromElements",
+          "line": 762,
+          "endLine": 771,
+          "astSha256": "52d99f90a80b4149efac4bcd9a9b5457f2dc5a6bcc17bdc909779edec6ecdc46"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:34672:35085",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "normalized",
+          "line": 772,
+          "endLine": 776,
+          "astSha256": "8e288b1cca2683e6442788b1d3658b6634ea20c84642ff7b0c1e3699c6cf374d"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:36243:38231",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "enhancedQuestionFromRoot",
+          "line": 796,
+          "endLine": 822,
+          "astSha256": "15a110ec107b464882a513bf297d9edab7aaf2a7e1f0617df9c5f3a782e7d6ac"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:3789:6977",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "inferTypeFromDom",
+          "line": 120,
+          "endLine": 168,
+          "astSha256": "5dcb59cfdcf9ddb832a79b74a0ed6f6d891f62383a4f5926d79720583ab8c0df"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:38231:43131",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "extractWebEnhancedQuestions",
+          "line": 824,
+          "endLine": 899,
+          "astSha256": "fa16cd3ad233c8d46caab9632a0526015b94e115c62390260169ab703dabc840"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:38797:38995",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "localTitles",
+          "line": 829,
+          "endLine": 830,
+          "astSha256": "7d7cfc4a8542475782b048762e39702925b212ae343f9ffad4497122a60b2e12"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:39020:39072",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "hasLocalTitle",
+          "line": 831,
+          "endLine": 831,
+          "astSha256": "e21c623a2a9177c09c4c714bf5388aa2a462bf7c713480cf860817c0187fb7f7"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:39095:39185",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "hasResponse",
+          "line": 832,
+          "endLine": 832,
+          "astSha256": "6cbe0fc1d3a5ef22f7c617e09f7e87a69211bf88425f314b3d7a2d9ace90dd48"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:39207:39281",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isStemOnly",
+          "line": 833,
+          "endLine": 833,
+          "astSha256": "bda6e51d4c221890f3dba26da79778e38fd1161a024227f88f43dffd7ea2e686"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:39306:39389",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "supportedType",
+          "line": 834,
+          "endLine": 834,
+          "astSha256": "8b7cdfae788464ec48767778ecc080043b64ef0452b326e1b921af188262b44e"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:39408:39743",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "addRoot",
+          "line": 835,
+          "endLine": 840,
+          "astSha256": "de97e7b8cc751a23739e2b9be09f9d40b906d6eed7beec730cac0c963b6b2569"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:40955:41131",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "insideKnownBlock",
+          "line": 866,
+          "endLine": 869,
+          "astSha256": "eaf35d1dfa649fd7b7e29bf0562b2ea7492660388c0de54ff30033f78c4df8d8"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:43131:44641",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "applyFontDecode",
+          "line": 903,
+          "endLine": 928,
+          "astSha256": "e5b7d0f94f3746b621ee611262ce96f69c35ab138e23618887a935db78d8e414"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:6977:7998",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "inferTypeFromText",
+          "line": 170,
+          "endLine": 182,
+          "astSha256": "ced58698416cbe83e88443e2381b236eee1f729ab29bc9f98133c9e3ad3f72b5"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:7998:8430",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isNoiseText",
+          "line": 184,
+          "endLine": 191,
+          "astSha256": "de82cce1f294c940f828b2990491e4eb9bde616c79bfc860d983ef73ec429c5f"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:8430:8766",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isQuestionMetadataOnly",
+          "line": 193,
+          "endLine": 199,
+          "astSha256": "227da13f5f437d12182111814f260b55926c174845d03b007d24c084e0d1e66b"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:8766:9365",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isQuestionRootTextNoise",
+          "line": 201,
+          "endLine": 211,
+          "astSha256": "041c5b5f0bbf2d60c776334c57b97fe37405fc590b31ec06fdb7e3dbc81413f0"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:9365:9822",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "isLikelyReadingContext",
+          "line": 213,
+          "endLine": 220,
+          "astSha256": "b87558b552615ad0d373b4599eb389b0fde0a06e735a693a83444e0e8cdbdef4"
+        },
+        {
+          "id": "electron/preload-webview/question-extractor.ts:9822:10416",
+          "file": "electron/preload-webview/question-extractor.ts",
+          "name": "nearestClickableOption",
+          "line": 222,
+          "endLine": 250,
+          "astSha256": "1d7bec014003b38770e35679a82b7e68e116e367c4b3a4b01b29961e4a8666e2"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:10714:11664",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "resolveQuestionMediaUrl",
+          "line": 175,
+          "endLine": 187,
+          "astSha256": "f7a2e98d1ada6b91d05af1401eb1903f3d26a14f7aa738b95c70765982d7afd0"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:11664:13936",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "collectQuestionMedia",
+          "line": 189,
+          "endLine": 218,
+          "astSha256": "63429d02492f006e2855185c73a145561f7c372a5526286129703e557271f5fc"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:13936:14570",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "webEnhancedQuestionHash",
+          "line": 221,
+          "endLine": 229,
+          "astSha256": "57982bbda8ed93bfcdd7898bc511c446a42f4638390b6e53e17e19837874d44b"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:1795:2038",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "visuallyHidden",
+          "line": 15,
+          "endLine": 18,
+          "astSha256": "5f7f1c32fdffc57f012067000510cce757f26bd49d4f4f0d6ce74cd5b73d59d5"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:2038:2340",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "isQuestionContentHidden",
+          "line": 21,
+          "endLine": 26,
+          "astSha256": "fd02ac754a85115ad817602120f080ea32aaab23b55671160c39335825bc2555"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:2340:2694",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "cloneVisibleQuestionContent",
+          "line": 28,
+          "endLine": 34,
+          "astSha256": "1116a568372b704424e61dc8971737e609b0146021d04b32f26b06215e68d5c4"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:2694:3544",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "belongsToQuestion",
+          "line": 36,
+          "endLine": 47,
+          "astSha256": "45d9cd61ada58a998409f202d091d75a0f8fed9186f55268eda67fabcd294a20"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:3544:3858",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "questionReferenceText",
+          "line": 50,
+          "endLine": 54,
+          "astSha256": "dbadc2350d22d2d4eac2457c4b1b37397a83925c0ccb62da552d9a7d60cb1e0e"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:3858:4284",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "visibleEntry",
+          "line": 56,
+          "endLine": 66,
+          "astSha256": "ae172f48e8ad9bc66a106094540bd254a3d55fe6d5539e4d0effcf80b79411d0"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:4284:5938",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "readFilledValues",
+          "line": 68,
+          "endLine": 100,
+          "astSha256": "d8275dc068f2bfd25155cf0a958b9b5bfe564c53a24ae0cb6d81d8f4d2ac3f30"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:5938:6355",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "scopedNodes",
+          "line": 102,
+          "endLine": 108,
+          "astSha256": "38fb3a990891fc806d5e37eb885fd9527bab27e4439411a379429d3f267f4bfc"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:6355:6926",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "headingIn",
+          "line": 110,
+          "endLine": 119,
+          "astSha256": "3cb57f120fecc3fd4046ced9d4fe179d697c19fab665c7ab642bc72833215a18"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:6926:8149",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "questionReferenceScope",
+          "line": 121,
+          "endLine": 139,
+          "astSha256": "43b429411d989188825246fc555196fac4aa84b40aac425e50b9e9d2a775da43"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:8149:10714",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "buildWebReference",
+          "line": 141,
+          "endLine": 173,
+          "astSha256": "d848bd72c1c5f2a50b10b8b60cd34353ead941eb859d046f02a6c131a1754651"
+        },
+        {
+          "id": "electron/preload-webview/question-reference.ts:8419:8850",
+          "file": "electron/preload-webview/question-reference.ts",
+          "name": "staticGroup",
+          "line": 144,
+          "endLine": 149,
+          "astSha256": "1e836f204e4c2ed22d46f16eaceb64536eaa1cecd7f66517183f4964204f2601"
+        }
+      ]
+    },
+    {
+      "channel": "studypilot:chapter-auto-answer-result",
+      "file": "electron/preload-webview.ts",
+      "line": 162,
+      "endLine": 164,
+      "request": "{requestId:string,success:boolean}",
+      "reply": null,
+      "response": "Dispatches the existing chapter auto-answer result CustomEvent in the isolated preload world.",
+      "release": "Correlated by requestId; does not execute page scripts or change navigation.",
+      "parameters": [
+        "_",
+        "detail: unknown"
+      ],
+      "payloadAccessPaths": [],
+      "returnExpressions": [],
+      "errorExpressions": [],
+      "deliveries": [],
+      "referencedFunctions": []
     }
   ],
   "schemas": [
@@ -5038,7 +6785,7 @@
       "file": "src/store/appStore.ts",
       "line": 4,
       "endLine": 4,
-      "declaration": "export type AutomationStatus = 'idle' | 'scanning' | 'planning' | 'awaiting_approval' | 'executing' | 'extracting_question' | 'calling_ai' | 'done' | 'error';"
+      "declaration": "export type AutomationStatus = 'idle' | 'scanning' | 'planning' | 'awaiting_approval' | 'executing' | 'extracting_question' | 'calling_ai' | 'learning' | 'done' | 'error';"
     },
     {
       "name": "QuestionType",
@@ -5149,8 +6896,43 @@
       "name": "AppSettings",
       "file": "src/store/appStore.ts",
       "line": 154,
-      "endLine": 162,
-      "declaration": "export interface AppSettings {\n  allowRealPageAutomation: boolean;\n  requireApprovalBeforeExecute: boolean;\n  mockModeUrl: string;\n  theme: 'dark' | 'light';\n  providers: AIProviderConfig[];\n  activeProviderId: string;\n  apiConcurrency: number;\n}"
+      "endLine": 172,
+      "declaration": "export interface AppSettings {\n  allowRealPageAutomation: boolean;\n  requireApprovalBeforeExecute: boolean;\n  chapterAutoNext: boolean;\n  chapterAutoPlay: boolean;\n  chapterVideoMuted: boolean;\n  chapterVideoSpeed: number;\n  chapterAutoReadDocument: boolean;\n  chapterAutoAnswerQuestions: boolean;\n  chapterRestudy: boolean;\n  chapterUnlockMode: boolean;\n  chapterFaceRecognition: boolean;\n  chapterRateHack: boolean;\n  mockModeUrl: string;\n  theme: 'dark' | 'light';\n  providers: AIProviderConfig[];\n  activeProviderId: string;\n  apiConcurrency: number;\n}"
+    },
+    {
+      "name": "ChapterVideoInfo",
+      "file": "src/store/appStore.ts",
+      "line": 174,
+      "endLine": 184,
+      "declaration": "export interface ChapterVideoInfo {\n  index: number;\n  duration: number;\n  currentTime: number;\n  paused: boolean;\n  muted: boolean;\n  playbackRate: number;\n  ended: boolean;\n  src?: string;\n  frame?: string;\n}"
+    },
+    {
+      "name": "ChapterAudioInfo",
+      "file": "src/store/appStore.ts",
+      "line": 186,
+      "endLine": 197,
+      "declaration": "export interface ChapterAudioInfo {\n  index: number;\n  duration: number;\n  currentTime: number;\n  paused: boolean;\n  muted: boolean;\n  playbackRate: number;\n  ended: boolean;\n  src?: string;\n  title: string;\n  completed: boolean;\n}"
+    },
+    {
+      "name": "TaskPointInfo",
+      "file": "src/store/appStore.ts",
+      "line": 199,
+      "endLine": 203,
+      "declaration": "export interface TaskPointInfo {\n  type: 'video' | 'document' | 'audio' | 'work' | 'exam' | 'unknown';\n  title: string;\n  completed: boolean;\n}"
+    },
+    {
+      "name": "ChapterLinkInfo",
+      "file": "src/store/appStore.ts",
+      "line": 205,
+      "endLine": 209,
+      "declaration": "export interface ChapterLinkInfo {\n  title: string;\n  url: string;\n  active: boolean;\n}"
+    },
+    {
+      "name": "ChapterLearningState",
+      "file": "src/store/appStore.ts",
+      "line": 211,
+      "endLine": 225,
+      "declaration": "export interface ChapterLearningState {\n  url: string;\n  title: string;\n  videos: ChapterVideoInfo[];\n  audios: ChapterAudioInfo[];\n  chapters: ChapterLinkInfo[];\n  activeChapterIndex: number;\n  nextChapter?: ChapterLinkInfo;\n  taskPoints: TaskPointInfo[];\n  documentReaders: number;\n  allTasksCompleted: boolean;\n  lastMessage: string;\n  updatedAt: number;\n  running: boolean;\n}"
     },
     {
       "name": "AutomationAction",
@@ -5214,6 +6996,27 @@
       "line": 68,
       "endLine": 74,
       "declaration": "export interface AnswerApplyPayload {\n  questionHash: string;\n  answer: string;\n  choiceLabels?: string[];\n  matchedOptions?: string[];\n  question?: QuestionPayload;\n}"
+    },
+    {
+      "name": "ChapterLearningOptions",
+      "file": "electron/preload-webview/types.ts",
+      "line": 76,
+      "endLine": 87,
+      "declaration": "export interface ChapterLearningOptions {\n  autoNext?: boolean;\n  autoPlay?: boolean;\n  muted?: boolean;\n  playbackRate?: number;\n  autoReadDocument?: boolean;\n  autoAnswerQuestions?: boolean;\n  restudy?: boolean;\n  unlockMode?: boolean;\n  faceRecognition?: boolean;\n  rateHack?: boolean;\n}"
+    },
+    {
+      "name": "ChapterLearningCommand",
+      "file": "electron/preload-webview/types.ts",
+      "line": 89,
+      "endLine": 92,
+      "declaration": "export interface ChapterLearningCommand {\n  action: 'scan' | 'start' | 'pause' | 'play' | 'stop' | 'set-options';\n  options?: ChapterLearningOptions;\n}"
+    },
+    {
+      "name": "TaskPoint",
+      "file": "electron/preload-webview/types.ts",
+      "line": 94,
+      "endLine": 100,
+      "declaration": "export interface TaskPoint {\n  type: 'video' | 'document' | 'audio' | 'work' | 'exam' | 'unknown';\n  title: string;\n  completed: boolean;\n  element?: HTMLElement;\n  iframe?: HTMLIFrameElement;\n}"
     }
   ]
 }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>章节学习移动端回归</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const tab = { tabId: 'study', activeTabId: 'study', chapterDocumentId: 'mobile-document', loading: false,
+      title: '测试课程', url: 'https://course.test/learn?courseid=3&chapterId=1' };
+    const methods = names => [...names.map(name => ({ name, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }];
+    window.androidBridge = {};
+    window.Capacitor = {
+      PluginHeaders: [
+        { name: 'NativeWebView', methods: methods(['listTabs', 'setLayout', 'dispatchBridgeEvent', 'captureBackdrop', 'captureDockBackdrop', 'captureToolSurface', 'selectionHaptic', 'removeListener']) },
+        { name: 'TaskStatus', methods: methods(['getCapabilities', 'consumeOpenTask', 'update', 'removeListener']) }
+      ],
+      nativeCallback: () => 'listener',
+      async nativePromise(plugin, method, payload) {
+        if (method === 'listTabs') return { tabs: [tab], activeTabId: tab.tabId };
+        if (method === 'dispatchBridgeEvent') {
+          const detail = JSON.parse(payload.detail);
+          if (plugin !== 'NativeWebView' || payload.event !== 'studypilot:chapter-learning-command' ||
+              payload.resultChannel !== 'studypilot:chapter-learning-command-result' || payload.tabId !== tab.tabId ||
+              detail.documentId !== tab.chapterDocumentId || detail.expectedUrl !== tab.url || detail.action !== 'scan') throw Error('章节命令无效');
+          return { success: true, data: { title: '第一章扫描结果', url: tab.url, videos: [], audios: [], chapters: [],
+            taskPoints: [], running: false, lastMessage: '扫描完成' } };
+        }
+        return { dataUrl: '', open: false };
+      }
+    };
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

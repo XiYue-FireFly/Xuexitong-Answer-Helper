@@ -1,27 +1,45 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "f97bc15d5742656afd27cc97fc91c48a3656909a",
-  "baselineParent": "d5d5f74a98f49fa1a157498fbb4d827b19e82a06",
-  "applicationVersion": "1.5.3",
-  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit f97bc15d5742656afd27cc97fc91c48a3656909a. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
+  "baselineCommit": "9a39bf4b8eeeb2eab8ae633290600e9459b1256e",
+  "baselineParent": "a09e0c2c5bf0164765b2c78535d003c467bf82b2",
+  "applicationVersion": "1.5.5",
+  "workingTreePolicy": "Reviewed UI source is anchored at immutable commit 9a39bf4b8eeeb2eab8ae633290600e9459b1256e. Only that commit is read by this generator. Untracked files are excluded. Do not regenerate from HEAD to bless drift.",
   "preservedChanges": [
     {
       "status": "M",
-      "path": "src/ui/useAdaptiveDock.ts",
-      "sha256": "c8675348c900fc4fba186ed597f90249124295657615ee11f10c6fdaaa6062a0",
-      "bytes": 2842
+      "path": "README.md",
+      "sha256": "81da1eb1c33cfb91daa7c380cf260accf374f4fa28337d7bebc0c4dab7441337",
+      "bytes": 5138
+    },
+    {
+      "status": "A",
+      "path": "docs/releases/v1.5.5.md",
+      "sha256": "1a8b82f5d674b08f716d072fea95b459909ab095ea8039ebbb55863c5134f4fa",
+      "bytes": 548
+    },
+    {
+      "status": "M",
+      "path": "package-lock.json",
+      "sha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed",
+      "bytes": 274110
+    },
+    {
+      "status": "M",
+      "path": "package.json",
+      "sha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682",
+      "bytes": 3670
     }
   ],
   "buildInputs": [
     {
       "path": "package.json",
-      "sha256": "79f5a01efd4b770eb67dd80ac7e33c57e1078ba1cbf07f62e595f4e479131bb6",
-      "canonicalSha256": "79f5a01efd4b770eb67dd80ac7e33c57e1078ba1cbf07f62e595f4e479131bb6"
+      "sha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682",
+      "canonicalSha256": "c547407064ec0841f1b3a56668f066eddc162add0d0a8f57df5aeba6b983e682"
     },
     {
       "path": "package-lock.json",
-      "sha256": "e1c318d41cb25e35be7cb88c9a26e4e0b9ebcd71a8acdec9d5f8c642a5dde569",
-      "canonicalSha256": "e1c318d41cb25e35be7cb88c9a26e4e0b9ebcd71a8acdec9d5f8c642a5dde569"
+      "sha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed",
+      "canonicalSha256": "ece46ec3377a9750ec1ace26b008d4f3e95aa36b38bd7f5456e1d46af1447fed"
     },
     {
       "path": "tsconfig.json",
@@ -102,8 +120,8 @@
   ],
   "validationDirectory": ".playwright-mcp/rust-baseline",
   "documentHashes": {
-    "coreManifest": "62ab76fc16dfbbec1587029a6719a4aa45b8148b426c853bacbaf241ed11fc5b",
-    "symbolBoundary": "26eb082b38c97915bfe73ae11c1115854385923e1caed6e04546d25cac900590",
-    "apiContract": "d6578ef08f6e928acb8a447f0e3e3856eaeff28c4cec9f60ce5c3e727bffc38b"
+    "coreManifest": "98a9f41bd27d406286949b017be1e103d99c94d2b2f42f419d4b71741d7ebc44",
+    "symbolBoundary": "b77bf0498074eb1263bbd2cb404510926d11eb30b478a8ec3aa7474ac46854b6",
+    "apiContract": "7c66b234577d112f4c076b967a75418bee1315406f0c32214eb00596fdf68575"
   }
 }

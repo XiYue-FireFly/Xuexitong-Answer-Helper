@@ -8,6 +8,7 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 export type NativeBrowserState = {
   tabId: string; activeTabId: string; url: string; title: string;
+  chapterDocumentId?: string;
   canGoBack: boolean; canGoForward: boolean; loading: boolean;
 };
 const plugin = registerPlugin<any>('NativeWebView');
